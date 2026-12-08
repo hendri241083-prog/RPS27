@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -16,6 +17,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final String LIVE_URL = "https://hendri241083-prog.github.io/RPS27/";
+    private boolean usingLocalFallback = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,11 +35,24 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
+        // Always check GitHub Pages for the latest interface when the app opens.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request,
+                    WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                // Keep the currently bundled app usable if GitHub Pages is not reachable.
+                if (request.isForMainFrame() && !usingLocalFallback) {
+                    usingLocalFallback = true;
+                    view.loadUrl("file:///android_asset/index.html");
+                }
             }
         });
 
@@ -60,7 +76,8 @@ public class MainActivity extends Activity {
         });
 
         if (savedInstanceState == null) {
-            webView.loadUrl("file:///android_asset/index.html");
+            // Cache-busting query helps ensure the latest GitHub Pages version is loaded.
+            webView.loadUrl(LIVE_URL + "?v=" + System.currentTimeMillis());
         } else {
             webView.restoreState(savedInstanceState);
         }
