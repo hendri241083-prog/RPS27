@@ -1,0 +1,2151 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background: #F2F4F7;
+      color: #172b4d;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    .app {
+      max-width: 480px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: auto;
+      background: #F2F4F7;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    /* HEADER BIRU DIHILANGKAN */
+    .header {
+      display: none !important;
+    }
+
+    .brand {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #F5B400;
+    }
+
+    .header h1 { font-size: 22px; margin: 9px 0 5px; }
+    .header p { font-size: 11px; margin: 0; opacity: .85; }
+
+    .content { padding: 15px 14px; }
+
+    /* LOGIN TEPAT DI TENGAH LAYAR */
+    .content:has(#loginPage:not(.hidden)) {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+    }
+
+    #loginPage {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    /* REGISTER DAN HALAMAN LAIN TETAP NORMAL */
+    #registerPage,
+    #waitingPage {
+      width: 100%;
+      margin-top: 15px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 17px;
+      padding: 18px;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, .05);
+      margin-bottom: 14px;
+    }
+
+    h2 { margin: 0 0 7px; font-size: 19px; }
+
+    .sub {
+      color: #718096;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin: 15px 0 7px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #dce3ed;
+      border-radius: 10px;
+      outline: none;
+      font-size: 14px;
+      background: white;
+      color: #172b4d;
+    }
+
+    textarea { min-height: 95px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #003B70;
+    }
+
+    button {
+      border: 0;
+      padding: 13px;
+      border-radius: 10px;
+      background: #003B70;
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; cursor: wait; }
+    .main-btn { width: 100%; margin-top: 20px; }
+    .secondary { background: #e9eff7; color: #003B70; }
+    .danger { background: #fee2e2; color: #b91c1c; }
+
+    .link {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: #2563eb;
+      cursor: pointer;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .success { display: block; background: #dcfce7; color: #166534; }
+    .error { display: block; background: #fee2e2; color: #991b1b; }
+    .hidden { display: none !important; }
+
+    /* INFORMASI AKUN - FREEZE */
+    .profile-card {
+      background: white;
+      border-radius: 15px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-left: 4px solid #F5B400;
+      box-shadow: 0 4px 13px rgba(15,23,42,.08);
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+
+    .profile-label {
+      color: #718096;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+
+    .profile-name {
+      color: #003B70;
+      font-size: 16px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-detail {
+      color: #64748b;
+      font-size: 11px;
+      margin-top: 6px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .role-badge {
+      display: inline-block;
+      background: #e9eff7;
+      color: #003B70;
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .section-badge {
+      display: inline-block;
+      background: #fff4df;
+      color: #946200;
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    /* MONITORING */
+    .monitoring-card {
+      background: #003B70;
+      color: white;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(0,59,112,.12);
+      flex-shrink: 0;
+    }
+
+    .monitoring-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+    }
+
+    .monitoring-title strong { font-size: 13px; letter-spacing: .5px; }
+    .monitoring-title small { color: #F5B400; font-size: 10px; font-weight: bold; }
+
+    .monitoring-slide {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 72px;
+    }
+
+    .status-name {
+      font-size: 12px;
+      font-weight: bold;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .status-number {
+      color: #F5B400;
+      font-size: 29px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .monitoring-dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .monitoring-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.35);
+    }
+
+    .monitoring-dot.active { width: 17px; background: #F5B400; }
+
+    /* MENU UTAMA */
+    .dashboard-menu {
+      background: white;
+      border-radius: 15px;
+      padding: 14px 12px;
+      box-shadow: 0 4px 13px rgba(15,23,42,.04);
+      flex-shrink: 0;
+    }
+
+    .dashboard-menu h2 {
+      font-size: 15px;
+      color: #003B70;
+      margin: 0 0 12px 4px;
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .menu-item {
+      background: #ffffff;
+      border-radius: 13px;
+      padding: 17px 8px;
+      text-align: center;
+      border: 1px solid #e2eaf5;
+      min-width: 0;
+      min-height: 105px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .menu-item.clickable { cursor: pointer; }
+
+    .menu-item.clickable:active {
+      transform: scale(.97);
+      background: #f2f6fb;
+    }
+
+    .menu-icon { font-size: 30px; line-height: 1; }
+
+    .menu-item strong {
+      display: block;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #003B70;
+    }
+
+    .dashboard-footer {
+      text-align: center;
+      color: #003B70;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      padding: 10px 0 0;
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+
+    /* REQUEST LIST */
+    .request-item {
+      background: white;
+      border: 1px solid #e5eaf1;
+      border-radius: 13px;
+      padding: 14px;
+      margin-bottom: 11px;
+    }
+
+    .request-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .request-top strong { font-size: 13px; overflow-wrap: anywhere; }
+
+    .status {
+      font-size: 9px;
+      font-weight: bold;
+      padding: 6px 8px;
+      border-radius: 20px;
+      background: #eaf2ff;
+      color: #2563eb;
+      white-space: nowrap;
+    }
+
+    .status.proses { background: #fff4df; color: #b77908; }
+    .status.close { background: #e8f7ed; color: #16834a; }
+
+    .request-detail {
+      color: #64748b;
+      font-size: 11px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px 12px;
+      color: #94a3b8;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .empty-icon { font-size: 35px; margin-bottom: 8px; }
+
+    .back-btn {
+      background: #e9eff7;
+      color: #003B70;
+      width: 100%;
+      margin: 0 0 15px;
+    }
+
+    .logout-btn { width: 100%; margin-top: 12px; flex-shrink: 0; }
+
+    .loading {
+      text-align: center;
+      padding: 22px;
+      color: #718096;
+      font-size: 12px;
+    }
+
+    .user-row {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .user-row strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .user-row small {
+      color: #64748b;
+      line-height: 1.6;
+      font-size: 11px;
+      display: block;
+    }
+
+    .user-row select { margin-top: 10px; }
+
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+
+    .actions button {
+      flex: 1;
+      padding: 11px 5px;
+      font-size: 11px;
+    }
+
+    .waiting { text-align: center; padding: 30px 10px; }
+    .waiting .symbol { font-size: 48px; margin-bottom: 15px; }
+
+    .footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 10px;
+      padding: 15px;
+    }
+
+    /* PANEL PENCARIAN DATA */
+    .data-search-panel { margin-bottom: 14px; }
+
+    .data-search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .data-search-row input { flex: 1; min-width: 0; }
+    .data-search-row button { flex-shrink: 0; padding: 12px 15px; }
+
+    .data-result-count {
+      font-size: 11px;
+      color: #64748b;
+      margin: 12px 0;
+      font-weight: bold;
+    }
+
+    .data-result-card {
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .data-result-number {
+      color: #003B70;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .data-field { margin-bottom: 10px; overflow-wrap: anywhere; }
+    .data-field:last-child { margin-bottom: 0; }
+
+    .data-field small {
+      display: block;
+      color: #64748b;
+      font-size: 10px;
+      margin-bottom: 3px;
+    }
+
+    .data-field strong {
+      display: block;
+      font-size: 12px;
+      color: #172b4d;
+      font-weight: normal;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .view-document {
+      display: inline-block;
+      background: #e9eff7;
+      color: #003B70;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .view-document:active { background: #d4e3f5; }
+
+    .data-empty {
+      text-align: center;
+      padding: 25px 10px;
+      color: #94a3b8;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    /* PREVIEW DOCUMENT SCAN */
+    .document-image {
+      display: block;
+      width: 100%;
+      max-width: 190px;
+      height: 125px;
+      object-fit: cover;
+      object-position: center;
+      border: 1px solid #dce3ed;
+      border-radius: 9px;
+      background: #f2f4f7;
+      cursor: zoom-in;
+      margin-top: 5px;
+    }
+
+    .document-image:active { opacity: .8; }
+
+    .image-open-label {
+      display: inline-block;
+      margin-top: 6px;
+      color: #003B70;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .image-preview-modal {
+      display: none;
+      position: fixed;
+      z-index: 99999;
+      inset: 0;
+      background: rgba(0,0,0,.93);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .image-preview-modal.active { display: flex; }
+
+    .image-preview-content {
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      text-align: center;
+    }
+
+    .image-preview-content img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .image-preview-caption {
+      color: white;
+      font-size: 12px;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .image-preview-close {
+      position: absolute;
+      top: 12px;
+      right: 17px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      color: white;
+      font-size: 28px;
+      line-height: 42px;
+    }
+
+    /* DASHBOARD */
+    #dashboardPage {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - 0px);
+    }
+
+    #dashboardPage.hidden { display: none !important; }
+
+    #dashboardPage > .profile-card,
+    #dashboardPage > .monitoring-card,
+    #dashboardPage > #mainMenuPanel,
+    #dashboardPage > #adminPanel,
+    #dashboardPage > .logout-btn,
+    #dashboardPage > #requestListPanel,
+    #dashboardPage > #requestSupplyPanel,
+    #dashboardPage > #stockPanel,
+    #dashboardPage > #trackingPanel,
+    #dashboardPage > #reportPanel {
+      flex-shrink: 0;
+    }
+
+    #dashboardPage > #requestListPanel,
+    #dashboardPage > #requestSupplyPanel,
+    #dashboardPage > #stockPanel,
+    #dashboardPage > #trackingPanel,
+    #dashboardPage > #reportPanel {
+      overflow-y: auto;
+      max-height: 65dvh;
+    }
+
+    #adminPanel { margin-top: 10px; }
+
+    @media (max-height: 680px) {
+      .header { padding: 12px 18px 15px; }
+      .header h1 { margin: 5px 0; font-size: 19px; }
+      .content { padding: 10px; }
+      .monitoring-card { padding: 10px; margin-bottom: 8px; }
+      .monitoring-slide { min-height: 57px; padding: 9px; }
+      .dashboard-menu { padding: 10px; }
+      .menu-item { min-height: 85px; padding: 12px 6px; }
+      .dashboard-footer { padding-top: 6px; }
+      .logout-btn { margin-top: 7px; padding: 9px; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="brand">UNITED TRACTORS</div>
+    <h1 id="headerTitle">Welcome Back</h1>
+    <p>Integrated Parts & Supply Management</p>
+  </div>
+
+  <div class="content">
+
+    <!-- LOGIN -->
+    <section id="loginPage" class="card">
+      <h2>Login Account</h2>
+      <div class="sub">Masuk menggunakan NRP dan password terdaftar.</div>
+
+      <div id="loginMessage" class="message"></div>
+
+      <label>NRP</label>
+      <input id="loginNrp" type="text" placeholder="Masukkan NRP">
+
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Masukkan password">
+
+      <button id="loginButton" class="main-btn" onclick="login()">LOGIN</button>
+
+      <div class="link" onclick="showPage('registerPage')">
+        Belum memiliki akun? Register
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="registerPage" class="card hidden">
+      <h2>Register Account</h2>
+      <div class="sub">
+        Daftarkan akun untuk menggunakan UT PARTS MOBILE.
+        Akun harus disetujui Admin.
+      </div>
+
+      <div id="registerMessage" class="message"></div>
+
+      <label>NRP</label>
+      <input id="regNrp" type="text" placeholder="Masukkan NRP">
+
+      <label>Nama Lengkap</label>
+      <input id="regNama" type="text" placeholder="Masukkan nama lengkap">
+
+      <label>Password</label>
+      <input id="regPassword" type="password" placeholder="Minimal 8 karakter">
+
+      <label>Nomor HP</label>
+      <input id="regHp" type="tel" placeholder="Contoh: 628xxxxxxxxxx">
+
+      <label>Role *</label>
+      <select id="regRole" onchange="handleRegisterRoleChange()">
+        <option value="">-- Pilih Role --</option>
+        <option value="USER-PAMA">USER-PAMA</option>
+        <option value="ADMIN">ADMIN</option>
+      </select>
+
+      <div id="regSectionWrap" class="hidden">
+        <label>Section *</label>
+        <select id="regSection">
+          <option value="">-- Pilih Section --</option>
+          <option value="TRACK PC">TRACK PC</option>
+          <option value="BIG DIGGER">BIG DIGGER</option>
+          <option value="WHEEL">WHEEL</option>
+          <option value="SSE">SSE</option>
+          <option value="SM">SM</option>
+          <option value="TYRE">TYRE</option>
+          <option value="RECOM">RECOM</option>
+        </select>
+      </div>
+
+      <button id="registerButton" class="main-btn" onclick="register()">
+        DAFTARKAN AKUN
+      </button>
+
+      <div class="link" onclick="showPage('loginPage')">
+        Sudah punya akun? Login
+      </div>
+    </section>
+
+    <!-- WAITING APPROVAL -->
+    <section id="waitingPage" class="card hidden">
+      <div class="waiting">
+        <div class="symbol">⏳</div>
+        <h2>Menunggu Persetujuan</h2>
+        <p class="sub">
+          Pendaftaran Anda berhasil diterima.
+          Silakan menunggu Admin menyetujui akun Anda.
+        </p>
+        <button class="secondary" style="width:100%"
+          onclick="showPage('loginPage')">
+          KEMBALI KE LOGIN
+        </button>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboardPage" class="hidden">
+
+      <div class="profile-card">
+        <div class="profile-label">LOGIN SEBAGAI</div>
+        <div class="profile-name" id="userNameDisplay">-</div>
+        <div class="profile-detail" id="userNrpDisplay">NRP: -</div>
+        <div>
+          <span class="role-badge" id="userRoleDisplay">ROLE: -</span>
+        </div>
+        <div>
+          <span class="section-badge hidden" id="userSectionDisplay"></span>
+        </div>
+      </div>
+
+      <!-- MONITORING -->
+      <div class="monitoring-card">
+        <div class="monitoring-title">
+          <strong>MONITORING REQUEST</strong>
+          <small id="monitoringPosition">1 / 12</small>
+        </div>
+
+        <div class="monitoring-slide">
+          <div class="status-name" id="monitoringStatus">
+            Memuat monitoring...
+          </div>
+          <div class="status-number" id="monitoringCount">-</div>
+        </div>
+
+        <div class="monitoring-dots" id="monitoringDots"></div>
+      </div>
+
+      <!-- REQUEST LIST -->
+      <div id="requestListPanel" class="card hidden">
+        <button class="back-btn" onclick="closeRequests()">
+          ← KEMBALI KE DASHBOARD
+        </button>
+
+        <h2 id="requestListTitle">Daftar Request</h2>
+        <div class="sub" id="requestListSubtitle">
+          Daftar request berdasarkan status.
+        </div>
+
+        <div id="requestList" class="loading">Memuat data...</div>
+      </div>
+
+      <!-- REQUEST SUPPLY -->
+      <div id="requestSupplyPanel" class="card hidden">
+        <button class="back-btn" onclick="backToDashboard()">
+          ← KEMBALI KE DASHBOARD
+        </button>
+
+        <h2>Request Supply</h2>
+        <div class="sub">
+          Isi formulir untuk mengajukan permintaan supply.
+          Data akan disimpan ke database Request Plant.
+        </div>
+
+        <div id="requestSupplyMessage" class="message"></div>
+
+        <label>No Reservasi *</label>
+        <input type="text" id="reqNoReservasi"
+          placeholder="Masukkan nomor reservasi" autocomplete="off">
+
+        <label>Request Supply *</label>
+        <input type="text" id="reqSupply"
+          placeholder="Masukkan kebutuhan request supply" autocomplete="off">
+
+        <label>Unit *</label>
+        <input type="text" id="reqUnit"
+          placeholder="Masukkan unit" autocomplete="off">
+
+        <label>Pengiriman Reguler</label>
+        <input type="text" id="reqPengirimanReguler"
+          placeholder="Isi informasi pengiriman reguler" autocomplete="off">
+
+        <label>Keterangan Tambahan</label>
+        <textarea id="reqKeterangan"
+          placeholder="Masukkan keterangan tambahan jika ada"></textarea>
+
+        <button id="submitSupplyButton" class="main-btn"
+          onclick="submitRequestSupply()">
+          KIRIM REQUEST SUPPLY
+        </button>
+      </div>
+
+      <!-- CEK STOCK -->
+      <div id="stockPanel" class="card hidden data-search-panel">
+        <button class="back-btn" onclick="backToDashboard()">
+          ← KEMBALI KE DASHBOARD
+        </button>
+
+        <h2>CEK STOCK</h2>
+        <div class="sub">
+          Cari berdasarkan Kode PN untuk melihat ketersediaan stock.
+        </div>
+
+        <div class="data-search-row">
+          <input id="stockKeyword" type="text"
+            placeholder="Masukkan Kode PN" autocomplete="off"
+            onkeydown="if(event.key==='Enter') searchStockData()">
+          <button id="stockSearchButton" onclick="searchStockData()">CARI</button>
+        </div>
+
+        <div id="stockResults"></div>
+      </div>
+
+      <!-- TRACKING PROSES -->
+      <div id="trackingPanel" class="card hidden data-search-panel">
+        <button class="back-btn" onclick="backToDashboard()">
+          ← KEMBALI KE DASHBOARD
+        </button>
+
+        <h2>TRACKING PROSES</h2>
+        <div class="sub">
+          Cari berdasarkan No Reservasi untuk melihat proses dan dokumen.
+        </div>
+
+        <div class="data-search-row">
+          <input id="trackingKeyword" type="text"
+            placeholder="Masukkan No Reservasi" autocomplete="off"
+            onkeydown="if(event.key==='Enter') searchTrackingData()">
+          <button id="trackingSearchButton" onclick="searchTrackingData()">CARI</button>
+        </div>
+
+        <div id="trackingResults"></div>
+      </div>
+
+      <!-- REPORT SUPPLY -->
+      <div id="reportPanel" class="card hidden data-search-panel">
+        <button class="back-btn" onclick="backToDashboard()">
+          ← KEMBALI KE DASHBOARD
+        </button>
+
+        <h2>REPORT SUPPLY</h2>
+        <div class="sub">
+          Cari berdasarkan RSV untuk melihat laporan supply dan dokumen.
+        </div>
+
+        <div class="data-search-row">
+          <input id="reportKeyword" type="text"
+            placeholder="Masukkan No RSV" autocomplete="off"
+            onkeydown="if(event.key==='Enter') searchReportData()">
+          <button id="reportSearchButton" onclick="searchReportData()">CARI</button>
+        </div>
+
+        <div id="reportResults"></div>
+      </div>
+
+      <!-- MAIN MENU -->
+      <div id="mainMenuPanel" class="dashboard-menu">
+        <h2>Menu Utama</h2>
+
+        <div class="menu">
+          <div class="menu-item clickable" onclick="openRequestSupply()">
+            <div class="menu-icon">📋</div>
+            <strong>REQUEST SUPPLY</strong>
+          </div>
+
+          <div class="menu-item clickable" onclick="openStock()">
+            <div class="menu-icon">📦</div>
+            <strong>CEK STOCK</strong>
+          </div>
+
+          <div class="menu-item clickable" onclick="openTracking()">
+            <div class="menu-icon">🔄</div>
+            <strong>TRACKING PROSES</strong>
+          </div>
+
+          <div class="menu-item clickable" onclick="openReportSupply()">
+            <div class="menu-icon">📊</div>
+            <strong>REPORT SUPPLY</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div id="adminPanel" class="card hidden">
+        <h2>Admin Approval</h2>
+        <div class="sub">Daftar akun yang menunggu persetujuan.</div>
+
+        <button class="secondary" style="width:100%" onclick="loadPending()">
+          REFRESH DAFTAR
+        </button>
+
+        <div id="pendingList" class="loading">Memuat data...</div>
+
+        <hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0;">
+
+        <h2>Pengaturan Section</h2>
+        <div class="sub">
+          Admin dapat menetapkan satu section untuk setiap akun USER-PAMA.
+        </div>
+
+        <button class="secondary" style="width:100%"
+          onclick="loadSectionUsers()">
+          REFRESH DAFTAR SECTION
+        </button>
+
+        <div id="sectionUserList" class="loading">
+          Memuat daftar USER-PAMA...
+        </div>
+      </div>
+
+      <div class="dashboard-footer">UNITED TRACTORS</div>
+
+      <button class="danger logout-btn" onclick="logout()">LOGOUT</button>
+    </section>
+  </div>
+
+  <div class="footer">UT PARTS MOBILE · Internal Application</div>
+</div>
+
+<!-- IMAGE PREVIEW MODAL -->
+<div id="imagePreviewModal" class="image-preview-modal"
+  onclick="closeImagePreview()">
+
+  <button class="image-preview-close" onclick="closeImagePreview()">×</button>
+
+  <div class="image-preview-content" onclick="event.stopPropagation()">
+    <img id="imagePreviewTarget" src="" alt="DOCUMENT SCAN">
+    <div id="imagePreviewCaption" class="image-preview-caption"></div>
+  </div>
+</div>
+
+<script>
+  let currentToken = sessionStorage.getItem("ut_token") || "";
+  let currentUser = null;
+
+  let monitoringData = [];
+  let monitoringIndex = 0;
+  let monitoringTimer = null;
+
+  const USER_SECTIONS = [
+    "TRACK PC",
+    "BIG DIGGER",
+    "WHEEL",
+    "SSE",
+    "SM",
+    "TYRE",
+    "RECOM"
+  ];
+
+  /****************************************************
+   * SHOW PAGE
+   ****************************************************/
+  function showPage(pageId) {
+    const pages = [
+      "loginPage",
+      "registerPage",
+      "waitingPage",
+      "dashboardPage"
+    ];
+
+    pages.forEach(function(id) {
+      document.getElementById(id).classList.add("hidden");
+    });
+
+    document.getElementById(pageId).classList.remove("hidden");
+
+    const titles = {
+      loginPage: "Welcome Back",
+      registerPage: "Create Account",
+      waitingPage: "Account Verification",
+      dashboardPage: "Dashboard"
+    };
+    document.getElementById("headerTitle").textContent =
+      titles[pageId] || "UT PARTS MOBILE";
+  }
+
+  /****************************************************
+   * MESSAGE
+   ****************************************************/
+  function showMessage(id, message, success) {
+    const el = document.getElementById(id);
+    el.textContent = message;
+    el.className = "message " + (success ? "success" : "error");
+  }
+
+  function clearMessage(id) {
+    const el = document.getElementById(id);
+    el.textContent = "";
+    el.className = "message";
+  }
+
+  /****************************************************
+   * BUTTON LOADING
+   ****************************************************/
+  function setBusy(buttonId, busy, text) {
+    const btn = document.getElementById(buttonId);
+    btn.disabled = busy;
+    btn.textContent = busy ? "MEMPROSES..." : text;
+  }
+
+  function serverError(err) {
+    alert(
+      "Terjadi kesalahan komunikasi dengan server: " +
+      (err && err.message ? err.message : err)
+    );
+  }
+
+  /****************************************************
+   * REGISTER ROLE DAN SECTION
+   ****************************************************/
+  function handleRegisterRoleChange() {
+    const role = document.getElementById("regRole").value;
+    const wrap = document.getElementById("regSectionWrap");
+    const section = document.getElementById("regSection");
+
+    const isPama = role === "USER-PAMA";
+
+    wrap.classList.toggle("hidden", !isPama);
+    section.required = isPama;
+
+    if (!isPama) {
+      section.value = "";
+    }
+  }
+
+  /****************************************************
+   * REGISTER
+   ****************************************************/
+  function register() {
+    clearMessage("registerMessage");
+
+    const data = {
+      nrp: document.getElementById("regNrp").value.trim(),
+      nama: document.getElementById("regNama").value.trim(),
+      password: document.getElementById("regPassword").value,
+      nomorHp: document.getElementById("regHp").value.trim(),
+      role: document.getElementById("regRole").value,
+      section: document.getElementById("regSection").value
+    };
+
+    if (
+      !data.nrp ||
+      !data.nama ||
+      !data.password ||
+      !data.nomorHp ||
+      !data.role
+    ) {
+      showMessage(
+        "registerMessage",
+        "Semua kolom wajib diisi, termasuk pilihan Role.",
+        false
+      );
+      return;
+    }
+
+    if (data.password.length < 8) {
+      showMessage(
+        "registerMessage",
+        "Password minimal 8 karakter.",
+        false
+      );
+      return;
+    }
+
+    if (["ADMIN", "USER-PAMA"].indexOf(data.role) === -1) {
+      showMessage(
+        "registerMessage",
+        "Role tidak valid. Silakan pilih kembali.",
+        false
+      );
+      return;
+    }
+
+    if (data.role === "USER-PAMA") {
+      if (!data.section) {
+        showMessage(
+          "registerMessage",
+          "Silakan pilih Section.",
+          false
+        );
+        return;
+      }
+
+      if (USER_SECTIONS.indexOf(data.section) === -1) {
+        showMessage(
+          "registerMessage",
+          "Section yang dipilih tidak valid.",
+          false
+        );
+        return;
+      }
+    }
+
+    if (data.role === "ADMIN") {
+      data.section = "";
+    }
+
+    setBusy("registerButton", true, "DAFTARKAN AKUN");
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        setBusy("registerButton", false, "DAFTARKAN AKUN");
+
+        if (result && result.success) {
+          document.getElementById("regNrp").value = "";
+          document.getElementById("regNama").value = "";
+          document.getElementById("regPassword").value = "";
+          document.getElementById("regHp").value = "";
+          document.getElementById("regRole").value = "";
+          document.getElementById("regSection").value = "";
+
+          handleRegisterRoleChange();
+
+          showPage("waitingPage");
+        } else {
+          showMessage(
+            "registerMessage",
+            result && result.message
+              ? result.message
+              : "Register gagal.",
+            false
+          );
+        }
+      })
+      .withFailureHandler(function(err) {
+        setBusy("registerButton", false, "DAFTARKAN AKUN");
+        serverError(err);
+      })
+      .registerUser(data);
+  }
+
+  /****************************************************
+   * LOGIN
+   ****************************************************/
+  function login() {
+    clearMessage("loginMessage");
+
+    const data = {
+      nrp: document.getElementById("loginNrp").value.trim(),
+      password: document.getElementById("loginPassword").value
+    };
+
+    if (!data.nrp || !data.password) {
+      showMessage("loginMessage", "NRP dan password wajib diisi.", false);
+      return;
+    }
+
+    setBusy("loginButton", true, "LOGIN");
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        setBusy("loginButton", false, "LOGIN");
+
+        if (!result || !result.success) {
+          const msg = result && result.message
+            ? result.message
+            : "Login gagal.";
+
+          if (msg.toLowerCase().includes("menunggu")) {
+            showPage("waitingPage");
+          } else {
+            showMessage("loginMessage", msg, false);
+          }
+          return;
+        }
+
+        currentToken = result.data.token;
+        currentUser = result.data.user;
+
+        sessionStorage.setItem("ut_token", currentToken);
+        document.getElementById("loginPassword").value = "";
+
+        renderDashboard();
+      })
+      .withFailureHandler(function(err) {
+        setBusy("loginButton", false, "LOGIN");
+        serverError(err);
+      })
+      .loginUser(data);
+  }
+
+  /****************************************************
+   * INFORMASI PROFIL
+   ****************************************************/
+  function renderUserProfile() {
+    if (!currentUser) return;
+
+    const role = String(currentUser.role || "").toUpperCase();
+    const nama = currentUser.nama || currentUser.name || "-";
+    const nrp = currentUser.nrp || "-";
+    const section = currentUser.section || "";
+
+    document.getElementById("userNameDisplay").textContent = nama;
+    document.getElementById("userNrpDisplay").textContent = "NRP: " + nrp;
+
+    document.getElementById("userRoleDisplay").textContent =
+      "ROLE: " + (role || "BELUM DIATUR");
+
+    const sectionDisplay = document.getElementById("userSectionDisplay");
+
+    if (role === "USER-PAMA") {
+      sectionDisplay.textContent =
+        "SECTION: " + (section || "BELUM DITETAPKAN");
+      sectionDisplay.classList.remove("hidden");
+    } else {
+      sectionDisplay.textContent = "";
+      sectionDisplay.classList.add("hidden");
+    }
+  }
+
+  /****************************************************
+   * DASHBOARD
+   ****************************************************/
+  function renderDashboard() {
+    if (!currentUser) return;
+
+    renderUserProfile();
+
+    const isAdmin =
+      String(currentUser.role || "").toUpperCase() === "ADMIN";
+
+    document.getElementById("adminPanel")
+      .classList.toggle("hidden", !isAdmin);
+
+    const panels = [
+      "requestListPanel",
+      "requestSupplyPanel",
+      "stockPanel",
+      "trackingPanel",
+      "reportPanel"
+    ];
+
+    panels.forEach(function(id) {
+      document.getElementById(id).classList.add("hidden");
+    });
+
+    document.getElementById("mainMenuPanel")
+      .classList.remove("hidden");
+
+    showPage("dashboardPage");
+
+    loadDashboard();
+    loadMyMonitoring();
+
+    if (isAdmin) {
+      loadPending();
+      loadSectionUsers();
+    }
+  }
+
+  function loadDashboard() {
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (!result || !result.success) {
+          console.error(
+            result && result.message
+              ? result.message
+              : "Gagal memuat dashboard."
+          );
+        }
+      })
+      .withFailureHandler(function(err) {
+        console.error(err);
+      })
+      .getMyDashboard(currentToken);
+  }
+
+  /****************************************************
+   * LOAD MONITORING PER USER
+   ****************************************************/
+  function loadMyMonitoring() {
+    document.getElementById("monitoringStatus").textContent =
+      "Memuat monitoring...";
+
+    document.getElementById("monitoringCount").textContent = "...";
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (!result || !result.success) {
+          document.getElementById("monitoringStatus").textContent =
+            result && result.message
+              ? result.message
+              : "Gagal memuat monitoring";
+
+          document.getElementById("monitoringCount").textContent = "-";
+          return;
+        }
+
+        monitoringData = result.data.statuses || [];
+        monitoringIndex = 0;
+
+        renderMonitoring();
+        startMonitoringCarousel();
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById("monitoringStatus").textContent =
+          "Gagal mengambil data";
+
+        document.getElementById("monitoringCount").textContent = "-";
+        console.error(err);
+      })
+      .getMyStatusMonitoring(currentToken);
+  }
+
+  function renderMonitoring() {
+    if (!monitoringData.length) {
+      document.getElementById("monitoringStatus").textContent =
+        "Tidak ada data status";
+
+      document.getElementById("monitoringCount").textContent = "0";
+      document.getElementById("monitoringPosition").textContent = "0 / 0";
+      document.getElementById("monitoringDots").innerHTML = "";
+      return;
+    }
+
+    const item = monitoringData[monitoringIndex];
+
+    document.getElementById("monitoringStatus").textContent =
+      item.status;
+
+    document.getElementById("monitoringCount").textContent =
+      item.jumlah;
+
+    document.getElementById("monitoringPosition").textContent =
+      (monitoringIndex + 1) + " / " + monitoringData.length;
+
+    const dots = document.getElementById("monitoringDots");
+    dots.innerHTML = "";
+
+    monitoringData.forEach(function(status, index) {
+      const dot = document.createElement("div");
+
+      dot.className = "monitoring-dot" +
+        (index === monitoringIndex ? " active" : "");
+
+      dots.appendChild(dot);
+    });
+  }
+
+  function startMonitoringCarousel() {
+    if (monitoringTimer) clearInterval(monitoringTimer);
+
+    monitoringTimer = setInterval(function() {
+      if (!monitoringData.length) return;
+
+      monitoringIndex++;
+
+      if (monitoringIndex >= monitoringData.length) {
+        monitoringIndex = 0;
+      }
+
+      renderMonitoring();
+    }, 3000);
+  }
+
+  /****************************************************
+   * NAVIGASI PANEL
+   ****************************************************/
+  function hideAllDashboardPanels() {
+    const panels = [
+      "mainMenuPanel",
+      "adminPanel",
+      "requestListPanel",
+      "requestSupplyPanel",
+      "stockPanel",
+      "trackingPanel",
+      "reportPanel"
+    ];
+
+    panels.forEach(function(id) {
+      document.getElementById(id).classList.add("hidden");
+    });
+  }
+
+  function openDataPanel(panelId) {
+    hideAllDashboardPanels();
+    document.getElementById(panelId).classList.remove("hidden");
+  }
+
+  function openRequestSupply() {
+    openDataPanel("requestSupplyPanel");
+    clearMessage("requestSupplyMessage");
+  }
+
+  function backToDashboard() {
+    hideAllDashboardPanels();
+
+    document.getElementById("mainMenuPanel")
+      .classList.remove("hidden");
+
+    if (currentUser &&
+        String(currentUser.role || "").toUpperCase() === "ADMIN") {
+      document.getElementById("adminPanel")
+        .classList.remove("hidden");
+    }
+  }
+
+  /****************************************************
+   * REQUEST SUPPLY
+   ****************************************************/
+  function submitRequestSupply() {
+    clearMessage("requestSupplyMessage");
+
+    if (!currentToken || !currentUser) {
+      showMessage(
+        "requestSupplyMessage",
+        "Sesi login tidak ditemukan. Silakan login kembali.",
+        false
+      );
+      return;
+    }
+
+    const data = {
+      noReservasi: document.getElementById("reqNoReservasi").value.trim(),
+      requestSupply: document.getElementById("reqSupply").value.trim(),
+      unit: document.getElementById("reqUnit").value.trim(),
+      pengirimanReguler:
+        document.getElementById("reqPengirimanReguler").value.trim(),
+      keteranganTambahan:
+        document.getElementById("reqKeterangan").value.trim()
+    };
+
+    if (!data.noReservasi || !data.requestSupply || !data.unit) {
+      showMessage(
+        "requestSupplyMessage",
+        "No Reservasi, Request Supply, dan Unit wajib diisi.",
+        false
+      );
+      return;
+    }
+
+    setBusy("submitSupplyButton", true, "KIRIM REQUEST SUPPLY");
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        setBusy("submitSupplyButton", false, "KIRIM REQUEST SUPPLY");
+
+        if (!result || !result.success) {
+          showMessage(
+            "requestSupplyMessage",
+            result && result.message
+              ? result.message
+              : "Gagal mengirim Request Supply.",
+            false
+          );
+          return;
+        }
+
+        showMessage(
+          "requestSupplyMessage",
+          result.message || "Request Supply berhasil dikirim.",
+          true
+        );
+
+        document.getElementById("reqNoReservasi").value = "";
+        document.getElementById("reqSupply").value = "";
+        document.getElementById("reqUnit").value = "";
+        document.getElementById("reqPengirimanReguler").value = "";
+        document.getElementById("reqKeterangan").value = "";
+      })
+      .withFailureHandler(function(err) {
+        setBusy("submitSupplyButton", false, "KIRIM REQUEST SUPPLY");
+
+        showMessage(
+          "requestSupplyMessage",
+          "Gagal mengirim data: " +
+            (err && err.message ? err.message : err),
+          false
+        );
+      })
+      .submitRequestSupply(currentToken, data);
+  }
+
+  /****************************************************
+   * REQUEST LIST
+   ****************************************************/
+  function openRequests(category) {
+    const titles = {
+      MASUK: "Request Masuk",
+      PROSES: "Request Dalam Proses",
+      CLOSE: "Request Close"
+    };
+
+    openDataPanel("requestListPanel");
+
+    document.getElementById("requestListTitle").textContent =
+      titles[category] || "Daftar Request";
+
+    document.getElementById("requestListSubtitle").textContent =
+      "Daftar request milik akun Anda.";
+
+    document.getElementById("requestList").innerHTML =
+      '<div class="loading">Memuat data request...</div>';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (!result || !result.success) {
+          document.getElementById("requestList").textContent =
+            result && result.message
+              ? result.message
+              : "Gagal memuat data.";
+          return;
+        }
+
+        renderRequestList(result.data || []);
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById("requestList").textContent =
+          "Gagal memuat data request.";
+
+        serverError(err);
+      })
+      .getMyRequests(currentToken, category);
+  }
+
+  function closeRequests() {
+    backToDashboard();
+  }
+
+  function renderRequestList(requests) {
+    const list = document.getElementById("requestList");
+    list.innerHTML = "";
+
+    if (!requests.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+
+      const icon = document.createElement("div");
+      icon.className = "empty-icon";
+      icon.textContent = "📭";
+
+      empty.appendChild(icon);
+      empty.appendChild(
+        document.createTextNode("Belum ada request pada kategori ini.")
+      );
+
+      list.appendChild(empty);
+      return;
+    }
+
+    requests.forEach(function(item) {
+      const card = document.createElement("div");
+      card.className = "request-item";
+
+      const top = document.createElement("div");
+      top.className = "request-top";
+
+      const noOrder = document.createElement("strong");
+      noOrder.textContent = item.noOrder || "Tanpa No Order";
+
+      const status = document.createElement("span");
+      status.className = "status";
+
+      if (item.statusGroup === "PROSES") status.classList.add("proses");
+      else if (item.statusGroup === "CLOSE") status.classList.add("close");
+
+      status.textContent = item.status || "-";
+
+      top.appendChild(noOrder);
+      top.appendChild(status);
+
+      const detail = document.createElement("div");
+      detail.className = "request-detail";
+
+      const lines = [
+        "Tanggal Request: " + (item.reqDate || "-"),
+        "Supply To: " + (item.supplyTo || "-"),
+        "Unit: " + (item.unit || "-"),
+        "Keterangan: " + (item.remarks || "-"),
+        "Waktu Input: " + (item.createdAt || "-")
+      ];
+
+      detail.textContent = lines.join("\n");
+      detail.style.whiteSpace = "pre-line";
+
+      card.appendChild(top);
+      card.appendChild(detail);
+      list.appendChild(card);
+    });
+  }
+
+  /****************************************************
+   * ADMIN - LOAD PENDING USERS
+   ****************************************************/
+  function loadPending() {
+    const list = document.getElementById("pendingList");
+    list.innerHTML = "Memuat data...";
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (!result || !result.success) {
+          list.textContent =
+            result && result.message ? result.message : "Gagal memuat data.";
+          return;
+        }
+
+        const users = result.data || [];
+
+        if (users.length === 0) {
+          list.textContent = "Tidak ada akun yang menunggu persetujuan.";
+          return;
+        }
+
+        list.innerHTML = "";
+
+        users.forEach(function(user) {
+          const item = document.createElement("div");
+          item.className = "user-row";
+
+          const name = document.createElement("strong");
+          name.textContent = user.nama || "-";
+
+          const detail = document.createElement("small");
+          detail.textContent =
+            "NRP: " + (user.nrp || "-") +
+            " | HP: " + (user.nomorHp || "-") +
+            " | Role: " + (user.role || "-") +
+            (user.section ? " | Section: " + user.section : "");
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+
+          const approve = document.createElement("button");
+          approve.textContent = "SETUJUI";
+          approve.onclick = function() {
+            updateAccount(user.userId, "ACTIVE");
+          };
+
+          const reject = document.createElement("button");
+          reject.textContent = "TOLAK";
+          reject.className = "danger";
+          reject.onclick = function() {
+            updateAccount(user.userId, "REJECTED");
+          };
+
+          actions.appendChild(approve);
+          actions.appendChild(reject);
+
+          item.appendChild(name);
+          item.appendChild(detail);
+          item.appendChild(actions);
+
+          list.appendChild(item);
+        });
+      })
+      .withFailureHandler(function(err) {
+        list.textContent = "Gagal memuat data.";
+        serverError(err);
+      })
+      .adminPending(currentToken);
+  }
+
+  function updateAccount(userId, status) {
+    const actionText = status === "ACTIVE" ? "menyetujui" : "menolak";
+
+    if (!confirm("Apakah Anda yakin ingin " + actionText + " akun ini?")) {
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        alert(result && result.message ? result.message : "Proses selesai.");
+
+        if (result && result.success) loadPending();
+      })
+      .withFailureHandler(serverError)
+      .adminUpdateUser(currentToken, {
+        userId: userId,
+        status: status
+      });
+  }
+
+  /****************************************************
+   * ADMIN - DAFTAR USER-PAMA DAN SECTION
+   ****************************************************/
+  function loadSectionUsers() {
+    const list = document.getElementById("sectionUserList");
+
+    if (!currentUser ||
+        String(currentUser.role || "").toUpperCase() !== "ADMIN") {
+      list.textContent = "Akses hanya untuk ADMIN.";
+      return;
+    }
+
+    list.textContent = "Memuat daftar USER-PAMA...";
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (!result || !result.success) {
+          list.textContent =
+            result && result.message
+              ? result.message
+              : "Gagal memuat daftar USER-PAMA.";
+          return;
+        }
+
+        const users = result.data || [];
+
+        if (!users.length) {
+          list.textContent = "Belum ada akun USER-PAMA.";
+          return;
+        }
+
+        list.innerHTML = "";
+
+        users.forEach(function(user) {
+          const row = document.createElement("div");
+          row.className = "user-row";
+
+          const name = document.createElement("strong");
+          name.textContent = user.nama || "-";
+
+          const detail = document.createElement("small");
+          detail.textContent =
+            "NRP: " + (user.nrp || "-") +
+            " | Status: " + (user.status || "-");
+
+          const select = document.createElement("select");
+
+          const emptyOption = document.createElement("option");
+          emptyOption.value = "";
+          emptyOption.textContent = "-- Pilih Section --";
+          select.appendChild(emptyOption);
+
+          USER_SECTIONS.forEach(function(section) {
+            const option = document.createElement("option");
+            option.value = section;
+            option.textContent = section;
+            select.appendChild(option);
+          });
+
+          select.value = user.section || "";
+
+          select.onchange = function() {
+            if (select.value) {
+              saveUserSection(user.userId, select);
+            }
+          };
+
+          row.appendChild(name);
+          row.appendChild(detail);
+          row.appendChild(select);
+
+          list.appendChild(row);
+        });
+      })
+      .withFailureHandler(function(err) {
+        list.textContent = "Gagal memuat daftar USER-PAMA.";
+        serverError(err);
+      })
+      .adminListUsers(currentToken);
+  }
+
+  function saveUserSection(userId, select) {
+    const section = select.value;
+
+    if (!section) return;
+
+    if (USER_SECTIONS.indexOf(section) === -1) {
+      alert("Section tidak valid.");
+      loadSectionUsers();
+      return;
+    }
+
+    if (!confirm("Tetapkan section " + section + " untuk akun ini?")) {
+      loadSectionUsers();
+      return;
+    }
+
+    select.disabled = true;
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        select.disabled = false;
+
+        if (!result || !result.success) {
+          alert(
+            result && result.message
+              ? result.message
+              : "Gagal menyimpan section."
+          );
+          loadSectionUsers();
+          return;
+        }
+
+        alert(result.message || "Section berhasil disimpan.");
+        loadSectionUsers();
+      })
+      .withFailureHandler(function(err) {
+        select.disabled = false;
+        serverError(err);
+      })
+      .adminSetUserSection(currentToken, {
+        userId: userId,
+        section: section
+      });
+  }
+
+  /****************************************************
+   * DATA SEARCH - TAMPILAN
+   ****************************************************/
+  function openStock() {
+    openDataPanel("stockPanel");
+    document.getElementById("stockKeyword").focus();
+  }
+
+  function openTracking() {
+    openDataPanel("trackingPanel");
+    document.getElementById("trackingKeyword").focus();
+  }
+
+  function openReportSupply() {
+    openDataPanel("reportPanel");
+    document.getElementById("reportKeyword").focus();
+  }
+
+  function renderPartsResults(containerId, result, documentColumns) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+
+    if (!result || !result.success) {
+      const error = document.createElement("div");
+      error.className = "data-empty";
+      error.textContent = result && result.message
+        ? result.message
+        : "Gagal mengambil data.";
+
+      container.appendChild(error);
+      return;
+    }
+
+    const data = result.data || {};
+    const headers = data.headers || [];
+    const rows = data.rows || [];
+
+    if (!rows.length) {
+      const empty = document.createElement("div");
+      empty.className = "data-empty";
+      empty.textContent = result.message || "Data tidak ditemukan.";
+
+      container.appendChild(empty);
+      return;
+    }
+
+    const count = document.createElement("div");
+    count.className = "data-result-count";
+    count.textContent = "Ditemukan " + rows.length + " data";
+    container.appendChild(count);
+
+    rows.forEach(function(row, rowIndex) {
+      const card = document.createElement("div");
+      card.className = "data-result-card";
+
+      const number = document.createElement("div");
+      number.className = "data-result-number";
+      number.textContent = "DATA " + (rowIndex + 1);
+      card.appendChild(number);
+
+      const values = row.values || [];
+      const links = row.links || [];
+
+      headers.forEach(function(header, colIndex) {
+        const field = document.createElement("div");
+        field.className = "data-field";
+
+        const label = document.createElement("small");
+        label.textContent = header || ("Kolom " + (colIndex + 1));
+
+        const cellValue = String(
+          values[colIndex] == null ? "" : values[colIndex]
+        ).trim();
+
+        const url = String(links[colIndex] || "").trim();
+
+        field.appendChild(label);
+
+        if (documentColumns.indexOf(colIndex) !== -1) {
+          const validUrl = url || (
+            /^https?:\/\/\S+$/i.test(cellValue) ? cellValue : ""
+          );
+
+          const isImage =
+            /\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cellValue) ||
+            /\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(validUrl);
+
+          if (validUrl && isImage && /^https?:\/\//i.test(validUrl)) {
+            const image = document.createElement("img");
+
+            image.className = "document-image";
+            image.src = validUrl;
+            image.alt = header || "DOCUMENT SCAN";
+            image.loading = "lazy";
+
+            image.onclick = function() {
+              openImagePreview(validUrl, header || cellValue);
+            };
+
+            image.onerror = function() {
+              this.style.display = "none";
+
+              const errorText = document.createElement("small");
+              errorText.style.color = "#b91c1c";
+              errorText.textContent = "Preview gambar tidak tersedia.";
+
+              field.appendChild(errorText);
+            };
+
+            field.appendChild(image);
+
+            const openLabel = document.createElement("div");
+            openLabel.className = "image-open-label";
+            openLabel.textContent = "KLIK GAMBAR UNTUK MEMPERBESAR";
+
+            field.appendChild(openLabel);
+
+          } else if (validUrl && /^https?:\/\//i.test(validUrl)) {
+            const link = document.createElement("a");
+
+            link.className = "view-document";
+            link.textContent = "VIEW";
+            link.href = validUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            field.appendChild(link);
+
+          } else {
+            const value = document.createElement("strong");
+            value.textContent = cellValue || "-";
+            field.appendChild(value);
+          }
+
+        } else {
+          const value = document.createElement("strong");
+          value.textContent = cellValue || "-";
+          field.appendChild(value);
+        }
+
+        card.appendChild(field);
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  /****************************************************
+   * IMAGE PREVIEW
+   ****************************************************/
+  function openImagePreview(url, caption) {
+    if (!url) return;
+
+    const modal = document.getElementById("imagePreviewModal");
+    const image = document.getElementById("imagePreviewTarget");
+    const title = document.getElementById("imagePreviewCaption");
+
+    image.src = url;
+    title.textContent = caption || "DOCUMENT SCAN";
+
+    modal.classList.add("active");
+  }
+
+  function closeImagePreview() {
+    const modal = document.getElementById("imagePreviewModal");
+    const image = document.getElementById("imagePreviewTarget");
+
+    modal.classList.remove("active");
+    image.src = "";
+  }
+
+  document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") closeImagePreview();  });
+
+  /****************************************************
+   * CEK STOCK
+   ****************************************************/
+  function searchStockData() {
+    const keyword = document.getElementById("stockKeyword").value.trim();
+    const container = document.getElementById("stockResults");
+
+    if (!keyword) {
+      container.textContent = "Masukkan Kode PN terlebih dahulu.";
+      return;
+    }
+
+    container.innerHTML =
+      '<div class="loading">Mencari data stock...</div>';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        renderPartsResults("stockResults", result, []);
+      })
+      .withFailureHandler(function(err) {
+        container.textContent =
+          "Gagal mencari stock: " +
+          (err && err.message ? err.message : err);
+      })
+      .searchStock(currentToken, keyword);
+  }
+
+  /****************************************************
+   * TRACKING PROSES
+   ****************************************************/
+  function searchTrackingData() {
+    const keyword = document.getElementById("trackingKeyword").value.trim();
+    const container = document.getElementById("trackingResults");
+
+    if (!keyword) {
+      container.textContent = "Masukkan No Reservasi terlebih dahulu.";
+      return;
+    }
+
+    container.innerHTML =
+      '<div class="loading">Mencari data tracking...</div>';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        renderPartsResults("trackingResults", result, [27, 28, 29, 30, 31]);
+      })
+      .withFailureHandler(function(err) {
+        container.textContent =
+          "Gagal mencari tracking: " +
+          (err && err.message ? err.message : err);
+      })
+      .searchTracking(currentToken, keyword);
+  }
+
+  /****************************************************
+   * REPORT SUPPLY
+   ****************************************************/
+  function searchReportData() {
+    const keyword = document.getElementById("reportKeyword").value.trim();
+    const container = document.getElementById("reportResults");
+
+    if (!keyword) {
+      container.textContent = "Masukkan No RSV terlebih dahulu.";
+      return;
+    }
+
+    container.innerHTML =
+      '<div class="loading">Mencari Report Supply...</div>';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        renderPartsResults(
+          "reportResults",
+          result,
+          [11, 12, 13, 14, 15, 16]
+        );
+      })
+      .withFailureHandler(function(err) {
+        container.textContent =
+          "Gagal mencari Report Supply: " +
+          (err && err.message ? err.message : err);
+      })
+      .searchReportSupply(currentToken, keyword);
+  }
+
+  /****************************************************
+   * LOGOUT
+   ****************************************************/
+  function logout() {
+    if (!confirm("Apakah Anda yakin ingin logout?")) return;
+
+    google.script.run
+      .withSuccessHandler(function() {
+        if (monitoringTimer) {
+          clearInterval(monitoringTimer);
+          monitoringTimer = null;
+        }
+
+        sessionStorage.removeItem("ut_token");
+
+        currentToken = "";
+        currentUser = null;
+        monitoringData = [];
+        monitoringIndex = 0;
+
+        document.getElementById("userNameDisplay").textContent = "-";
+        document.getElementById("userNrpDisplay").textContent = "NRP: -";
+        document.getElementById("userRoleDisplay").textContent = "ROLE: -";
+        document.getElementById("userSectionDisplay").textContent = "";
+        document.getElementById("userSectionDisplay").classList.add("hidden");
+
+        showPage("loginPage");
+      })
+      .withFailureHandler(serverError)
+      .logoutUser(currentToken);
+  }
+
+  /****************************************************
+   * CHECK EXISTING SESSION
+   ****************************************************/
+  function checkSession() {
+    if (!currentToken) {
+      showPage("loginPage");
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (result && result.success) {
+          currentUser = result.data;
+          renderDashboard();
+        } else {
+          sessionStorage.removeItem("ut_token");
+          currentToken = "";
+          showPage("loginPage");
+        }
+      })
+      .withFailureHandler(function() {
+        showPage("loginPage");
+      })
+      .getMyProfile(currentToken);
+  }
+
+  /****************************************************
+   * START APPLICATION
+   ****************************************************/
+  checkSession();
+</script>
+
+</body>
+</html>
