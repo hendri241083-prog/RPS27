@@ -1139,6 +1139,7 @@
         <div id="reportResults"></div>
       </div>
 
+      <div id="profilePanel" class="card hidden profile-edit-card"><button class="back-btn" type="button" onclick="backToDashboard()">KEMBALI KE DASHBOARD</button><h2>PROFIL PENGGUNA</h2><div class="sub">Kelola informasi akun.</div><div class="profile-photo-wrap"><img id="profilePhotoPreview" class="profile-photo" alt="Foto profil" src=""><input id="profilePhotoInput" type="file" accept="image/*" hidden onchange="previewProfilePhoto(this)"><button type="button" onclick="document.getElementById(&quot;profilePhotoInput&quot;).click()">GANTI FOTO</button></div><label>NAMA</label><input id="profileNameInput" type="text"><label>NRP (TETAP)</label><input id="profileNrpInput" type="text" readonly><label>NO TELEPON</label><input id="profilePhoneInput" type="tel"><label>EMAIL</label><input id="profileEmailInput" type="email"><div id="profileMessage" class="message"></div><button type="button" onclick="saveMyProfile()">SIMPAN PERUBAHAN</button></div>
       <!-- MAIN MENU -->
       <div id="mainMenuPanel" class="dashboard-menu">
         <h2>Menu Utama</h2>
