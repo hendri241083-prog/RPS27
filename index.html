@@ -775,11 +775,11 @@
        ===================================================== */
     :root { --rps-yellow:#F5B400; --rps-yellow-deep:#D99A00; --rps-blue:#073B68; --rps-ink:#18344D; }
     body { background:#F5B400; color:var(--rps-ink); }
-    .app { max-width:480px; background:#F5B400; padding-bottom:0; overflow-x:hidden; }
+    .app { max-width:480px; background:#F5B400; padding-bottom:0; overflow-x:clip; }
     .content { padding:0 0 88px; }
     #dashboardPage { min-height:100dvh; gap:12px; padding-bottom:14px; }
     .rps-home-hero { order:0; background:var(--rps-yellow); padding:16px 15px 19px; border-radius:0 0 22px 22px; box-shadow:0 5px 16px rgba(80,65,0,.12); }
-    .rps-topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:15px; }
+    .rps-topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:15px; position:sticky; top:0; z-index:1000; background:var(--rps-yellow); padding:16px 0 10px; margin-top:-16px; }
     .rps-brand-lockup { display:flex; align-items:center; gap:10px; color:var(--rps-blue); }
     .rps-logo-mark { width:43px; height:43px; border-radius:13px; display:grid; place-items:center; background:var(--rps-blue); color:var(--rps-yellow); font-weight:900; font-size:15px; letter-spacing:-1px; box-shadow:0 3px 8px rgba(7,59,104,.18); }
     .rps-brand-lockup strong { display:block; font-size:14px; font-weight:900; letter-spacing:.25px; }
