@@ -1800,7 +1800,7 @@
     document.getElementById("dashboardPage").classList.add("dashboard-subpage");
 
     // Kembalikan posisi layar ke bagian paling atas halaman baru.
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "auto" });
 
     // Tandai menu navigasi yang sedang aktif.
     document.querySelectorAll(".rps-bottom-nav button").forEach(function(btn) {
@@ -1837,7 +1837,7 @@
     document.querySelectorAll(".rps-bottom-nav button").forEach(function(btn, index) {
       btn.classList.toggle("active", index === 0);
     });
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   /****************************************************
