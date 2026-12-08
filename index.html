@@ -832,6 +832,38 @@
     @media (max-width:360px) { .menu { gap:8px 2px; } .menu-icon { width:42px; height:42px; font-size:24px; } .menu-item strong { font-size:8px; } .rps-promo-copy strong { font-size:19px; } }
     @media (min-width:481px) { .rps-bottom-nav { bottom:0; } }
 
+
+    /* HALAMAN MENU TERPISAH */
+    #dashboardPage.dashboard-subpage { gap:0; padding-bottom:0; }
+    #dashboardPage.dashboard-subpage > .rps-home-hero,
+    #dashboardPage.dashboard-subpage > .profile-card,
+    #dashboardPage.dashboard-subpage > .monitoring-card,
+    #dashboardPage.dashboard-subpage > #mainMenuPanel,
+    #dashboardPage.dashboard-subpage > #adminPanel,
+    #dashboardPage.dashboard-subpage > .dashboard-footer,
+    #dashboardPage.dashboard-subpage > .logout-btn { display:none !important; }
+    #dashboardPage.dashboard-subpage > #requestListPanel,
+    #dashboardPage.dashboard-subpage > #requestSupplyPanel,
+    #dashboardPage.dashboard-subpage > #stockPanel,
+    #dashboardPage.dashboard-subpage > #trackingPanel,
+    #dashboardPage.dashboard-subpage > #reportPanel {
+      display:block;
+      width:100%;
+      min-height:calc(100dvh - 76px);
+      max-height:none;
+      overflow:visible;
+      margin:0;
+      padding:18px 15px 105px;
+      border-radius:0;
+      box-shadow:none;
+      border:0;
+    }
+    #dashboardPage.dashboard-subpage .back-btn {
+      position:sticky;
+      top:0;
+      z-index:20;
+      box-shadow:0 3px 10px rgba(15,23,42,.08);
+    }
   </style>
 </head>
 
@@ -1763,6 +1795,25 @@
   function openDataPanel(panelId) {
     hideAllDashboardPanels();
     document.getElementById(panelId).classList.remove("hidden");
+
+    // Ubah dashboard menjadi halaman menu penuh.
+    document.getElementById("dashboardPage").classList.add("dashboard-subpage");
+
+    // Kembalikan posisi layar ke bagian paling atas halaman baru.
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    // Tandai menu navigasi yang sedang aktif.
+    document.querySelectorAll(".rps-bottom-nav button").forEach(function(btn) {
+      btn.classList.remove("active");
+    });
+    const navMap = {
+      requestSupplyPanel: 1,
+      trackingPanel: 2
+    };
+    if (navMap[panelId] !== undefined) {
+      const navButton = document.querySelectorAll(".rps-bottom-nav button")[navMap[panelId]];
+      if (navButton) navButton.classList.add("active");
+    }
   }
 
   function openRequestSupply() {
@@ -1773,6 +1824,7 @@
   function backToDashboard() {
     hideAllDashboardPanels();
 
+    document.getElementById("dashboardPage").classList.remove("dashboard-subpage");
     document.getElementById("mainMenuPanel")
       .classList.remove("hidden");
 
@@ -1781,6 +1833,11 @@
       document.getElementById("adminPanel")
         .classList.remove("hidden");
     }
+
+    document.querySelectorAll(".rps-bottom-nav button").forEach(function(btn, index) {
+      btn.classList.toggle("active", index === 0);
+    });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   /****************************************************
