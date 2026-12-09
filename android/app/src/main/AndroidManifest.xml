@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="true"
-        android:label="UT PARTS MOBILE"
+        android:label="RPS27"
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
         <activity
