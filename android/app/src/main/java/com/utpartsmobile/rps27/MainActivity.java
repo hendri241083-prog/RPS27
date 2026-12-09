@@ -1,8 +1,10 @@
 package com.utpartsmobile.rps27;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
@@ -13,12 +15,27 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final String LIVE_URL = "https://hendri241083-prog.github.io/RPS27/";
+    private static final String VERSION_URL = LIVE_URL + "version.json";
+    private static final String PREFS = "ut_parts_mobile";
+    private static final String PREF_WEB_VERSION = "web_version";
     private boolean usingLocalFallback = false;
+    private boolean versionCheckStarted = false;
+    private final ExecutorService versionExecutor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,7 +52,6 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
-        // Always check GitHub Pages for the latest interface when the app opens.
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
         webView.setWebViewClient(new WebViewClient() {
@@ -45,10 +61,19 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (!usingLocalFallback && !versionCheckStarted
+                        && url != null && url.startsWith(LIVE_URL)) {
+                    versionCheckStarted = true;
+                    checkWebVersion();
+                }
+            }
+
+            @Override
             public void onReceivedError(WebView view, WebResourceRequest request,
                     WebResourceError error) {
                 super.onReceivedError(view, request, error);
-                // Keep the currently bundled app usable if GitHub Pages is not reachable.
                 if (request.isForMainFrame() && !usingLocalFallback) {
                     usingLocalFallback = true;
                     view.loadUrl("file:///android_asset/index.html");
@@ -63,9 +88,8 @@ public class MainActivity extends Activity {
                     FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
-                Intent intent;
                 try {
-                    intent = params.createIntent();
+                    Intent intent = params.createIntent();
                     startActivityForResult(intent, FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (ActivityNotFoundException ex) {
@@ -76,11 +100,65 @@ public class MainActivity extends Activity {
         });
 
         if (savedInstanceState == null) {
-            // Cache-busting query helps ensure the latest GitHub Pages version is loaded.
             webView.loadUrl(LIVE_URL + "?v=" + System.currentTimeMillis());
         } else {
             webView.restoreState(savedInstanceState);
         }
+    }
+
+    private void checkWebVersion() {
+        versionExecutor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(VERSION_URL + "?t=" + System.currentTimeMillis());
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(7000);
+                connection.setReadTimeout(7000);
+                connection.setUseCaches(false);
+
+                if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;
+
+                StringBuilder response = new StringBuilder();
+                try (InputStream input = connection.getInputStream();
+                     BufferedReader reader = new BufferedReader(new InputStreamReader(input))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) response.append(line);
+                }
+
+                String latestVersion = new JSONObject(response.toString()).optString("version", "");
+                if (latestVersion.trim().isEmpty()) return;
+
+                SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+                String previousVersion = prefs.getString(PREF_WEB_VERSION, "");
+
+                if (previousVersion.isEmpty()) {
+                    prefs.edit().putString(PREF_WEB_VERSION, latestVersion).apply();
+                    return;
+                }
+
+                if (!previousVersion.equals(latestVersion)) {
+                    prefs.edit().putString(PREF_WEB_VERSION, latestVersion).apply();
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        new AlertDialog.Builder(MainActivity.this)
+                                .setTitle("UT PARTS MOBILE diperbarui")
+                                .setMessage("Versi terbaru aplikasi sudah dimuat.\n\nVersi: " + latestVersion)
+                                .setPositiveButton("Muat ulang", (dialog, which) -> {
+                                    if (webView != null) {
+                                        webView.loadUrl(LIVE_URL + "?v=" + System.currentTimeMillis());
+                                    }
+                                })
+                                .setNegativeButton("Tutup", null)
+                                .show();
+                    });
+                }
+            } catch (Exception ignored) {
+                // Version check is optional; the app remains usable if the service is unavailable.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
     }
 
     @Override
@@ -111,6 +189,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (fileCallback != null) fileCallback.onReceiveValue(null);
+        versionExecutor.shutdownNow();
         if (webView != null) {
             webView.destroy();
             webView = null;
