@@ -154,6 +154,19 @@
     .error { display:block; background:#fee2e2; color:#991b1b; }
     .hidden { display:none !important; }
 
+    /* FOTO PROFIL PADA DASHBOARD */
+    .rps-dashboard-avatar {
+      width:38px;
+      height:38px;
+      flex:0 0 38px;
+      border-radius:50%;
+      object-fit:cover;
+      border:2px solid #fff;
+      background:#E8EEF5;
+      box-shadow:0 2px 7px rgba(7,59,104,.18);
+      cursor:pointer;
+    }
+
     /* INFORMASI AKUN DI HEADER */
     .rps-account-mini {
       min-width:0;
@@ -1142,6 +1155,16 @@
             </div>
           </div>
 
+          <!-- FOTO PROFIL PENGGUNA -->
+          <img
+            id="dashboardProfilePhoto"
+            class="rps-dashboard-avatar"
+            src="https://placehold.co/120x120?text=FOTO"
+            alt="Foto profil pengguna"
+            onclick="openProfile()"
+            onerror="this.onerror=null;this.src=DEFAULT_PROFILE_PHOTO"
+          >
+
           <!-- INFORMASI AKUN DI HEADER -->
           <div class="rps-account-mini">
             <strong id="userNameDisplay">-</strong>
@@ -1675,6 +1698,11 @@
     const nrp=currentUser.nrp||"-";
     const section=currentUser.section||"";
 
+    const dashboardPhoto=document.getElementById("dashboardProfilePhoto");
+    if(dashboardPhoto){
+      dashboardPhoto.src=currentUser.fotoProfil||DEFAULT_PROFILE_PHOTO;
+    }
+
     document.getElementById("userNameDisplay").textContent=nama;
     document.getElementById("userNrpDisplay").textContent="NRP: "+nrp;
     document.getElementById("userRoleDisplay").textContent=role||"BELUM DIATUR";
@@ -1688,6 +1716,30 @@
       sectionDisplay.textContent="";
       sectionDisplay.classList.add("hidden");
     }
+  }
+
+  function loadDashboardProfilePhoto() {
+    if(!currentToken || typeof google==="undefined" || !google.script || !google.script.run)return;
+
+    google.script.run
+      .withSuccessHandler(function(result){
+        if(!result || !result.success || !result.data)return;
+        const photo=result.data.fotoProfil||result.data.photo||result.data.dataUrl||"";
+        if(!photo)return;
+
+        currentUser=currentUser||{};
+        currentUser.fotoProfil=photo;
+
+        const dashboardPhoto=document.getElementById("dashboardProfilePhoto");
+        if(dashboardPhoto)dashboardPhoto.src=photo;
+
+        const profilePreview=document.getElementById("profilePhotoPreview");
+        if(profilePreview)profilePreview.src=photo;
+      })
+      .withFailureHandler(function(err){
+        console.warn("Foto profil dashboard belum dapat dimuat:",err);
+      })
+      .getMyProfilePhoto(currentToken);
   }
 
   /* DASHBOARD */
@@ -1813,6 +1865,7 @@
     if(!currentUser)return;
 
     renderUserProfile();
+    loadDashboardProfilePhoto();
 
     const isAdmin=String(currentUser.role||"").toUpperCase()==="ADMIN";
     document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
@@ -2206,6 +2259,10 @@ function previewProfilePhoto(input) {
         }
 
         currentUser.fotoProfil=result.data&&result.data.fotoProfil?result.data.fotoProfil:"";
+        const dashboardPhoto=document.getElementById("dashboardProfilePhoto");
+        if(dashboardPhoto)dashboardPhoto.src=currentUser.fotoProfil||DEFAULT_PROFILE_PHOTO;
+        const profilePreview=document.getElementById("profilePhotoPreview");
+        if(profilePreview)profilePreview.src=currentUser.fotoProfil||DEFAULT_PROFILE_PHOTO;
         selectedProfilePhoto=null;
 
         showMessage("profileMessage","Profil dan foto berhasil disimpan.",true);
