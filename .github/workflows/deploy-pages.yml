@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -35,8 +36,12 @@ jobs:
 
       - name: Prepare website
         run: |
+          test -s index.html
+          test -s bridge.js
           mkdir -p _site
           cp index.html bridge.js _site/
+          test -s _site/index.html
+          test -s _site/bridge.js
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
