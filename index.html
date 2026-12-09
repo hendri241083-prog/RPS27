@@ -266,7 +266,8 @@
       flex-shrink:0;
     }
 
-    .rps-top-actions span {
+    .rps-top-actions span,
+    .rps-notification-button {
       width:32px;
       height:32px;
       border-radius:50%;
@@ -275,7 +276,75 @@
       place-items:center;
       font-size:16px;
       cursor:pointer;
+      border:0;
+      color:var(--blue);
+      position:relative;
+      flex-shrink:0;
     }
+
+    .rps-notification-badge {
+      position:absolute;
+      top:-4px;
+      right:-5px;
+      min-width:16px;
+      height:16px;
+      padding:0 4px;
+      border-radius:20px;
+      display:grid;
+      place-items:center;
+      background:#D92332;
+      color:#fff;
+      font-size:9px;
+      line-height:1;
+      font-weight:900;
+      border:1px solid #fff;
+    }
+
+    .rps-notification-panel {
+      position:fixed;
+      z-index:10002;
+      top:calc(66px + var(--safe-top));
+      right:max(10px, calc((100vw - 460px) / 2));
+      width:min(360px, calc(100vw - 20px));
+      max-height:min(70vh, 520px);
+      background:#fff;
+      color:#17324D;
+      border:1px solid #D8E3EF;
+      border-radius:15px;
+      box-shadow:0 12px 35px rgba(15,35,60,.22);
+      overflow:hidden;
+    }
+
+    .rps-notification-heading {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:13px 15px;
+      background:#F2F7FC;
+      border-bottom:1px solid #E2EAF2;
+      color:#07549A;
+      font-size:12px;
+      letter-spacing:.5px;
+    }
+
+    .rps-notification-heading button {
+      border:0;
+      background:transparent;
+      color:#53677B;
+      font-size:24px;
+      line-height:1;
+      cursor:pointer;
+    }
+
+    .rps-notification-list { overflow:auto; max-height:calc(min(70vh, 520px) - 104px); }
+    .rps-notification-item { padding:12px 15px; border-bottom:1px solid #EDF1F5; }
+    .rps-notification-item.unread { background:#F4F9FF; border-left:3px solid #07549A; }
+    .rps-notification-item strong { display:block; font-size:12px; color:#17324D; margin-bottom:4px; }
+    .rps-notification-item p { margin:0; font-size:11px; line-height:1.45; color:#53677B; overflow-wrap:anywhere; }
+    .rps-notification-item small { display:block; margin-top:6px; font-size:9px; color:#8291A2; }
+    .rps-notification-empty { padding:22px 15px; text-align:center; color:#8291A2; font-size:11px; }
+    .rps-notification-footer { padding:9px 12px; text-align:right; background:#FAFCFE; }
+    .rps-notification-footer button { border:0; background:transparent; color:#07549A; font-size:10px; font-weight:800; cursor:pointer; }
 
     .rps-search-wrap {
       display:flex;
@@ -1009,7 +1078,7 @@
     <!-- REGISTER -->
     <section id="registerPage" class="card hidden">
       <h2>Register Account</h2>
-      <div class="sub">Daftarkan akun untuk menggunakan UT PARTS MOBILE. Akun harus disetujui Admin.</div>
+      <div class="sub">Daftarkan akun untuk menggunakan REQUEST PARTS SUPPLY. Akun harus disetujui Admin.</div>
       <div id="registerMessage" class="message"></div>
 
       <label>NRP</label>
@@ -1068,8 +1137,8 @@
           <div class="rps-brand-lockup">
             <div class="rps-logo-mark">RPS</div>
             <div>
-              <strong>UT PARTS MOBILE</strong>
-              <small>MOVING AS ONE</small>
+              <strong>REQUEST PARTS SUPPLY</strong>
+              <small>SATU UNTUK SEMUA</small>
             </div>
           </div>
 
@@ -1082,10 +1151,25 @@
           </div>
 
           <div class="rps-top-actions">
-            <span aria-label="Notifikasi">🔔</span>
+            <button type="button" class="rps-notification-button" id="rpsNotificationButton" aria-label="Buka notifikasi" onclick="toggleRpsNotifications()">
+              🔔<span id="rpsNotificationBadge" class="rps-notification-badge hidden">0</span>
+            </button>
             <span aria-label="Profil" role="button" tabindex="0" onclick="openProfile()">👤</span>
           </div>
 
+        </div>
+
+        <div id="rpsNotificationPanel" class="rps-notification-panel hidden" aria-live="polite">
+          <div class="rps-notification-heading">
+            <strong>NOTIFIKASI</strong>
+            <button type="button" onclick="closeRpsNotifications()" aria-label="Tutup notifikasi">×</button>
+          </div>
+          <div id="rpsNotificationList" class="rps-notification-list">
+            <div class="rps-notification-empty">Memuat notifikasi...</div>
+          </div>
+          <div class="rps-notification-footer">
+            <button type="button" onclick="markRpsNotificationsRead()">TANDAI SEMUA DIBACA</button>
+          </div>
         </div>
 
         <div class="rps-search-wrap">
@@ -1320,7 +1404,7 @@
     </section>
   </div>
 
-  <div class="footer">UT PARTS MOBILE · Internal Application</div>
+  <div class="footer">REQUEST PARTS SUPPLY · Internal Application</div>
 </div>
 
 <!-- PREVIEW GAMBAR -->
@@ -1364,6 +1448,9 @@
   let toastTimer = null;
   let confirmCallback = null;
   let selectedProfilePhoto = null;
+  let notificationTimer = null;
+  let notificationInitialized = false;
+  let lastNotificationUnread = 0;
 
   const USER_SECTIONS = [
     "TRACK PC","BIG DIGGER","WHEEL","SSE","SM","TYRE","RECOM"
@@ -1435,7 +1522,7 @@
       dashboardPage:"Dashboard"
     };
 
-    document.getElementById("headerTitle").textContent=titles[pageId]||"UT PARTS MOBILE";
+    document.getElementById("headerTitle").textContent=titles[pageId]||"REQUEST PARTS SUPPLY";
     window.scrollTo(0,0);
   }
 
@@ -1604,6 +1691,124 @@
   }
 
   /* DASHBOARD */
+  /* NOTIFIKASI APLIKASI */
+  function escapeNotificationHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g,function(ch){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"})[ch];
+    });
+  }
+
+  function playRpsNotificationSound() {
+    try {
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return;
+      const ctx=new AudioContextClass();
+      const oscillator=ctx.createOscillator();
+      const gain=ctx.createGain();
+      oscillator.type="sine";
+      oscillator.frequency.setValueAtTime(880,ctx.currentTime);
+      oscillator.frequency.setValueAtTime(1174,ctx.currentTime+0.12);
+      gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.16,ctx.currentTime+0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.38);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime+0.4);
+      oscillator.onended=function(){ctx.close();};
+    } catch(err) {
+      console.warn("Audio notifikasi tidak tersedia:",err);
+    }
+  }
+
+  function renderRpsNotifications(items) {
+    const list=document.getElementById("rpsNotificationList");
+    if(!list)return;
+    if(!items||!items.length){
+      list.innerHTML='<div class="rps-notification-empty">Belum ada notifikasi.</div>';
+      return;
+    }
+    list.innerHTML=items.map(function(item){
+      const unread=String(item.status||"").toUpperCase()!=="READ";
+      return '<div class="rps-notification-item '+(unread?'unread':'')+'">'+
+        '<strong>'+escapeNotificationHtml(item.title)+'</strong>'+
+        '<p>'+escapeNotificationHtml(item.message)+'</p>'+
+        '<small>'+escapeNotificationHtml(item.createdAt)+'</small></div>';
+    }).join("");
+  }
+
+  function loadRpsNotifications(silent) {
+    if(!currentToken||!currentUser)return;
+    google.script.run
+      .withSuccessHandler(function(result){
+        if(!result||!result.success||!result.data)return;
+        const items=result.data.notifications||[];
+        const unread=Number(result.data.unreadCount)||0;
+        const badge=document.getElementById("rpsNotificationBadge");
+        if(badge){
+          badge.textContent=unread>99?"99+":String(unread);
+          badge.classList.toggle("hidden",unread===0);
+        }
+        if(notificationInitialized&&!silent&&unread>lastNotificationUnread){
+          playRpsNotificationSound();
+        }
+        lastNotificationUnread=unread;
+        notificationInitialized=true;
+        renderRpsNotifications(items);
+      })
+      .withFailureHandler(function(err){console.warn("Gagal memuat notifikasi:",err);})
+      .getMyNotifications(currentToken);
+  }
+
+  function startRpsNotificationPolling() {
+    if(notificationTimer)clearInterval(notificationTimer);
+    notificationInitialized=false;
+    lastNotificationUnread=0;
+    loadRpsNotifications(true);
+    notificationTimer=setInterval(function(){loadRpsNotifications(false);},30000);
+  }
+
+  function stopRpsNotificationPolling() {
+    if(notificationTimer){clearInterval(notificationTimer);notificationTimer=null;}
+    notificationInitialized=false;
+    lastNotificationUnread=0;
+  }
+
+  function toggleRpsNotifications() {
+    const panel=document.getElementById("rpsNotificationPanel");
+    if(!panel)return;
+    const opening=panel.classList.contains("hidden");
+    panel.classList.toggle("hidden",!opening);
+    if(opening){
+      loadRpsNotifications(true);
+      // Membuka panel menjadi interaksi pengguna yang mengizinkan audio berikutnya.
+      try {
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        if(AudioContextClass){const ctx=new AudioContextClass();ctx.close();}
+      } catch(err) {}
+    }
+  }
+
+  function closeRpsNotifications() {
+    const panel=document.getElementById("rpsNotificationPanel");
+    if(panel)panel.classList.add("hidden");
+  }
+
+  function markRpsNotificationsRead() {
+    if(!currentToken)return;
+    google.script.run
+      .withSuccessHandler(function(result){
+        if(result&&result.success){
+          loadRpsNotifications(true);
+          showToast("Notifikasi telah ditandai dibaca.","success");
+        } else {
+          showToast(result&&result.message?result.message:"Gagal memperbarui notifikasi.","error");
+        }
+      })
+      .withFailureHandler(serverError)
+      .markMyNotificationsRead(currentToken);
+  }
+
   function renderDashboard() {
     if(!currentUser)return;
 
@@ -1621,6 +1826,7 @@
     showPage("dashboardPage");
     loadDashboard();
     loadMyMonitoring();
+    startRpsNotificationPolling();
 
     if(isAdmin){
       loadPending();
@@ -1694,6 +1900,7 @@
 
   /* NAVIGASI PANEL */
   function hideAllDashboardPanels() {
+    closeRpsNotifications();
     [
       "mainMenuPanel","adminPanel","requestListPanel","requestSupplyPanel",
       "stockPanel","trackingPanel","reportPanel","profilePanel"
@@ -2641,7 +2848,7 @@ function previewProfilePhoto(input) {
   /* LOGOUT */
   function logout() {
     showAppConfirm(
-      "Apakah Anda yakin ingin logout dari UT PARTS MOBILE?",
+      "Apakah Anda yakin ingin logout dari REQUEST PARTS SUPPLY?",
       function(){
         showToast("Sedang keluar dari aplikasi...","info",0);
 
@@ -2653,6 +2860,7 @@ function previewProfilePhoto(input) {
               clearInterval(monitoringTimer);
               monitoringTimer=null;
             }
+            stopRpsNotificationPolling();
 
             sessionStorage.removeItem("ut_token");
 
@@ -2737,6 +2945,10 @@ function previewProfilePhoto(input) {
       item.classList.toggle("menu-filter-hidden",!!q&&!haystack.includes(q));
     });
   }
+
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape")closeRpsNotifications();
+  });
 
   /* START */
   checkSession();
