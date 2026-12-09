@@ -955,6 +955,18 @@
       width:36px; height:36px; background:#EEF5FC;
       color:#07549A; font-size:19px;
     }
+
+    /* HEADER RESPONSIVE: cegah foto profil dan judul melewati layar HP */
+    .rps-topbar { width:100%; max-width:480px; box-sizing:border-box; gap:6px; padding-left:10px; padding-right:10px; }
+    .rps-brand-lockup { flex:1 1 auto; min-width:0; gap:8px; }
+    .rps-brand-lockup > div:last-child { flex:1 1 auto; min-width:0; }
+    .rps-logo-mark { flex:0 0 40px; width:40px; height:40px; }
+    .rps-brand-lockup strong { font-size:clamp(11px,3.7vw,15px); line-height:1.1; white-space:normal; overflow-wrap:anywhere; }
+    .rps-brand-lockup small { font-size:clamp(8px,2.5vw,10px); white-space:normal; }
+    .rps-top-actions { flex:0 0 auto; gap:5px; }
+    .rps-dashboard-avatar { width:36px; height:36px; flex:0 0 36px; max-width:36px; }
+    .rps-notification-button { width:32px; height:32px; flex:0 0 32px; }
+
     .rps-search-wrap { display:none; }
     .rps-promo-banner {
       min-height:174px; margin-top:9px; padding:20px 17px;
@@ -1041,7 +1053,10 @@
     .rps-bottom-nav button.active { color:#07549A; }
     .rps-bottom-nav button.active span { color:#EAB900; }
     @media (max-width:360px) {
-      .rps-brand-lockup strong { font-size:14px; }
+      .rps-topbar { padding-left:8px; padding-right:8px; gap:5px; }
+      .rps-logo-mark { flex-basis:36px; width:36px; height:36px; font-size:18px; }
+      .rps-brand-lockup { gap:6px; }
+      .rps-brand-lockup strong { font-size:11px; }
       .rps-brand-lockup small { font-size:8px; }
       .menu { gap:7px; }
       .menu-item { min-height:72px; padding:8px 6px; gap:5px; }
@@ -1968,6 +1983,8 @@
   }
 
   function openDataPanel(panelId) {
+    try { history.pushState({rpsPage:panelId},"","#rps-"+panelId); }
+    catch(err) { console.warn("Riwayat navigasi tidak tersedia:",err); }
     hideAllDashboardPanels();
 
     document.getElementById(panelId).classList.remove("hidden");
@@ -3004,6 +3021,49 @@ function previewProfilePhoto(input) {
   document.addEventListener("keydown",function(event){
     if(event.key==="Escape")closeRpsNotifications();
   });
+
+  /*
+   * TOMBOL BACK ANDROID / IPHONE
+   * Prioritas: tutup popup -> kembali ke Dashboard -> konfirmasi keluar.
+   */
+  function handleRpsPhoneBack() {
+    const confirmBox=document.getElementById("appConfirm");
+    const imageModal=document.getElementById("imagePreviewModal");
+    const notificationPanel=document.getElementById("rpsNotificationPanel");
+
+    if(confirmBox&&confirmBox.classList.contains("show")) {
+      closeAppConfirm();
+    } else if(imageModal&&imageModal.classList.contains("active")) {
+      closeImagePreview();
+    } else if(notificationPanel&&!notificationPanel.classList.contains("hidden")) {
+      closeRpsNotifications();
+    } else {
+      const dashboard=document.getElementById("dashboardPage");
+      if(dashboard&&!dashboard.classList.contains("hidden")&&dashboard.classList.contains("dashboard-subpage")) {
+        backToDashboard();
+      } else if(dashboard&&!dashboard.classList.contains("hidden")&&currentUser) {
+        showAppConfirm(
+          "Anda sedang berada di Dashboard. Apakah ingin keluar dari aplikasi?",
+          function(){
+            showToast("Untuk menutup RPS, silakan tutup tab atau aplikasi browser.","info",4500);
+          },
+          "Keluar Aplikasi",
+          false
+        );
+      }
+    }
+
+    try { history.pushState({rpsHome:true},"","#rps-home"); }
+    catch(err) { console.warn("Tidak dapat memperbarui riwayat navigasi:",err); }
+  }
+
+  window.addEventListener("popstate",handleRpsPhoneBack);
+  try {
+    history.replaceState({rpsHome:true},"",location.href);
+    history.pushState({rpsHome:true},"","#rps-home");
+  } catch(err) {
+    console.warn("Riwayat navigasi tidak dapat diinisialisasi:",err);
+  }
 
   /* START */
   checkSession();
