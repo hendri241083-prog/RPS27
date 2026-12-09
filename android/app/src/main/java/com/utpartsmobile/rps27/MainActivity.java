@@ -177,13 +177,70 @@ public class MainActivity extends Activity {
         if (webView != null) webView.saveState(outState);
     }
 
+    private boolean backHandling = false;
+
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        if (webView == null || backHandling) return;
+
+        backHandling = true;
+        // Biarkan aplikasi web menangani panel, popup, dan navigasi internal terlebih dahulu.
+        webView.evaluateJavascript(
+                "(function() {" +
+                "  var imageModal = document.getElementById('imagePreviewModal');" +
+                "  if (imageModal && imageModal.classList.contains('active')) {" +
+                "    if (typeof closeImagePreview === 'function') closeImagePreview();" +
+                "    return 'handled';" +
+                "  }" +
+                "  var confirmModal = document.getElementById('appConfirm');" +
+                "  if (confirmModal && confirmModal.classList.contains('show')) {" +
+                "    if (typeof closeAppConfirm === 'function') closeAppConfirm();" +
+                "    return 'handled';" +
+                "  }" +
+                "  var notificationPanel = document.getElementById('rpsNotificationPanel');" +
+                "  if (notificationPanel && !notificationPanel.classList.contains('hidden')) {" +
+                "    if (typeof closeRpsNotifications === 'function') closeRpsNotifications();" +
+                "    return 'handled';" +
+                "  }" +
+                "  var dashboard = document.getElementById('dashboardPage');" +
+                "  if (dashboard && !dashboard.classList.contains('hidden')) {" +
+                "    if (dashboard.classList.contains('dashboard-subpage')) {" +
+                "      if (typeof backToDashboard === 'function') backToDashboard();" +
+                "      return 'handled';" +
+                "    }" +
+                "    return 'exit';" +
+                "  }" +
+                "  var register = document.getElementById('registerPage');" +
+                "  var waiting = document.getElementById('waitingPage');" +
+                "  if ((register && !register.classList.contains('hidden')) ||" +
+                "      (waiting && !waiting.classList.contains('hidden'))) {" +
+                "    if (typeof showPage === 'function') showPage('loginPage');" +
+                "    return 'handled';" +
+                "  }" +
+                "  return 'exit';" +
+                "})()",
+                value -> {
+                    backHandling = false;
+                    if (isFinishing() || isDestroyed()) return;
+
+                    if (value != null && value.contains("handled")) return;
+
+                    if (webView != null && webView.canGoBack()) {
+                        webView.goBack();
+                    } else {
+                        showExitConfirmation();
+                    }
+                }
+        );
+    }
+
+    private void showExitConfirmation() {
+        new AlertDialog.Builder(this)
+                .setTitle("Keluar dari RPS27?")
+                .setMessage("Apakah Anda yakin ingin keluar dari aplikasi?")
+                .setNegativeButton("BATAL", (dialog, which) -> dialog.dismiss())
+                .setPositiveButton("KELUAR", (dialog, which) -> finish())
+                .show();
     }
 
     @Override
