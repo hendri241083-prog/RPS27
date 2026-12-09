@@ -40,6 +40,8 @@ jobs:
           test -s bridge.js
           mkdir -p _site
           cp index.html bridge.js _site/
+          printf '{"version":"%s","updatedAt":"%s"}\n' "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > _site/version.json
+          test -s _site/version.json
           test -s _site/index.html
           test -s _site/bridge.js
 
