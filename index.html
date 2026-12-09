@@ -1989,11 +1989,11 @@ function previewProfilePhoto(input) {
     return;
   }
 
-  // Maksimal file asli 5 MB sebelum dikompres
-  if (file.size > 5 * 1024 * 1024) {
+  // Maksimal file asli 10 MB sebelum diproses
+  if (file.size > 10 * 1024 * 1024) {
     showMessage(
       "profileMessage",
-      "Ukuran foto asli terlalu besar. Maksimal 5 MB.",
+      "Ukuran foto terlalu besar. Maksimal 10 MB.",
       false
     );
     input.value = "";
@@ -2031,12 +2031,12 @@ function previewProfilePhoto(input) {
       context.fillRect(0, 0, width, height);
       context.drawImage(image, 0, 0, width, height);
 
-      // Kompres menjadi JPEG maksimal 300 KB
+      // Kompres menjadi JPEG dengan batas maksimal 10 MB
       let quality = 0.85;
       let jpegData = canvas.toDataURL("image/jpeg", quality);
 
       while (
-        jpegData.length * 0.75 > 300 * 1024 &&
+        jpegData.length * 0.75 > 10 * 1024 * 1024 &&
         quality > 0.30
       ) {
         quality -= 0.10;
@@ -2044,7 +2044,7 @@ function previewProfilePhoto(input) {
       }
 
       // Jika masih terlalu besar, kecilkan dimensi
-      if (jpegData.length * 0.75 > 300 * 1024) {
+      if (jpegData.length * 0.75 > 10 * 1024 * 1024) {
         canvas.width = Math.round(width * 0.75);
         canvas.height = Math.round(height * 0.75);
 
@@ -2060,10 +2060,10 @@ function previewProfilePhoto(input) {
         jpegData = canvas.toDataURL("image/jpeg", quality);
       }
 
-      if (jpegData.length * 0.75 > 300 * 1024) {
+      if (jpegData.length * 0.75 > 10 * 1024 * 1024) {
         showMessage(
           "profileMessage",
-          "Foto masih melebihi 300 KB setelah dikompres. Gunakan foto dengan ukuran lebih kecil.",
+          "Foto masih melebihi 10 MB setelah diproses. Gunakan foto dengan ukuran lebih kecil.",
           false
         );
         input.value = "";
@@ -2221,7 +2221,7 @@ function previewProfilePhoto(input) {
           false
         );
       })
-      .saveMyProfilePhoto(currentToken,photoData);
+      .saveMyProfilePhoto(currentToken,photoData.dataUrl);
   }
 
   function backToDashboard() {
