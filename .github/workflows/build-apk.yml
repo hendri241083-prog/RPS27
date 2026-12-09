@@ -24,11 +24,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Verify latest web application
+        run: |
+          test -s index.html
+          test -s bridge.js
+          grep -q 'src="./bridge.js"' index.html
+
       - name: Copy web application into Android assets
         run: |
           mkdir -p android/app/src/main/assets
           cp index.html android/app/src/main/assets/index.html
           cp bridge.js android/app/src/main/assets/bridge.js
+          test -s android/app/src/main/assets/index.html
+          test -s android/app/src/main/assets/bridge.js
 
       - name: Build debug APK
         uses: gradle/gradle-build-action@v3
