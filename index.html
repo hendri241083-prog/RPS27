@@ -1968,13 +1968,6 @@
   }
 
   function openDataPanel(panelId) {
-    // Simpan halaman internal ke riwayat agar tombol Back HP kembali ke menu sebelumnya.
-    try {
-      history.pushState({rpsPage:panelId},"","#rps-"+panelId);
-    } catch(err) {
-      console.warn("Riwayat navigasi tidak tersedia:",err);
-    }
-
     hideAllDashboardPanels();
 
     document.getElementById(panelId).classList.remove("hidden");
@@ -3011,55 +3004,6 @@ function previewProfilePhoto(input) {
   document.addEventListener("keydown",function(event){
     if(event.key==="Escape")closeRpsNotifications();
   });
-
-  /*
-   * TOMBOL BACK ANDROID / IPHONE
-   * Prioritas: tutup popup -> kembali ke Dashboard -> konfirmasi keluar.
-   */
-  function handleRpsPhoneBack() {
-    const confirmBox=document.getElementById("appConfirm");
-    const imageModal=document.getElementById("imagePreviewModal");
-    const notificationPanel=document.getElementById("rpsNotificationPanel");
-
-    if(confirmBox&&confirmBox.classList.contains("show")) {
-      closeAppConfirm();
-    } else if(imageModal&&imageModal.classList.contains("active")) {
-      closeImagePreview();
-    } else if(notificationPanel&&!notificationPanel.classList.contains("hidden")) {
-      closeRpsNotifications();
-    } else {
-      const dashboard=document.getElementById("dashboardPage");
-      if(dashboard&&!dashboard.classList.contains("hidden")&&dashboard.classList.contains("dashboard-subpage")) {
-        backToDashboard();
-      } else if(dashboard&&!dashboard.classList.contains("hidden")&&currentUser) {
-        showAppConfirm(
-          "Anda sedang berada di Dashboard. Apakah ingin keluar dari aplikasi?",
-          function(){
-            showToast("Untuk menutup RPS, silakan tutup tab atau aplikasi browser.","info",4500);
-          },
-          "Keluar Aplikasi",
-          false
-        );
-      }
-    }
-
-    // Pasang kembali titik dasar agar Back berikutnya tetap ditangani aplikasi.
-    try {
-      history.pushState({rpsHome:true},"","#rps-home");
-    } catch(err) {
-      console.warn("Tidak dapat memperbarui riwayat navigasi:",err);
-    }
-  }
-
-  window.addEventListener("popstate",handleRpsPhoneBack);
-
-  // Siapkan state awal setelah script dimuat.
-  try {
-    history.replaceState({rpsHome:true},"",location.href);
-    history.pushState({rpsHome:true},"","#rps-home");
-  } catch(err) {
-    console.warn("Riwayat navigasi tidak dapat diinisialisasi:",err);
-  }
 
   /* START */
   checkSession();
