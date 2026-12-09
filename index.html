@@ -955,18 +955,6 @@
       width:36px; height:36px; background:#EEF5FC;
       color:#07549A; font-size:19px;
     }
-
-    /* HEADER RESPONSIVE: cegah foto profil dan judul melewati layar HP */
-    .rps-topbar { width:100%; max-width:480px; box-sizing:border-box; gap:6px; padding-left:10px; padding-right:10px; }
-    .rps-brand-lockup { flex:1 1 auto; min-width:0; gap:14px; }
-    .rps-brand-lockup > div:last-child { flex:1 1 auto; min-width:0; }
-    .rps-logo-mark { flex:0 0 40px; width:40px; height:40px; }
-    .rps-brand-lockup strong { font-size:clamp(11px,3.7vw,15px); line-height:1.1; white-space:normal; overflow-wrap:anywhere; }
-    .rps-brand-lockup small { font-size:clamp(8px,2.5vw,10px); white-space:normal; }
-    .rps-top-actions { flex:0 0 auto; gap:5px; }
-    .rps-dashboard-avatar { width:36px; height:36px; flex:0 0 36px; max-width:36px; }
-    .rps-notification-button { width:32px; height:32px; flex:0 0 32px; }
-
     .rps-search-wrap { display:none; }
     .rps-promo-banner {
       min-height:174px; margin-top:9px; padding:20px 17px;
@@ -1053,10 +1041,7 @@
     .rps-bottom-nav button.active { color:#07549A; }
     .rps-bottom-nav button.active span { color:#EAB900; }
     @media (max-width:360px) {
-      .rps-topbar { padding-left:8px; padding-right:8px; gap:5px; }
-      .rps-logo-mark { flex-basis:36px; width:36px; height:36px; font-size:18px; }
-      .rps-brand-lockup { gap:12px; }
-      .rps-brand-lockup strong { font-size:11px; }
+      .rps-brand-lockup strong { font-size:14px; }
       .rps-brand-lockup small { font-size:8px; }
       .menu { gap:7px; }
       .menu-item { min-height:72px; padding:8px 6px; gap:5px; }
@@ -1069,89 +1054,6 @@
       .monitoring-stat small { font-size:7px; }
       .rps-promo-copy strong { font-size:21px; }
       .rps-tiger-art { font-size:78px; }
-    }
-
-  
-    /* RESPONSIVE GLOBAL: sesuaikan seluruh komponen dengan lebar layar */
-    html, body { max-width:100%; overflow-x:hidden; }
-    .app {
-      width:100%; max-width:480px; min-width:0;
-      min-height:100vh; min-height:100dvh; margin-left:auto; margin-right:auto;
-    }
-    .app *, .app *::before, .app *::after { min-width:0; box-sizing:border-box; }
-    .app img, .app video, .app iframe, .app canvas, .app svg,
-    .app input, .app select, .app textarea, .app button { max-width:100%; }
-    .app .card, .app .request-item, .app .data-result-card, .app .user-row,
-    .app .dashboard-menu, .app .monitoring-card, .app #requestListPanel,
-    .app #requestSupplyPanel, .app #stockPanel, .app #trackingPanel,
-    .app #reportPanel, .app #profilePanel, .app #adminPanel {
-      min-width:0; max-width:calc(100% - 28px);
-    }
-    .app table { max-width:100%; }
-    .app .table-wrap, .app .table-container, .app .data-table-wrap,
-    .app .table-responsive {
-      max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
-    }
-    .app td, .app th, .app a, .app p, .app strong, .app small,
-    .app label, .app .request-detail, .app .data-field { overflow-wrap:anywhere; }
-    @media (max-width:480px) {
-      .app, .content, #dashboardPage { width:100%; max-width:100%; min-width:0; }
-      .rps-home-hero {
-        padding-left:clamp(10px,3.5vw,15px);
-        padding-right:clamp(10px,3.5vw,15px);
-      }
-      .dashboard-menu, .monitoring-card {
-        margin-left:clamp(8px,3.2vw,14px);
-        margin-right:clamp(8px,3.2vw,14px);
-      }
-      .menu { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(7px,2.5vw,15px); }
-      .menu-item { padding:clamp(8px,2.8vw,15px) 6px; }
-      .menu-icon {
-        width:clamp(42px,18vw,82px); height:clamp(42px,18vw,82px);
-        font-size:clamp(24px,9vw,43px); border-radius:clamp(12px,5vw,23px);
-      }
-      .card { padding:clamp(12px,3.8vw,18px); }
-      .data-search-row input { width:1%; flex:1 1 0; }
-      .data-search-row button { flex:0 0 auto; }
-      .rps-notification-panel { right:10px; width:calc(100vw - 20px); max-width:360px; }
-      .image-preview-modal img, .document-image { max-width:100%; height:auto; }
-    }
-    @media (max-width:360px) {
-      .rps-brand-lockup strong { font-size:clamp(10px,3.1vw,11px); }
-      .rps-brand-lockup small { font-size:clamp(7px,2.3vw,8px); }
-      .dashboard-menu, .monitoring-card { margin-left:8px; margin-right:8px; }
-      .menu-item strong { font-size:clamp(9px,2.8vw,10px); }
-      .request-top, .actions { flex-wrap:wrap; }
-      .actions button { min-width:calc(50% - 4px); }
-    }
-
-  
-    /* PERBAIKAN GULIR VERTIKAL HP */
-    html {
-      height:auto !important; min-height:100% !important;
-      overflow-x:hidden !important; overflow-y:auto !important;
-      -webkit-overflow-scrolling:touch; touch-action:pan-y pinch-zoom;
-    }
-    body {
-      height:auto !important; min-height:100vh !important; min-height:100dvh !important;
-      overflow-x:hidden !important; overflow-y:auto !important;
-      overscroll-behavior-y:auto !important;
-      -webkit-overflow-scrolling:touch !important; touch-action:pan-y pinch-zoom !important;
-    }
-    .app {
-      height:auto !important; min-height:100vh !important; min-height:100dvh !important;
-      overflow-x:clip !important; overflow-y:visible !important;
-      -webkit-overflow-scrolling:touch; touch-action:pan-y pinch-zoom;
-    }
-    .content, #dashboardPage {
-      height:auto !important; overflow-y:visible !important;
-      touch-action:pan-y pinch-zoom;
-    }
-    @media (max-width:768px) {
-      html, body, .app, .content, #dashboardPage {
-        overscroll-behavior-y:auto !important;
-        -webkit-overflow-scrolling:touch !important;
-      }
     }
 
   </style>
@@ -2066,8 +1968,6 @@
   }
 
   function openDataPanel(panelId) {
-    try { history.pushState({rpsPage:panelId},"","#rps-"+panelId); }
-    catch(err) { console.warn("Riwayat navigasi tidak tersedia:",err); }
     hideAllDashboardPanels();
 
     document.getElementById(panelId).classList.remove("hidden");
@@ -3104,49 +3004,6 @@ function previewProfilePhoto(input) {
   document.addEventListener("keydown",function(event){
     if(event.key==="Escape")closeRpsNotifications();
   });
-
-  /*
-   * TOMBOL BACK ANDROID / IPHONE
-   * Prioritas: tutup popup -> kembali ke Dashboard -> konfirmasi keluar.
-   */
-  function handleRpsPhoneBack() {
-    const confirmBox=document.getElementById("appConfirm");
-    const imageModal=document.getElementById("imagePreviewModal");
-    const notificationPanel=document.getElementById("rpsNotificationPanel");
-
-    if(confirmBox&&confirmBox.classList.contains("show")) {
-      closeAppConfirm();
-    } else if(imageModal&&imageModal.classList.contains("active")) {
-      closeImagePreview();
-    } else if(notificationPanel&&!notificationPanel.classList.contains("hidden")) {
-      closeRpsNotifications();
-    } else {
-      const dashboard=document.getElementById("dashboardPage");
-      if(dashboard&&!dashboard.classList.contains("hidden")&&dashboard.classList.contains("dashboard-subpage")) {
-        backToDashboard();
-      } else if(dashboard&&!dashboard.classList.contains("hidden")&&currentUser) {
-        showAppConfirm(
-          "Anda sedang berada di Dashboard. Apakah ingin keluar dari aplikasi?",
-          function(){
-            showToast("Untuk menutup RPS, silakan tutup tab atau aplikasi browser.","info",4500);
-          },
-          "Keluar Aplikasi",
-          false
-        );
-      }
-    }
-
-    try { history.pushState({rpsHome:true},"","#rps-home"); }
-    catch(err) { console.warn("Tidak dapat memperbarui riwayat navigasi:",err); }
-  }
-
-  window.addEventListener("popstate",handleRpsPhoneBack);
-  try {
-    history.replaceState({rpsHome:true},"",location.href);
-    history.pushState({rpsHome:true},"","#rps-home");
-  } catch(err) {
-    console.warn("Riwayat navigasi tidak dapat diinisialisasi:",err);
-  }
 
   /* START */
   checkSession();
