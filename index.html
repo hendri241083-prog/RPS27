@@ -976,7 +976,7 @@
             <div class="rps-logo-mark">RPS</div>
             <div><strong>UT PARTS MOBILE</strong><small>REQUEST PARTS SUPPLY</small></div>
           </div>
-          <div class="rps-top-actions"><span aria-label="Notifikasi">🔔</span><span aria-label="Profil" role="button" tabindex="0" onclick="openProfile()">👤</span></div>
+          <div class="rps-top-actions"><span aria-label="Notifikasi">🔔</span><span aria-label="Profil">👤</span></div>
         </div>
         <div class="rps-search-wrap">
           <span>⌕</span>
@@ -1139,7 +1139,6 @@
         <div id="reportResults"></div>
       </div>
 
-      <div id="profilePanel" class="card hidden profile-edit-card"><button class="back-btn" type="button" onclick="backToDashboard()">KEMBALI KE DASHBOARD</button><h2>PROFIL PENGGUNA</h2><div class="sub">Kelola informasi akun.</div><div class="profile-photo-wrap"><img id="profilePhotoPreview" class="profile-photo" alt="Foto profil" src=""><input id="profilePhotoInput" type="file" accept="image/*" hidden onchange="previewProfilePhoto(this)"><button type="button" onclick="document.getElementById(&quot;profilePhotoInput&quot;).click()">GANTI FOTO</button></div><label>NAMA</label><input id="profileNameInput" type="text"><label>NRP (TETAP)</label><input id="profileNrpInput" type="text" readonly><label>NO TELEPON</label><input id="profilePhoneInput" type="tel"><label>EMAIL</label><input id="profileEmailInput" type="email"><div id="profileMessage" class="message"></div><button type="button" onclick="saveMyProfile()">SIMPAN PERUBAHAN</button></div>
       <!-- MAIN MENU -->
       <div id="mainMenuPanel" class="dashboard-menu">
         <h2>Menu Utama</h2>
@@ -1203,7 +1202,7 @@
         <button type="button" class="active" onclick="backToDashboard()"><span>⌂</span><small>Beranda</small></button>
         <button type="button" onclick="openRequestSupply()"><span>＋</span><small>Request</small></button>
         <button type="button" onclick="openTracking()"><span>⇄</span><small>Tracking</small></button>
-        <button type="button" onclick="openProfile()"><span>♙</span><small>Profil</small></button>
+        <button type="button" onclick="document.querySelector('.profile-card').scrollIntoView({behavior:'smooth',block:'start'})"><span>♙</span><small>Profil</small></button>
       </nav>
     </section>
   </div>
@@ -1785,7 +1784,7 @@
       "requestSupplyPanel",
       "stockPanel",
       "trackingPanel",
-      "reportPanel","profilePanel"
+      "reportPanel"
     ];
 
     panels.forEach(function(id) {
@@ -1809,7 +1808,7 @@
     });
     const navMap = {
       requestSupplyPanel: 1,
-      trackingPanel: 2, profilePanel: 3
+      trackingPanel: 2
     };
     if (navMap[panelId] !== undefined) {
       const navButton = document.querySelectorAll(".rps-bottom-nav button")[navMap[panelId]];
@@ -1817,9 +1816,6 @@
     }
   }
 
-  function openProfile() { if (!currentUser) return; document.getElementById("profileNameInput").value = currentUser.nama || currentUser.name || ""; document.getElementById("profileNrpInput").value = currentUser.nrp || ""; document.getElementById("profilePhoneInput").value = currentUser.nomorHp || ""; document.getElementById("profileEmailInput").value = currentUser.email || ""; document.getElementById("profilePhotoPreview").src = currentUser.fotoProfil || "https://placehold.co/120x120?text=FOTO"; openDataPanel("profilePanel"); }
-  function previewProfilePhoto(input) { const file = input.files && input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { document.getElementById("profilePhotoPreview").src = e.target.result; }; reader.readAsDataURL(file); }
-  function saveMyProfile() { showMessage("profileMessage", "Penyimpanan permanen perlu penambahan fungsi backend pada Code.gs.", false); }
   function openRequestSupply() {
     openDataPanel("requestSupplyPanel");
     clearMessage("requestSupplyMessage");
