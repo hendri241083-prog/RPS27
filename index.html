@@ -5,107 +5,7 @@
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-
-/* ==================================
-   RPS27 - MOBILE ONLY RESPONSIVE
-   Desktop dan laptop tidak diubah
-   ================================== */
-
-@media screen and (max-width: 767px) {
-
-  * {
-    box-sizing: border-box;
-  }
-
-  html, body {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    overflow-x: hidden;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    font-size: 14px;
-  }
-
-  /* Container utama */
-  .container,
-  .main-content,
-  .content,
-  .dashboard,
-  .page-content {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  /* Kartu dashboard */
-  .card,
-  .stat-card,
-  .kpi-card {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  /* Grid kartu */
-  .stats-grid,
-  .kpi-grid,
-  .dashboard-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  /* Tombol */
-  button {
-    max-width: 100%;
-    min-height: 40px;
-    font-size: 14px;
-  }
-
-  /* Form */
-  input,
-  select,
-  textarea {
-    max-width: 100%;
-    min-width: 0;
-    font-size: 16px;
-  }
-
-  /* Tabel monitoring */
-  .table-container,
-  .table-responsive,
-  .table-wrapper {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  table {
-    min-width: 650px;
-  }
-
-  /* Gambar */
-  img {
-    max-width: 100%;
-    height: auto;
-  }
-}
-
-/* HP sangat kecil */
-@media screen and (max-width: 360px) {
-  .stats-grid,
-  .kpi-grid,
-  .dashboard-grid {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-}
-
-
+  
   <style>
     * { box-sizing:border-box; font-family:Arial,sans-serif; }
 
@@ -1018,146 +918,510 @@
     }
   
 
-    /* =====================================================
-       UT PARTS MOBILE - HOME DESIGN (REFERENCE BLUE/WHITE)
-       Override khusus tampilan beranda; alur login, API,
-       pencarian, request, tracking, report dan profil tetap.
-       ===================================================== */
-    :root {
-      --yellow:#F5C400;
-      --yellow-deep:#DDA900;
-      --blue:#07549A;
-      --ink:#102B55;
-    }
-    body { background:#F4F8FD; color:#102B55; }
-    .app { background:#F4F8FD; }
-    .rps-home-hero {
-      background:#F8FBFF;
-      padding:calc(72px + var(--safe-top)) 15px 10px;
-      border-radius:0;
-      box-shadow:none;
-    }
-    .rps-topbar {
-      background:rgba(255,255,255,.98);
-      min-height:calc(66px + var(--safe-top));
-      padding:calc(10px + var(--safe-top)) 14px 10px;
-      box-shadow:0 2px 12px rgba(16,43,85,.07);
-    }
-    .rps-brand-lockup { color:#102B55; gap:11px; }
-    .rps-logo-mark {
-      width:48px; height:48px; border-radius:14px;
-      background:#F5C400; color:#111827; font-size:22px;
-      box-shadow:none; letter-spacing:-2px;
-    }
-    .rps-brand-lockup strong { font-size:17px; letter-spacing:.2px; }
-    .rps-brand-lockup small { font-size:10px; color:#64748B; letter-spacing:.8px; }
-    .rps-account-mini { display:none; }
-    .rps-top-actions span {
-      width:36px; height:36px; background:#EEF5FC;
-      color:#07549A; font-size:19px;
-    }
-    .rps-search-wrap { display:none; }
-    .rps-promo-banner {
-      min-height:174px; margin-top:9px; padding:20px 17px;
-      border-radius:18px;
-      background:linear-gradient(112deg,#BFE5FF 0%,#218BD4 48%,#07549A 100%);
-      box-shadow:0 5px 14px rgba(7,84,154,.15);
-    }
-    .rps-promo-copy { max-width:66%; gap:7px; }
-    .rps-promo-kicker {
-      display:inline-block; background:#F5C400; color:#102B55;
-      padding:6px 10px; border-radius:20px; font-size:10px;
-      letter-spacing:.4px;
-    }
-    .rps-promo-copy strong { font-size:25px; line-height:1.02; color:#102B55; }
-    .rps-promo-copy small { font-size:11px; color:#123A65; font-weight:700; }
-    .rps-tiger-art {
-      right:7px; bottom:12px; font-size:92px;
-      filter:drop-shadow(0 5px 4px rgba(0,0,0,.16));
-    }
-    .rps-banner-tag { background:#F5C400; color:#102B55; font-size:8px; }
-    #dashboardPage { gap:12px; }
-    .dashboard-menu {
-      order:2; margin:0 13px; padding:0;
-      background:transparent; border-radius:0; box-shadow:none;
-    }
-    .dashboard-menu h2 { display:none; }
-    .menu { gap:9px; }
-    .menu-item {
-      min-height:78px; padding:10px 9px; gap:8px;
-      flex-direction:row; justify-content:flex-start; text-align:left;
-      border:1px solid #D9E8F7; border-radius:15px;
-      background:linear-gradient(145deg,#F8FBFF,#E8F2FC);
-      box-shadow:0 2px 5px rgba(7,84,154,.06);
-    }
-    .menu-item::before { display:none; }
-    .menu-item:active { transform:scale(.985); }
-    .menu-icon {
-      flex:0 0 48px; width:48px; height:48px;
-      border:0; border-radius:12px; font-size:29px;
-      color:#07549A; background:transparent !important;
-      box-shadow:none; text-shadow:none;
-    }
-    .menu-copy { min-width:0; flex:1; position:relative; z-index:1; }
-    .menu-item strong { font-size:12px; line-height:1.25; color:#102B55; }
-    .menu-copy small { display:block; margin-top:4px; color:#64748B; font-size:10px; line-height:1.25; }
-    .menu-arrow { color:#07549A; font-size:27px; line-height:1; font-weight:400; }
-    .monitoring-card {
-      order:3; margin:0 13px; padding:14px;
-      border-radius:18px; color:#102B55;
-      background:linear-gradient(135deg,#EAF4FF,#D9EAFE);
-      border:1px solid #D5E6F8; box-shadow:none;
-    }
-    .monitoring-title { margin-bottom:12px; }
-    .monitoring-title strong { font-size:15px; color:#102B55; }
-    .monitoring-bars { color:#07549A; letter-spacing:-3px; margin-right:7px; }
-    .live-indicator {
-      display:flex; align-items:center; gap:5px;
-      background:#FFE15A; color:#754B00 !important;
-      border-radius:18px; padding:6px 10px; font-size:10px !important;
-    }
-    .live-indicator i { width:8px; height:8px; display:inline-block; border-radius:50%; background:#9A4C00; }
-    .monitoring-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
-    .monitoring-stat {
-      min-width:0; min-height:111px; padding:10px 4px 8px;
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-      border-radius:12px; background:#fff; text-align:center;
-      box-shadow:0 2px 5px rgba(16,43,85,.05);
-    }
-    .stat-icon { font-size:27px; line-height:1.1; color:#07549A; font-weight:900; }
-    .monitoring-stat strong { display:block; margin-top:4px; font-size:25px; line-height:1.05; color:#07549A; }
-    .monitoring-stat small { margin-top:6px; font-size:8px; line-height:1.2; font-weight:900; color:#17416E; }
-    .monitoring-stat.outstanding .stat-icon,.monitoring-stat.outstanding strong { color:#D97706; }
-    .monitoring-stat.done .stat-icon,.monitoring-stat.done strong { color:#13834A; }
-    .monitoring-stat.process .stat-icon,.monitoring-stat.process strong { color:#07549A; }
-    .dashboard-footer { color:#07549A; font-size:10px; letter-spacing:1px; padding:10px 14px 0; }
-    .rps-bottom-nav {
-      background:#fff; border-top:1px solid #E5EAF0;
-      box-shadow:0 -3px 14px rgba(16,43,85,.07);
-      min-height:70px;
-    }
-    .rps-bottom-nav button { color:#64748B; }
-    .rps-bottom-nav button span { font-size:25px; }
-    .rps-bottom-nav button small { font-size:10px; }
-    .rps-bottom-nav button.active { color:#07549A; }
-    .rps-bottom-nav button.active span { color:#EAB900; }
-    @media (max-width:360px) {
-      .rps-brand-lockup strong { font-size:14px; }
-      .rps-brand-lockup small { font-size:8px; }
-      .menu { gap:7px; }
-      .menu-item { min-height:72px; padding:8px 6px; gap:5px; }
-      .menu-icon { flex-basis:39px; width:39px; height:39px; font-size:24px; }
-      .menu-item strong { font-size:10px; }
-      .menu-copy small { font-size:9px; }
-      .menu-arrow { font-size:22px; }
-      .monitoring-stat { min-height:100px; }
-      .monitoring-stat strong { font-size:22px; }
-      .monitoring-stat small { font-size:7px; }
-      .rps-promo-copy strong { font-size:21px; }
-      .rps-tiger-art { font-size:78px; }
-    }
+/* =====================================================
+   UT PARTS MOBILE - HOME DESIGN
+   RESPONSIVE KHUSUS HP 320px - 767px
+   Desktop dan laptop tidak diubah.
+   ===================================================== */
 
-  </style>
+:root {
+  --yellow:#F5C400;
+  --yellow-deep:#DDA900;
+  --blue:#07549A;
+  --ink:#102B55;
+}
+
+body {
+  background:#F4F8FD;
+  color:#102B55;
+}
+
+.app {
+  background:#F4F8FD;
+}
+
+.rps-home-hero {
+  background:#F8FBFF;
+  padding:calc(72px + var(--safe-top)) 15px 10px;
+  border-radius:0;
+  box-shadow:none;
+}
+
+.rps-topbar {
+  background:rgba(255,255,255,.98);
+  min-height:calc(66px + var(--safe-top));
+  padding:calc(10px + var(--safe-top)) 14px 10px;
+  box-shadow:0 2px 12px rgba(16,43,85,.07);
+}
+
+.rps-brand-lockup {
+  color:#102B55;
+  gap:11px;
+}
+
+.rps-logo-mark {
+  width:48px;
+  height:48px;
+  border-radius:14px;
+  background:#F5C400;
+  color:#111827;
+  font-size:22px;
+  box-shadow:none;
+  letter-spacing:-2px;
+}
+
+.rps-brand-lockup strong {
+  font-size:17px;
+  letter-spacing:.2px;
+}
+
+.rps-brand-lockup small {
+  font-size:10px;
+  color:#64748B;
+  letter-spacing:.8px;
+}
+
+.rps-account-mini {
+  display:none;
+}
+
+.rps-top-actions span {
+  width:36px;
+  height:36px;
+  background:#EEF5FC;
+  color:#07549A;
+  font-size:19px;
+}
+
+.rps-search-wrap {
+  display:none;
+}
+
+.rps-promo-banner {
+  min-height:174px;
+  margin-top:9px;
+  padding:20px 17px;
+  border-radius:18px;
+  background:linear-gradient(
+    112deg,#BFE5FF 0%,#218BD4 48%,#07549A 100%
+  );
+  box-shadow:0 5px 14px rgba(7,84,154,.15);
+}
+
+.rps-promo-copy {
+  max-width:66%;
+  gap:7px;
+}
+
+.rps-promo-kicker {
+  display:inline-block;
+  background:#F5C400;
+  color:#102B55;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:10px;
+  letter-spacing:.4px;
+}
+
+.rps-promo-copy strong {
+  font-size:25px;
+  line-height:1.02;
+  color:#102B55;
+}
+
+.rps-promo-copy small {
+  font-size:11px;
+  color:#123A65;
+  font-weight:700;
+}
+
+.rps-tiger-art {
+  right:7px;
+  bottom:12px;
+  font-size:92px;
+  filter:drop-shadow(0 5px 4px rgba(0,0,0,.16));
+}
+
+.rps-banner-tag {
+  background:#F5C400;
+  color:#102B55;
+  font-size:8px;
+}
+
+#dashboardPage {
+  gap:12px;
+}
+
+.dashboard-menu {
+  order:2;
+  margin:0 13px;
+  padding:0;
+  background:transparent;
+  border-radius:0;
+  box-shadow:none;
+}
+
+.dashboard-menu h2 {
+  display:none;
+}
+
+.menu {
+  gap:9px;
+}
+
+.menu-item {
+  min-height:78px;
+  padding:10px 9px;
+  gap:8px;
+  flex-direction:row;
+  justify-content:flex-start;
+  text-align:left;
+  border:1px solid #D9E8F7;
+  border-radius:15px;
+  background:linear-gradient(145deg,#F8FBFF,#E8F2FC);
+  box-shadow:0 2px 5px rgba(7,84,154,.06);
+}
+
+.menu-item::before {
+  display:none;
+}
+
+.menu-item:active {
+  transform:scale(.985);
+}
+
+.menu-icon {
+  flex:0 0 48px;
+  width:48px;
+  height:48px;
+  border:0;
+  border-radius:12px;
+  font-size:29px;
+  color:#07549A;
+  background:transparent !important;
+  box-shadow:none;
+  text-shadow:none;
+}
+
+.menu-copy {
+  min-width:0;
+  flex:1;
+  position:relative;
+  z-index:1;
+}
+
+.menu-item strong {
+  font-size:12px;
+  line-height:1.25;
+  color:#102B55;
+}
+
+.menu-copy small {
+  display:block;
+  margin-top:4px;
+  color:#64748B;
+  font-size:10px;
+  line-height:1.25;
+}
+
+.menu-arrow {
+  color:#07549A;
+  font-size:27px;
+  line-height:1;
+  font-weight:400;
+}
+
+.monitoring-card {
+  order:3;
+  margin:0 13px;
+  padding:14px;
+  border-radius:18px;
+  color:#102B55;
+  background:linear-gradient(135deg,#EAF4FF,#D9EAFE);
+  border:1px solid #D5E6F8;
+  box-shadow:none;
+}
+
+.monitoring-title {
+  margin-bottom:12px;
+}
+
+.monitoring-title strong {
+  font-size:15px;
+  color:#102B55;
+}
+
+.monitoring-bars {
+  color:#07549A;
+  letter-spacing:-3px;
+  margin-right:7px;
+}
+
+.live-indicator {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  background:#FFE15A;
+  color:#754B00 !important;
+  border-radius:18px;
+  padding:6px 10px;
+  font-size:10px !important;
+}
+
+.live-indicator i {
+  width:8px;
+  height:8px;
+  display:inline-block;
+  border-radius:50%;
+  background:#9A4C00;
+}
+
+.monitoring-stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+}
+
+.monitoring-stat {
+  min-width:0;
+  min-height:111px;
+  padding:10px 4px 8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border-radius:12px;
+  background:#fff;
+  text-align:center;
+  box-shadow:0 2px 5px rgba(16,43,85,.05);
+}
+
+.stat-icon {
+  font-size:27px;
+  line-height:1.1;
+  color:#07549A;
+  font-weight:900;
+}
+
+.monitoring-stat strong {
+  display:block;
+  margin-top:4px;
+  font-size:25px;
+  line-height:1.05;
+  color:#07549A;
+}
+
+.monitoring-stat small {
+  margin-top:6px;
+  font-size:8px;
+  line-height:1.2;
+  font-weight:900;
+  color:#17416E;
+}
+
+.monitoring-stat.outstanding .stat-icon,
+.monitoring-stat.outstanding strong {
+  color:#D97706;
+}
+
+.monitoring-stat.done .stat-icon,
+.monitoring-stat.done strong {
+  color:#13834A;
+}
+
+.monitoring-stat.process .stat-icon,
+.monitoring-stat.process strong {
+  color:#07549A;
+}
+
+.dashboard-footer {
+  color:#07549A;
+  font-size:10px;
+  letter-spacing:1px;
+  padding:10px 14px 0;
+}
+
+.rps-bottom-nav {
+  background:#fff;
+  border-top:1px solid #E5EAF0;
+  box-shadow:0 -3px 14px rgba(16,43,85,.07);
+  min-height:70px;
+}
+
+.rps-bottom-nav button {
+  color:#64748B;
+}
+
+.rps-bottom-nav button span {
+  font-size:25px;
+}
+
+.rps-bottom-nav button small {
+  font-size:10px;
+}
+
+.rps-bottom-nav button.active {
+  color:#07549A;
+}
+
+.rps-bottom-nav button.active span {
+  color:#EAB900;
+}
+
+
+/* =====================================================
+   HP KECIL: 320px - 360px
+   ===================================================== */
+
+@media screen and (max-width:360px) {
+
+  .rps-brand-lockup strong {
+    font-size:14px;
+  }
+
+  .rps-brand-lockup small {
+    font-size:8px;
+  }
+
+  .menu {
+    gap:7px;
+  }
+
+  .menu-item {
+    min-height:72px;
+    padding:8px 6px;
+    gap:5px;
+  }
+
+  .menu-icon {
+    flex-basis:39px;
+    width:39px;
+    height:39px;
+    font-size:24px;
+  }
+
+  .menu-item strong {
+    font-size:10px;
+  }
+
+  .menu-copy small {
+    font-size:9px;
+  }
+
+  .menu-arrow {
+    font-size:22px;
+  }
+
+  .monitoring-stat {
+    min-height:100px;
+  }
+
+  .monitoring-stat strong {
+    font-size:22px;
+  }
+
+  .monitoring-stat small {
+    font-size:7px;
+  }
+
+  .rps-promo-copy strong {
+    font-size:21px;
+  }
+
+  .rps-tiger-art {
+    font-size:78px;
+  }
+}
+
+
+/* =====================================================
+   HP SEDANG: 361px - 430px
+   ===================================================== */
+
+@media screen and (min-width:361px) and (max-width:430px) {
+
+  .rps-home-hero {
+    padding-left:14px;
+    padding-right:14px;
+  }
+
+  .rps-promo-banner {
+    min-height:165px;
+    padding:18px 15px;
+  }
+
+  .rps-promo-copy {
+    max-width:68%;
+  }
+
+  .monitoring-stats {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+  }
+
+  .monitoring-stat {
+    min-height:105px;
+    padding:8px 3px;
+  }
+
+  .monitoring-stat strong {
+    font-size:23px;
+  }
+
+  .monitoring-stat small {
+    font-size:8px;
+  }
+}
+
+
+/* =====================================================
+   HP BESAR: 431px - 767px
+   ===================================================== */
+
+@media screen and (min-width:431px) and (max-width:767px) {
+
+  .rps-home-hero {
+    padding-left:20px;
+    padding-right:20px;
+  }
+
+  .rps-promo-banner {
+    min-height:185px;
+    padding:22px;
+  }
+
+  .rps-promo-copy strong {
+    font-size:28px;
+  }
+
+  .rps-tiger-art {
+    font-size:105px;
+  }
+
+  .dashboard-menu,
+  .monitoring-card {
+    margin-left:18px;
+    margin-right:18px;
+  }
+
+  .menu {
+    gap:12px;
+  }
+
+  .menu-item {
+    min-height:84px;
+    padding:12px;
+  }
+
+  .monitoring-stat {
+    min-height:120px;
+  }
+
+  .monitoring-stat strong {
+    font-size:27px;
+  }
+}
+</style>
   <script src="./bridge.js"></script>
 </head>
 
