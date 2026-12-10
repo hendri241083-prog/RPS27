@@ -1876,6 +1876,46 @@ body {
         <div id="reportResults"></div>
       </div>
 
+      <!-- DOC BAST POSTING -->
+      <div id="docBastPostingPanel" class="card hidden data-search-panel">
+        <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
+        <h2>DOC BAST POSTING</h2><div class="sub">Cari data pada Report Supply berdasarkan Key RSV.</div>
+        <div class="data-search-row"><input id="docBastPostingKeyword" type="text" placeholder="Masukkan Key RSV" onkeydown="if(event.key==='Enter') searchCustomMenu('DOC_BAST_POSTING')"><button onclick="searchCustomMenu('DOC_BAST_POSTING')">CARI</button></div>
+        <div id="docBastPostingResults"></div>
+      </div>
+
+      <!-- ARSIP SCAN DOC -->
+      <div id="arsipScanDocPanel" class="card hidden data-search-panel">
+        <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
+        <h2>ARSIP SCAN DOC</h2><div class="sub">Cari arsip pada ARSIP RSV OTOMATIS berdasarkan NOMOR RSV.</div>
+        <div class="data-search-row"><input id="arsipScanDocKeyword" type="text" placeholder="Masukkan NOMOR RSV" onkeydown="if(event.key==='Enter') searchCustomMenu('ARSIP_SCAN_DOC')"><button onclick="searchCustomMenu('ARSIP_SCAN_DOC')">CARI</button></div>
+        <div id="arsipScanDocResults"></div>
+      </div>
+
+      <!-- DOC SCAN WHS -->
+      <div id="docScanWhsPanel" class="card hidden data-search-panel">
+        <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
+        <h2>DOC SCAN WHS</h2><div class="sub">Cari lima kolom DOCUMENT SCAN pada MONITORING berdasarkan No Reservasi.</div>
+        <div class="data-search-row"><input id="docScanWhsKeyword" type="text" placeholder="Masukkan No Reservasi" onkeydown="if(event.key==='Enter') searchCustomMenu('DOC_SCAN_WHS')"><button onclick="searchCustomMenu('DOC_SCAN_WHS')">CARI</button></div>
+        <div id="docScanWhsResults"></div>
+      </div>
+
+      <!-- BAST FOR CUSTOMER -->
+      <div id="bastForCustomerPanel" class="card hidden data-search-panel">
+        <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
+        <h2>BAST FOR CUSTOMER</h2><div class="sub">Cari data BAST pada MONITORING berdasarkan Key Reservasi.</div>
+        <div class="data-search-row"><input id="bastForCustomerKeyword" type="text" placeholder="Masukkan Key Reservasi" onkeydown="if(event.key==='Enter') searchCustomMenu('BAST_FOR_CUSTOMER')"><button onclick="searchCustomMenu('BAST_FOR_CUSTOMER')">CARI</button></div>
+        <div id="bastForCustomerResults"></div>
+      </div>
+
+      <!-- REPORTING SUPPLY WHS -->
+      <div id="reportingSupplyWhsPanel" class="card hidden data-search-panel">
+        <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
+        <h2>REPORTING SUPPLY WHS</h2><div class="sub">Cari data Recotan WHS New berdasarkan key.</div>
+        <div class="data-search-row"><input id="reportingSupplyWhsKeyword" type="text" placeholder="Masukkan key" onkeydown="if(event.key==='Enter') searchCustomMenu('REPORTING_SUPPLY_WHS')"><button onclick="searchCustomMenu('REPORTING_SUPPLY_WHS')">CARI</button></div>
+        <div id="reportingSupplyWhsResults"></div>
+      </div>
+
       <!-- PROFIL -->
       <div id="profilePanel" class="card hidden profile-edit-card">
         <button class="back-btn" type="button" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
@@ -1924,20 +1964,20 @@ body {
           <div class="menu-item clickable" data-menu-search="tracking proses" onclick="openTracking()">
             <div class="menu-icon">🚚</div><div class="menu-copy"><strong>Tracking Proses</strong><small>Pantau proses supply</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="report supply laporan" onclick="openReportSupply()">
-            <div class="menu-icon">▥</div><div class="menu-copy"><strong>DOC BAST Posting</strong><small>Laporan operasional</small></div><span class="menu-arrow">›</span>
+          <div class="menu-item clickable" data-menu-search="doc bast posting" onclick="openCustomDataPanel('DOC_BAST_POSTING')">
+            <div class="menu-icon">▥</div><div class="menu-copy"><strong>DOC BAST Posting</strong><small>Pencarian Key RSV</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="monitoring request status" onclick="openRequests('MASUK')">
-            <div class="menu-icon">⌁</div><div class="menu-copy"><strong>Arsip Scan Doc</strong><small>Status permintaan</small></div><span class="menu-arrow">›</span>
+          <div class="menu-item clickable" data-menu-search="arsip scan doc" onclick="openCustomDataPanel('ARSIP_SCAN_DOC')">
+            <div class="menu-icon">⌁</div><div class="menu-copy"><strong>Arsip Scan Doc</strong><small>Pencarian NOMOR RSV</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="document scan dokumen" onclick="openTracking()">
-            <div class="menu-icon">▧</div><div class="menu-copy"><strong>Doc SCAN WHS</strong><small>Scan dokumen supply</small></div><span class="menu-arrow">›</span>
+          <div class="menu-item clickable" data-menu-search="doc scan whs" onclick="openCustomDataPanel('DOC_SCAN_WHS')">
+            <div class="menu-icon">▧</div><div class="menu-copy"><strong>Doc SCAN WHS</strong><small>Lima kolom DOCUMENT SCAN</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="profile profil pengguna" onclick="openProfile()">
-            <div class="menu-icon">♙</div><div class="menu-copy"><strong>BAST for Customer</strong><small>Informasi pengguna</small></div><span class="menu-arrow">›</span>
+          <div class="menu-item clickable" data-menu-search="bast for customer" onclick="openCustomDataPanel('BAST_FOR_CUSTOMER')">
+            <div class="menu-icon">♙</div><div class="menu-copy"><strong>BAST for Customer</strong><small>Data BAST berdasarkan Key Reservasi</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="dashboard beranda ringkasan" onclick="backToDashboard()">
-            <div class="menu-icon">▦</div><div class="menu-copy"><strong>Reporting Supply WHS</strong><small>Ringkasan data</small></div><span class="menu-arrow">›</span>
+          <div class="menu-item clickable" data-menu-search="reporting supply whs" onclick="openCustomDataPanel('REPORTING_SUPPLY_WHS')">
+            <div class="menu-icon">▦</div><div class="menu-copy"><strong>Reporting Supply WHS</strong><small>Data Recotan WHS New</small></div><span class="menu-arrow">›</span>
           </div>
         </div>
       </div>
@@ -2498,7 +2538,9 @@ body {
     closeRpsNotifications();
     [
       "mainMenuPanel","adminPanel","requestListPanel","requestSupplyPanel",
-      "stockPanel","trackingPanel","reportPanel","profilePanel"
+      "stockPanel","trackingPanel","reportPanel",
+      "docBastPostingPanel","arsipScanDocPanel","docScanWhsPanel",
+      "bastForCustomerPanel","reportingSupplyWhsPanel","profilePanel"
     ].forEach(function(id){
       const el=document.getElementById(id);
       if(el)el.classList.add("hidden");
@@ -3239,6 +3281,37 @@ function previewProfilePhoto(input) {
     setTimeout(function(){
       document.getElementById("reportKeyword").focus();
     },100);
+  }
+
+  const CUSTOM_MENU_UI = {
+    DOC_BAST_POSTING:{panel:"docBastPostingPanel",input:"docBastPostingKeyword",results:"docBastPostingResults",title:"DOC BAST Posting"},
+    ARSIP_SCAN_DOC:{panel:"arsipScanDocPanel",input:"arsipScanDocKeyword",results:"arsipScanDocResults",title:"Arsip Scan Doc"},
+    DOC_SCAN_WHS:{panel:"docScanWhsPanel",input:"docScanWhsKeyword",results:"docScanWhsResults",title:"Doc SCAN WHS"},
+    BAST_FOR_CUSTOMER:{panel:"bastForCustomerPanel",input:"bastForCustomerKeyword",results:"bastForCustomerResults",title:"BAST for Customer"},
+    REPORTING_SUPPLY_WHS:{panel:"reportingSupplyWhsPanel",input:"reportingSupplyWhsKeyword",results:"reportingSupplyWhsResults",title:"Reporting Supply WHS"}
+  };
+
+  function openCustomDataPanel(menuKey) {
+    const cfg=CUSTOM_MENU_UI[menuKey];
+    if(!cfg)return;
+    openDataPanel(cfg.panel);
+    setTimeout(function(){document.getElementById(cfg.input).focus();},100);
+  }
+
+  function searchCustomMenu(menuKey) {
+    const cfg=CUSTOM_MENU_UI[menuKey];
+    if(!cfg)return;
+    const keyword=document.getElementById(cfg.input).value.trim();
+    const container=document.getElementById(cfg.results);
+    if(!keyword){container.textContent="Masukkan kata kunci pencarian terlebih dahulu.";return;}
+    container.innerHTML='<div class="loading">Mencari '+cfg.title+'...</div>';
+    google.script.run
+      .withSuccessHandler(function(result){
+        const docCols=result&&result.data&&Array.isArray(result.data.documentColumns)?result.data.documentColumns:[];
+        renderPartsResults(cfg.results,result,docCols);
+      })
+      .withFailureHandler(function(err){container.textContent="Gagal mencari data: "+(err&&err.message?err.message:err);})
+      .searchCustomMenuData(currentToken,menuKey,keyword);
   }
 
   /* RENDER HASIL PENCARIAN */
