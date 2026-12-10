@@ -2069,6 +2069,7 @@ body {
   let currentToken = sessionStorage.getItem("ut_token") || "";
   let currentUser = null;
   let monitoringData = [];
+  let monitoringSummary = {total:0,proses:0,status:0,ket:0};
   let monitoringIndex = 0;
   let monitoringTimer = null;
   let toastTimer = null;
@@ -2415,12 +2416,27 @@ body {
       .getMyNotifications(currentToken);
   }
 
+  function refreshMonitoringLive(silent) {
+    if(!currentToken || !currentUser) return;
+    google.script.run
+      .withSuccessHandler(function(syncResult){
+        if(syncResult && !syncResult.success) console.warn("Monitoring sync:",syncResult.message);
+        loadMyMonitoring();
+        loadRpsNotifications(!!silent);
+      })
+      .withFailureHandler(function(err){
+        console.warn("Gagal sinkronisasi Monitoring Request:",err);
+        loadRpsNotifications(!!silent);
+      })
+      .syncMonitoringNotifications(currentToken);
+  }
+
   function startRpsNotificationPolling() {
     if(notificationTimer)clearInterval(notificationTimer);
     notificationInitialized=false;
     lastNotificationUnread=0;
-    loadRpsNotifications(true);
-    notificationTimer=setInterval(function(){loadRpsNotifications(false);},30000);
+    refreshMonitoringLive(true);
+    notificationTimer=setInterval(function(){refreshMonitoringLive(false);},30000);
   }
 
   function stopRpsNotificationPolling() {
@@ -2518,6 +2534,7 @@ body {
 
         monitoringData=result.data.statuses||[];
         monitoringIndex=0;
+        monitoringSummary=result.data.summary||{total:0,proses:0,status:0,ket:0};
         renderMonitoring();
         startMonitoringCarousel();
       })
@@ -2531,23 +2548,11 @@ body {
   }
 
   function renderMonitoring() {
-    const sum = function(predicate) {
-      return monitoringData.reduce(function(total,item){
-        const name=String(item.status||"").toLowerCase();
-        return total+(predicate(name)?(Number(item.jumlah)||0):0);
-      },0);
-    };
-    const total = monitoringData.reduce(function(value,item){
-      return value+(Number(item.jumlah)||0);
-    },0);
-    const outstanding = sum(function(s){return /outstanding|open|masuk|pending|belum/.test(s);});
-    const done = sum(function(s){return /selesai|close|closed|complete|completed|received|diterima/.test(s);});
-    const process = sum(function(s){return /proses|process|progress|parsial|partial|dikirim/.test(s);});
-
-    document.getElementById("statTotal").textContent=total;
-    document.getElementById("statOutstanding").textContent=outstanding;
-    document.getElementById("statDone").textContent=done;
-    document.getElementById("statProcess").textContent=process;
+    const summary=monitoringSummary||{total:0,proses:0,status:0,ket:0};
+    document.getElementById("statTotal").textContent=Number(summary.total)||0;
+    document.getElementById("statOutstanding").textContent=Number(summary.proses)||0;
+    document.getElementById("statDone").textContent=Number(summary.status)||0;
+    document.getElementById("statProcess").textContent=Number(summary.ket)||0;
   }
 
   function startMonitoringCarousel() {
@@ -3825,6 +3830,7 @@ function previewProfilePhoto(input) {
             currentToken="";
             currentUser=null;
             monitoringData=[];
+            monitoringSummary={total:0,proses:0,status:0,ket:0};
             monitoringIndex=0;
             selectedProfilePhoto=null;
 
