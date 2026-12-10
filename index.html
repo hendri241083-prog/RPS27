@@ -894,14 +894,9 @@
       box-shadow:0 3px 10px rgba(15,23,42,.08);
     }
 
-    /* Tombol kembali tidak boleh menutupi judul halaman pada HP */
-    #dashboardPage.dashboard-subpage .data-search-panel .back-btn {
-      position:relative;
-      top:auto;
-      z-index:1;
-      display:block;
-      width:100%;
-      margin:0 0 16px;
+    /* Navigasi sub-halaman menggunakan tombol Back bawaan HP/browser */
+    #dashboardPage.dashboard-subpage .back-btn {
+      display:none !important;
     }
 
     #dashboardPage.dashboard-subpage .data-search-panel > h2 {
@@ -2572,10 +2567,23 @@ body {
   }
 
   function openDataPanel(panelId) {
+    const dashboard=document.getElementById("dashboardPage");
+    const alreadyOnSubpage=dashboard.classList.contains("dashboard-subpage");
+
+    // Satu entri riwayat untuk halaman sub-menu agar tombol Back bawaan HP bekerja.
+    if(!alreadyOnSubpage){
+      const currentState=window.history.state||{};
+      window.history.pushState(
+        Object.assign({},currentState,{utPartsSubpage:true}),
+        "",
+        window.location.href
+      );
+    }
+
     hideAllDashboardPanels();
 
     document.getElementById(panelId).classList.remove("hidden");
-    document.getElementById("dashboardPage").classList.add("dashboard-subpage");
+    dashboard.classList.add("dashboard-subpage");
 
     const navMap={
       requestSupplyPanel:1,
@@ -2883,10 +2891,19 @@ function previewProfilePhoto(input) {
       .saveMyProfilePhoto(currentToken,photoData.dataUrl);
   }
 
-  function backToDashboard() {
+  function backToDashboard(fromHistory) {
+    const dashboard=document.getElementById("dashboardPage");
+
+    // Klik tombol lama (jika masih ada) disamakan dengan tombol Back HP/browser.
+    if(!fromHistory && dashboard.classList.contains("dashboard-subpage") &&
+       window.history.state && window.history.state.utPartsSubpage){
+      window.history.back();
+      return;
+    }
+
     hideAllDashboardPanels();
 
-    document.getElementById("dashboardPage").classList.remove("dashboard-subpage");
+    dashboard.classList.remove("dashboard-subpage");
     document.getElementById("mainMenuPanel").classList.remove("hidden");
 
     if(currentUser&&String(currentUser.role||"").toUpperCase()==="ADMIN"){
@@ -2896,6 +2913,14 @@ function previewProfilePhoto(input) {
     setActiveNav(0);
     window.scrollTo({top:0,behavior:"auto"});
   }
+
+  // Tombol Back fisik Android dan tombol Back browser akan kembali ke Dashboard.
+  window.addEventListener("popstate",function(){
+    const dashboard=document.getElementById("dashboardPage");
+    if(dashboard && dashboard.classList.contains("dashboard-subpage")){
+      backToDashboard(true);
+    }
+  });
 
   function openRequestSupply() {
     openDataPanel("requestSupplyPanel");
