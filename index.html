@@ -3469,7 +3469,7 @@ function previewProfilePhoto(input) {
           const title=document.createElement("div"); title.textContent="ITEM "+(itemNo+1)+" • "+(get(row,"MATERIAL")||"Material tidak diisi");
           title.style.cssText="font-weight:900;font-size:13px;margin-bottom:8px;overflow-wrap:anywhere;"; item.appendChild(title);
           const grid=document.createElement("div"); grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;";
-          [["DO","DO"],["QTY","QTY"],["TANGGAL DO","TANGGAL DO"],["UT_DIKIRIM OLEH","UT_DIKIRIM OLEH"],["USER_PENERIMA","USER_PENERIMA"],["SM_PENDAMPING","SM_PENDAMPING"]].forEach(([label,header])=>addText(grid,label,get(row,header)));
+          ["DO","QTY","TANGGAL DO","PENGIRIM","PLANT","SM"].forEach(name=>addText(grid,name,get(row,name)));
           item.appendChild(grid);
           addText(item,"REMARK",get(row,"REMARK"));
           addDocument(item,row);
