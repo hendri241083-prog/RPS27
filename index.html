@@ -314,6 +314,92 @@
       border:1px solid #fff;
     }
 
+    .rps-sms-overlay {
+      position:fixed;
+      inset:0;
+      z-index:20000;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      background:rgba(5,18,32,.58);
+      backdrop-filter:blur(3px);
+    }
+    .rps-sms-overlay.hidden { display:none !important; }
+    .rps-sms-card {
+      width:min(430px, calc(100vw - 34px));
+      max-height:min(78vh, 620px);
+      overflow:auto;
+      background:#fff;
+      color:#17324D;
+      border:1px solid #D8E3EF;
+      border-radius:20px;
+      box-shadow:0 24px 70px rgba(0,0,0,.35);
+      animation:rpsSmsPop .22s ease-out;
+    }
+    @keyframes rpsSmsPop {
+      from { opacity:0; transform:translateY(14px) scale(.96); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .rps-sms-top {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:17px 18px;
+      color:#fff;
+      background:linear-gradient(120deg,#073B68,#0A6598);
+    }
+    .rps-sms-icon {
+      width:42px;
+      height:42px;
+      flex:0 0 42px;
+      display:grid;
+      place-items:center;
+      border-radius:13px;
+      background:rgba(255,255,255,.17);
+      font-size:22px;
+    }
+    .rps-sms-heading { min-width:0; flex:1; }
+    .rps-sms-heading strong { display:block; font-size:14px; letter-spacing:.4px; }
+    .rps-sms-heading small { display:block; margin-top:3px; font-size:10px; opacity:.82; }
+    .rps-sms-close {
+      border:0;
+      color:#fff;
+      background:transparent;
+      font-size:28px;
+      line-height:1;
+      cursor:pointer;
+    }
+    .rps-sms-body { padding:19px; }
+    .rps-sms-body p {
+      margin:0;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      font-size:13px;
+      line-height:1.65;
+      color:#30475D;
+    }
+    .rps-sms-footer {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:12px 18px;
+      border-top:1px solid #E8EEF4;
+      background:#F7FAFD;
+    }
+    .rps-sms-footer small { color:#7A8B9B; font-size:10px; }
+    .rps-sms-ok {
+      border:0;
+      border-radius:10px;
+      padding:10px 20px;
+      color:#fff;
+      background:#07549A;
+      font-size:11px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
     .rps-notification-panel {
       position:fixed;
       z-index:10002;
@@ -1757,6 +1843,24 @@ body {
           </div>
         </div>
 
+        <div id="rpsSmsOverlay" class="rps-sms-overlay hidden" role="alertdialog" aria-modal="true" aria-live="assertive">
+          <div class="rps-sms-card">
+            <div class="rps-sms-top">
+              <div class="rps-sms-icon">✉</div>
+              <div class="rps-sms-heading">
+                <strong id="rpsSmsTitle">UPDATE MONITORING REQUEST</strong>
+                <small>UT PARTS MOBILE • PESAN BARU</small>
+              </div>
+              <button type="button" class="rps-sms-close" onclick="closeRpsSmsPopup()" aria-label="Tutup">×</button>
+            </div>
+            <div class="rps-sms-body"><p id="rpsSmsMessage"></p></div>
+            <div class="rps-sms-footer">
+              <small id="rpsSmsTime">Notifikasi terbaru</small>
+              <button type="button" class="rps-sms-ok" onclick="closeRpsSmsPopup()">MENGERTI</button>
+            </div>
+          </div>
+        </div>
+
         <div class="rps-search-wrap">
           <span>⌕</span>
           <input id="rpsHomeSearch" type="search" placeholder="Cari menu RPS..." oninput="filterRpsHomeMenu(this.value)" autocomplete="off">
@@ -2078,6 +2182,9 @@ body {
   let notificationTimer = null;
   let notificationInitialized = false;
   let lastNotificationUnread = 0;
+  let seenNotificationIds = Object.create(null);
+  let pendingRpsSmsQueue = [];
+  let rpsAudioContext = null;
 
   const USER_SECTIONS = [
     "TRACK PC","BIG DIGGER","WHEEL","SSE","SM","TYRE","RECOM"
@@ -2354,24 +2461,37 @@ body {
     });
   }
 
-  function playRpsNotificationSound() {
+  function unlockRpsNotificationAudio() {
     try {
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;
       if(!AudioContextClass)return;
-      const ctx=new AudioContextClass();
+      if(!rpsAudioContext)rpsAudioContext=new AudioContextClass();
+      if(rpsAudioContext.state==="suspended")rpsAudioContext.resume();
+    } catch(err) {
+      console.warn("Audio notifikasi tidak tersedia:",err);
+    }
+  }
+
+  document.addEventListener("pointerdown",unlockRpsNotificationAudio,{once:true});
+
+  function playRpsNotificationSound() {
+    try {
+      unlockRpsNotificationAudio();
+      if(!rpsAudioContext)return;
+      const ctx=rpsAudioContext;
       const oscillator=ctx.createOscillator();
       const gain=ctx.createGain();
       oscillator.type="sine";
       oscillator.frequency.setValueAtTime(880,ctx.currentTime);
       oscillator.frequency.setValueAtTime(1174,ctx.currentTime+0.12);
+      oscillator.frequency.setValueAtTime(988,ctx.currentTime+0.24);
       gain.gain.setValueAtTime(0.0001,ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.16,ctx.currentTime+0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.38);
+      gain.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.48);
       oscillator.connect(gain);
       gain.connect(ctx.destination);
       oscillator.start();
-      oscillator.stop(ctx.currentTime+0.4);
-      oscillator.onended=function(){ctx.close();};
+      oscillator.stop(ctx.currentTime+0.5);
     } catch(err) {
       console.warn("Audio notifikasi tidak tersedia:",err);
     }
@@ -2393,6 +2513,28 @@ body {
     }).join("");
   }
 
+  function showNextRpsSmsPopup() {
+    const overlay=document.getElementById("rpsSmsOverlay");
+    if(!overlay||!overlay.classList.contains("hidden")||!pendingRpsSmsQueue.length)return;
+    const item=pendingRpsSmsQueue.shift();
+    document.getElementById("rpsSmsTitle").textContent=item.title||"UPDATE MONITORING REQUEST";
+    document.getElementById("rpsSmsMessage").textContent=item.message||"Ada perubahan pada Monitoring Request.";
+    document.getElementById("rpsSmsTime").textContent=item.createdAt||"Notifikasi terbaru";
+    overlay.classList.remove("hidden");
+    playRpsNotificationSound();
+  }
+
+  function enqueueRpsSmsPopups(items) {
+    (items||[]).forEach(function(item){pendingRpsSmsQueue.push(item);});
+    showNextRpsSmsPopup();
+  }
+
+  function closeRpsSmsPopup() {
+    const overlay=document.getElementById("rpsSmsOverlay");
+    if(overlay)overlay.classList.add("hidden");
+    if(pendingRpsSmsQueue.length)setTimeout(showNextRpsSmsPopup,250);
+  }
+
   function loadRpsNotifications(silent) {
     if(!currentToken||!currentUser)return;
     google.script.run
@@ -2405,11 +2547,27 @@ body {
           badge.textContent=unread>99?"99+":String(unread);
           badge.classList.toggle("hidden",unread===0);
         }
-        if(notificationInitialized&&!silent&&unread>lastNotificationUnread){
-          playRpsNotificationSound();
+
+        // Pada pemuatan awal, catat ID lama agar tidak memunculkan pop-up historis.
+        if(!notificationInitialized||silent){
+          items.forEach(function(item){if(item.id)seenNotificationIds[String(item.id)]=true;});
+          notificationInitialized=true;
+        } else {
+          const fresh=items.filter(function(item){
+            const id=String(item.id||"");
+            return id && !seenNotificationIds[id];
+          });
+          fresh.forEach(function(item){seenNotificationIds[String(item.id)]=true;});
+          if(fresh.length){
+            // Pop-up tengah layar khusus perubahan kolom P/T Monitoring Request.
+            const monitoringUpdates=fresh.filter(function(item){
+              return String(item.title||"").trim().toUpperCase()==="UPDATE MONITORING REQUEST";
+            });
+            // API mengurutkan notifikasi terbaru di urutan pertama.
+            enqueueRpsSmsPopups(monitoringUpdates);
+          }
         }
         lastNotificationUnread=unread;
-        notificationInitialized=true;
         renderRpsNotifications(items);
       })
       .withFailureHandler(function(err){console.warn("Gagal memuat notifikasi:",err);})
@@ -2435,6 +2593,9 @@ body {
     if(notificationTimer)clearInterval(notificationTimer);
     notificationInitialized=false;
     lastNotificationUnread=0;
+    seenNotificationIds=Object.create(null);
+    pendingRpsSmsQueue=[];
+    closeRpsSmsPopup();
     refreshMonitoringLive(true);
     notificationTimer=setInterval(function(){refreshMonitoringLive(false);},30000);
   }
@@ -2443,6 +2604,9 @@ body {
     if(notificationTimer){clearInterval(notificationTimer);notificationTimer=null;}
     notificationInitialized=false;
     lastNotificationUnread=0;
+    seenNotificationIds=Object.create(null);
+    pendingRpsSmsQueue=[];
+    closeRpsSmsPopup();
   }
 
   function toggleRpsNotifications() {
