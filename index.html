@@ -912,11 +912,7 @@
       .rps-logo-mark { width:36px; height:36px; }
     }
 
-    @media (min-width:481px) {
-      body { background:#e8edf3; }
-      .app { box-shadow:0 0 25px rgba(0,0,0,.08); }
-    }
-  
+    
 
 /* =====================================================
    UT PARTS MOBILE - HOME DESIGN
@@ -1421,6 +1417,150 @@ body {
     font-size:27px;
   }
 }
+
+
+/* =====================================================
+   RESPONSIVE INSTALLASI ANDROID: HP & TABLET
+   Penyesuaian tampilan saja; tidak mengubah JavaScript.
+   ===================================================== */
+html, body {
+  width:100%;
+  min-width:0;
+  overflow-x:hidden;
+}
+.app {
+  width:100%;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+/* TABLET PORTRAIT: 768px - 1023px */
+@media screen and (min-width:768px) and (max-width:1023px) {
+  .app {
+    max-width:960px;
+    padding-bottom:calc(85px + var(--safe-bottom));
+  }
+  .content { width:100%; }
+  .rps-home-hero {
+    padding-left:26px;
+    padding-right:26px;
+  }
+  .rps-promo-banner {
+    min-height:215px;
+    padding:26px;
+  }
+  .rps-promo-copy { max-width:65%; }
+  .rps-promo-copy strong { font-size:32px; }
+  .rps-tiger-art { font-size:120px; }
+  .dashboard-menu,
+  .monitoring-card {
+    margin-left:24px;
+    margin-right:24px;
+  }
+  .menu {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:15px;
+  }
+  .menu-item {
+    min-height:112px;
+    padding:14px 12px;
+  }
+  .menu-icon {
+    flex-basis:58px;
+    width:58px;
+    height:58px;
+    font-size:34px;
+  }
+  .menu-item strong { font-size:13px; }
+  .menu-copy small { font-size:11px; }
+  .monitoring-stats {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+  }
+  #loginPage { max-width:460px; }
+  #dashboardPage.dashboard-subpage > #requestListPanel,
+  #dashboardPage.dashboard-subpage > #requestSupplyPanel,
+  #dashboardPage.dashboard-subpage > #stockPanel,
+  #dashboardPage.dashboard-subpage > #trackingPanel,
+  #dashboardPage.dashboard-subpage > #reportPanel,
+  #dashboardPage.dashboard-subpage > #profilePanel {
+    padding-left:26px;
+    padding-right:26px;
+  }
+}
+
+/* TABLET LANDSCAPE & LAYAR LEBAR: 1024px ke atas */
+@media screen and (min-width:1024px) {
+  .app {
+    max-width:1180px;
+    padding-bottom:calc(90px + var(--safe-bottom));
+  }
+  .content { width:100%; }
+  .rps-home-hero {
+    padding-left:34px;
+    padding-right:34px;
+  }
+  .rps-promo-banner {
+    min-height:245px;
+    padding:30px;
+  }
+  .rps-promo-copy { max-width:62%; }
+  .rps-promo-copy strong { font-size:38px; }
+  .rps-tiger-art { font-size:140px; }
+  .dashboard-menu,
+  .monitoring-card {
+    margin-left:30px;
+    margin-right:30px;
+  }
+  .menu {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:18px;
+  }
+  .menu-item {
+    min-height:125px;
+    padding:16px 13px;
+  }
+  .menu-icon {
+    flex-basis:62px;
+    width:62px;
+    height:62px;
+    font-size:36px;
+  }
+  .menu-item strong { font-size:13px; }
+  .menu-copy small { font-size:11px; }
+  .monitoring-stats {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;
+  }
+  #loginPage { max-width:460px; }
+  #dashboardPage.dashboard-subpage > #requestListPanel,
+  #dashboardPage.dashboard-subpage > #requestSupplyPanel,
+  #dashboardPage.dashboard-subpage > #stockPanel,
+  #dashboardPage.dashboard-subpage > #trackingPanel,
+  #dashboardPage.dashboard-subpage > #reportPanel,
+  #dashboardPage.dashboard-subpage > #profilePanel {
+    padding-left:34px;
+    padding-right:34px;
+  }
+}
+
+/* HP landscape / layar pendek: form tetap dapat digulir */
+@media screen and (max-height:600px) {
+  .content:has(#loginPage:not(.hidden)) {
+    min-height:100dvh;
+    justify-content:flex-start;
+    padding-top:14px;
+    padding-bottom:20px;
+  }
+}
+
+/* Area aman notch dan navigasi Android */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .app {
+    padding-bottom:calc(75px + env(safe-area-inset-bottom));
+  }
+}
+
 </style>
   <script src="./bridge.js"></script>
 </head>
