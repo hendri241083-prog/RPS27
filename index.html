@@ -894,6 +894,24 @@
       box-shadow:0 3px 10px rgba(15,23,42,.08);
     }
 
+    /* Tombol kembali tidak boleh menutupi judul halaman pada HP */
+    #dashboardPage.dashboard-subpage .data-search-panel .back-btn {
+      position:relative;
+      top:auto;
+      z-index:1;
+      display:block;
+      width:100%;
+      margin:0 0 16px;
+    }
+
+    #dashboardPage.dashboard-subpage .data-search-panel > h2 {
+      position:relative;
+      z-index:0;
+      clear:both;
+      margin-top:0;
+      padding-top:2px;
+    }
+
     /* PROFIL */
     .profile-edit-card { background:#fff; }
     .profile-photo-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; margin:20px 0; }
