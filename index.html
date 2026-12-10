@@ -1561,6 +1561,45 @@ html, body {
   }
 }
 
+
+
+/* =====================================================
+   PERBAIKAN SCROLL VERTIKAL UT PARTS MOBILE
+   Khusus memperbaiki geser atas/bawah pada Android WebView
+   Tidak mengubah fungsi JavaScript maupun susunan halaman.
+   ===================================================== */
+html, body {
+  height:auto !important;
+  min-height:100% !important;
+  overflow-x:clip !important;
+  overflow-y:visible !important;
+  overscroll-behavior-y:auto !important;
+}
+body {
+  position:relative !important;
+  touch-action:pan-y pinch-zoom !important;
+  -webkit-overflow-scrolling:touch;
+}
+.app, .content, #dashboardPage {
+  height:auto !important;
+  max-height:none !important;
+  overflow-x:clip !important;
+  overflow-y:visible !important;
+  touch-action:pan-y pinch-zoom !important;
+}
+#dashboardPage {
+  min-height:100dvh;
+  flex-shrink:0;
+}
+#dashboardPage.dashboard-subpage {
+  height:auto !important;
+  max-height:none !important;
+  overflow:visible !important;
+}
+.rps-bottom-nav, .rps-topbar {
+  touch-action:pan-y !important;
+}
+
 </style>
   <script src="./bridge.js"></script>
 </head>
