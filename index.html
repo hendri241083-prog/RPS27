@@ -748,7 +748,14 @@
     .image-preview-modal.active { display:flex; }
     .image-preview-content { width:100%; max-width:900px; max-height:90vh; text-align:center; }
     .image-preview-content img { max-width:100%; max-height:78vh; object-fit:contain; border-radius:8px; background:#fff; }
+    .image-preview-content iframe { display:none; width:100%; height:min(78vh,850px); border:0; border-radius:8px; background:#fff; }
+    .image-preview-content.pdf-mode iframe { display:block; }
+    .image-preview-content.pdf-mode img { display:none; }
     .image-preview-caption { color:#fff; font-size:12px; margin-top:10px; overflow-wrap:anywhere; }
+    .pdf-document-thumb { display:flex; align-items:center; gap:10px; width:100%; max-width:230px; min-height:88px; margin-top:5px; padding:12px; border:1px solid #dce3ed; border-radius:10px; background:linear-gradient(135deg,#fff,#f2f6fb); color:#17324d; cursor:pointer; text-align:left; }
+    .pdf-document-icon { display:grid; place-items:center; flex:0 0 48px; height:56px; border-radius:7px; background:#fee2e2; color:#b91c1c; font-size:24px; font-weight:900; }
+    .pdf-document-thumb strong { display:block; font-size:11px; font-weight:900; color:#17324d; }
+    .pdf-document-thumb small { display:block; margin-top:5px; font-size:9px; color:#64748b; }
 
     .image-preview-close {
       position:absolute;
@@ -2025,11 +2032,12 @@ body {
   <div class="footer">REQUEST PARTS SUPPLY · Internal Application</div>
 </div>
 
-<!-- PREVIEW GAMBAR -->
+<!-- PREVIEW GAMBAR DAN PDF -->
 <div id="imagePreviewModal" class="image-preview-modal" onclick="closeImagePreview()">
   <button class="image-preview-close" onclick="closeImagePreview()">×</button>
-  <div class="image-preview-content" onclick="event.stopPropagation()">
+  <div id="documentPreviewContent" class="image-preview-content" onclick="event.stopPropagation()">
     <img id="imagePreviewTarget" src="" alt="DOCUMENT SCAN">
+    <iframe id="pdfPreviewTarget" title="Preview dokumen PDF" src="" loading="lazy" allow="autoplay"></iframe>
     <div id="imagePreviewCaption" class="image-preview-caption"></div>
   </div>
 </div>
@@ -3412,43 +3420,44 @@ function previewProfilePhoto(input) {
 
         if(documentColumns.indexOf(colIndex)!==-1){
           const validUrl=url||(/^https?:\/\/\S+$/i.test(cellValue)?cellValue:"");
+          const isHttpUrl=/^https?:\/\//i.test(validUrl);
+          const fileHint=(cellValue+" "+validUrl).toLowerCase();
+          const isImage=/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?\b/i.test(fileHint);
+          const isPdf=/\.pdf(?:[?#].*)?\b/i.test(fileHint);
 
-          const isImage=
-            /\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cellValue)||
-            /\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(validUrl);
-
-          if(validUrl&&isImage&&/^https?:\/\//i.test(validUrl)){
+          if(validUrl&&isHttpUrl&&isImage){
             const image=document.createElement("img");
             image.className="document-image";
-            image.src=validUrl;
+            image.src=getDocumentImageUrl(validUrl);
             image.alt=header||"DOCUMENT SCAN";
             image.loading="lazy";
-
-            image.onclick=function(){
-              openImagePreview(validUrl,header||cellValue);
-            };
-
+            image.onclick=function(){openImagePreview(getDocumentImageUrl(validUrl),header||cellValue,false);};
             image.onerror=function(){
               this.style.display="none";
-
               const errorText=document.createElement("small");
               errorText.style.color="#b91c1c";
-              errorText.textContent="Preview gambar tidak tersedia.";
+              errorText.textContent="Preview gambar tidak tersedia. Buka dokumen melalui tautan.";
               field.appendChild(errorText);
             };
-
             field.appendChild(image);
-
             const openLabel=document.createElement("div");
             openLabel.className="image-open-label";
             openLabel.textContent="KLIK GAMBAR UNTUK MEMPERBESAR";
             field.appendChild(openLabel);
 
-          } else if(validUrl&&/^https?:\/\//i.test(validUrl)){
+          } else if(validUrl&&isHttpUrl&&isPdf){
+            const pdfCard=document.createElement("button");
+            pdfCard.type="button";
+            pdfCard.className="pdf-document-thumb";
+            pdfCard.innerHTML='<span class="pdf-document-icon">PDF</span><span><strong>Dokumen PDF</strong><small>KLIK UNTUK MELIHAT DOKUMEN</small></span>';
+            pdfCard.onclick=function(){openImagePreview(getDocumentPreviewUrl(validUrl),header||cellValue,true);};
+            field.appendChild(pdfCard);
+
+          } else if(validUrl&&isHttpUrl){
             const link=document.createElement("a");
             link.className="view-document";
-            link.textContent="VIEW";
-            link.href=validUrl;
+            link.textContent="VIEW DOKUMEN";
+            link.href=getDocumentPreviewUrl(validUrl);
             link.target="_blank";
             link.rel="noopener noreferrer";
             field.appendChild(link);
@@ -3458,7 +3467,6 @@ function previewProfilePhoto(input) {
             value.textContent=cellValue||"-";
             field.appendChild(value);
           }
-
         } else {
           const value=document.createElement("strong");
           value.textContent=cellValue||"-";
@@ -3472,11 +3480,32 @@ function previewProfilePhoto(input) {
     });
   }
 
-  /* IMAGE PREVIEW */
-  function openImagePreview(url,caption) {
-    if(!url)return;
+  /* PREVIEW GAMBAR DAN PDF */
+  function getGoogleDriveFileId(url) {
+    const text=String(url||"");
+    let match=text.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if(!match)match=text.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return match?match[1]:"";
+  }
 
-    document.getElementById("imagePreviewTarget").src=url;
+  function getDocumentImageUrl(url) {
+    const id=getGoogleDriveFileId(url);
+    return id?"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w800":url;
+  }
+
+  function getDocumentPreviewUrl(url) {
+    const id=getGoogleDriveFileId(url);
+    return id?"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview":url;
+  }
+
+  function openImagePreview(url,caption,isPdf) {
+    if(!url)return;
+    const content=document.getElementById("documentPreviewContent");
+    const image=document.getElementById("imagePreviewTarget");
+    const pdf=document.getElementById("pdfPreviewTarget");
+    content.classList.toggle("pdf-mode",!!isPdf);
+    if(isPdf){image.src="";pdf.src=url;}
+    else{pdf.src="";image.src=url;}
     document.getElementById("imagePreviewCaption").textContent=caption||"DOCUMENT SCAN";
     document.getElementById("imagePreviewModal").classList.add("active");
   }
@@ -3484,6 +3513,8 @@ function previewProfilePhoto(input) {
   function closeImagePreview() {
     document.getElementById("imagePreviewModal").classList.remove("active");
     document.getElementById("imagePreviewTarget").src="";
+    document.getElementById("pdfPreviewTarget").src="";
+    document.getElementById("documentPreviewContent").classList.remove("pdf-mode");
   }
 
   document.addEventListener("keydown",function(event){
@@ -3508,7 +3539,8 @@ function previewProfilePhoto(input) {
 
     google.script.run
       .withSuccessHandler(function(result){
-        renderPartsResults("stockResults",result,[]);
+        const docCols=result&&result.data&&Array.isArray(result.data.documentColumns)?result.data.documentColumns:[];
+        renderPartsResults("stockResults",result,docCols);
       })
       .withFailureHandler(function(err){
         container.textContent="Gagal mencari stock: "+(err&&err.message?err.message:err);
