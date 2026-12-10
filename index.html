@@ -3359,125 +3359,78 @@ function previewProfilePhoto(input) {
     google.script.run
       .withSuccessHandler(function(result){
         const docCols=result&&result.data&&Array.isArray(result.data.documentColumns)?result.data.documentColumns:[];
-        if(menuKey==="REPORTING_SUPPLY_WHS") renderReportingSupplyWhs(cfg.results,result,docCols);
+        if(menuKey==="BAST_FOR_CUSTOMER") renderBastCustomerResults(cfg.results,result,docCols);
         else renderPartsResults(cfg.results,result,docCols);
       })
       .withFailureHandler(function(err){container.textContent="Gagal mencari data: "+(err&&err.message?err.message:err);})
       .searchCustomMenuData(currentToken,menuKey,keyword);
   }
 
-  /* REPORTING SUPPLY WHS: satu RSV, dikelompokkan berdasarkan tanggal supply lalu penerima */
-  function renderReportingSupplyWhs(containerId,result,documentColumns) {
+  /* TAMPILAN TRACKING PENGIRIMAN BAST FOR CUSTOMER */
+  function renderBastCustomerResults(containerId,result,documentColumns) {
     const container=document.getElementById(containerId);
     container.innerHTML="";
     if(!result||!result.success){
-      const error=document.createElement("div");
-      error.className="data-empty";
-      error.textContent=result&&result.message?result.message:"Gagal mengambil data.";
-      container.appendChild(error); return;
+      const err=document.createElement("div");err.className="data-empty";err.textContent=result&&result.message?result.message:"Gagal mengambil data.";container.appendChild(err);return;
+    }
+    if(!document.getElementById("bastTrackStyles")){
+      const st=document.createElement("style");st.id="bastTrackStyles";st.textContent=`
+      .bast-track-card{background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 5px 18px rgba(15,23,42,.06)}
+      .bast-track-heading{font-weight:800;letter-spacing:.06em;color:#173b67;font-size:13px;margin-bottom:14px}
+      .bast-reservation-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#f3f7fc;border-radius:12px;padding:12px;margin-bottom:18px}
+      .bast-key-box{grid-column:1/-1;background:#173b67;color:white;padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:4px}
+      .bast-key-box small,.bast-summary-item small{font-size:10px;opacity:.8;letter-spacing:.06em}.bast-key-box strong{font-size:21px}
+      .bast-summary-item{display:flex;flex-direction:column;gap:4px}.bast-summary-item strong{font-size:13px;color:#1e293b}
+      .bast-timeline{position:relative;padding-left:22px}.bast-stage{position:relative;border-left:2px solid #cbd5e1;padding:0 0 20px 18px}.bast-stage:last-child{border-left-color:transparent;padding-bottom:0}
+      .bast-stage-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#1d70b7;left:-7px;top:3px;border:2px solid #fff;box-shadow:0 0 0 2px #bfdbfe}
+      .bast-stage-body h3{font-size:14px;margin:0 0 6px;color:#173b67}.bast-stage-body p{font-size:12px;color:#64748b;margin:0 0 10px}
+      .bast-edit-grid,.bast-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+      .bast-edit-field,.bast-readonly-field{display:flex;flex-direction:column;gap:5px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px;min-width:0}
+      .bast-edit-field span,.bast-readonly-field span{font-size:10px;font-weight:800;letter-spacing:.05em;color:#64748b}
+      .bast-edit-field input{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;font-size:13px;background:#fff;color:#0f172a;box-sizing:border-box}
+      .bast-readonly-field strong{font-size:13px;color:#334155;overflow-wrap:anywhere}.bast-save-btn{border:0;border-radius:9px;background:#1769aa;color:white;font-weight:800;padding:11px 16px;margin:4px 0 8px;cursor:pointer;width:100%}
+      .bast-muted{font-size:11px;color:#64748b}.bast-scan-item{border:1px dashed #cbd5e1;border-radius:9px;padding:9px;margin:8px 0;display:flex;flex-direction:column;gap:7px}.bast-scan-item small{font-weight:800;color:#64748b;font-size:10px}
+      .bast-scan-item .document-image{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in;border-radius:7px}
+      @media(max-width:480px){.bast-reservation-summary{grid-template-columns:1fr 1fr}.bast-edit-grid,.bast-receipt-grid{grid-template-columns:1fr 1fr}}
+      `;document.head.appendChild(st);
     }
     const data=result.data||{}, headers=data.headers||[], rows=data.rows||[];
-    if(!rows.length){
-      const empty=document.createElement("div"); empty.className="data-empty";
-      empty.textContent=result.message||"Data tidak ditemukan."; container.appendChild(empty); return;
-    }
-    const norm=v=>String(v||"").trim().toUpperCase().replace(/\s+/g," ");
-    const idx={}; headers.forEach((h,i)=>idx[norm(h)]=i);
-    const get=(row,name)=>{const i=idx[norm(name)];return i==null?"":String((row.values||[])[i]==null?"":row.values[i]).trim();};
-    const getLink=(row,name)=>{const i=idx[norm(name)];return i==null?"":String((row.links||[])[i]||"").trim();};
-    const key=get(rows[0],"key")||get(rows[0],"KEY");
-    const unit=get(rows[0],"UNIT");
-    const count=document.createElement("div"); count.className="data-result-count";
-    count.textContent="1 RSV • "+rows.length+" baris supply"; container.appendChild(count);
-
-    const summary=document.createElement("div"); summary.className="data-result-card";
-    summary.style.cssText="border-radius:16px;padding:14px;margin-bottom:14px;background:var(--card-bg,#fff);";
-    const heading=document.createElement("div"); heading.textContent="INFORMASI RESERVASI";
-    heading.style.cssText="font-weight:800;font-size:13px;margin-bottom:10px;"; summary.appendChild(heading);
-    const keyEl=document.createElement("div"); keyEl.textContent=key||"-";
-    keyEl.style.cssText="font-size:22px;font-weight:900;margin-bottom:8px;"; summary.appendChild(keyEl);
-    const unitEl=document.createElement("div"); unitEl.textContent="UNIT: "+(unit||"-"); unitEl.style.cssText="font-weight:700;"; summary.appendChild(unitEl);
-    container.appendChild(summary);
-
-    // Kelompok tanggal supply, lalu TO/penerima. Baris material tidak pernah digabung.
-    const dateGroups=new Map();
-    rows.forEach(row=>{
-      const date=get(row,"TANGGAL KIRIM")||"Tanggal supply belum diisi";
-      if(!dateGroups.has(date))dateGroups.set(date,new Map());
-      const receiver=get(row,"TO")||"Penerima belum diisi";
-      const receivers=dateGroups.get(date);
-      if(!receivers.has(receiver))receivers.set(receiver,[]);
-      receivers.get(receiver).push(row);
-    });
-    const sectionTitle=document.createElement("div"); sectionTitle.textContent="DAFTAR SUPPLY";
-    sectionTitle.style.cssText="font-size:15px;font-weight:900;margin:12px 2px;"; container.appendChild(sectionTitle);
-
-    function addText(parent,label,value){
-      const field=document.createElement("div"); field.className="data-field";
-      field.style.cssText="min-width:0;margin:4px 0 8px;";
-      const small=document.createElement("small"); small.textContent=label;
-      small.style.cssText="display:block;color:var(--muted,#718096);font-size:11px;margin-bottom:3px;";
-      const strong=document.createElement("strong"); strong.textContent=value||"-";
-      strong.style.cssText="display:block;overflow-wrap:anywhere;font-size:13px;";
-      field.append(small,strong); parent.appendChild(field);
-    }
-    function addDocument(parent,row){
-      const value=get(row,"NO FILE"), url=getLink(row,"NO FILE")||(/^https?:\/\/\\S+$/i.test(value)?value:"");
-      const wrap=document.createElement("div"); wrap.style.cssText="margin-top:8px;";
-      const label=document.createElement("small"); label.textContent="NO FILE"; label.style.cssText="display:block;color:var(--muted,#718096);font-size:11px;margin-bottom:5px;"; wrap.appendChild(label);
-      if(url&&/^https?:\/\//i.test(url)){
-        const hint=(value+" "+url).toLowerCase();
-        if(/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?\b/i.test(hint)){
-          const img=document.createElement("img"); img.className="document-image"; img.src=getDocumentImageUrl(url); img.alt="NO FILE"; img.loading="lazy";
-          img.onclick=()=>openImagePreview(getDocumentImageUrl(url),"NO FILE",false); wrap.appendChild(img);
-          const cap=document.createElement("div"); cap.className="image-open-label"; cap.textContent="KLIK GAMBAR UNTUK MEMPERBESAR"; wrap.appendChild(cap);
-        } else if(/\.pdf(?:[?#].*)?\b/i.test(hint)){
-          const btn=document.createElement("button"); btn.type="button"; btn.className="pdf-document-thumb";
-          btn.innerHTML='<span class="pdf-document-icon">PDF</span><span><strong>Dokumen PDF</strong><small>KLIK UNTUK MELIHAT DOKUMEN</small></span>';
-          btn.onclick=()=>openImagePreview(getDocumentPreviewUrl(url),"NO FILE",true); wrap.appendChild(btn);
-        } else {
-          const a=document.createElement("a"); a.className="view-document"; a.textContent="VIEW DOKUMEN"; a.href=getDocumentPreviewUrl(url); a.target="_blank"; a.rel="noopener noreferrer"; wrap.appendChild(a);
-        }
-      } else { const v=document.createElement("strong"); v.textContent=value||"-"; wrap.appendChild(v); }
-      parent.appendChild(wrap);
-    }
-
-    function dateSortValue(value){
-      const v=String(value||"").trim();
-      let m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
-      if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1])).getTime();
-      m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3])).getTime();
-      return Number.MAX_SAFE_INTEGER;
-    }
-    const sortedDateGroups=Array.from(dateGroups.entries()).sort((a,b)=>dateSortValue(a[0])-dateSortValue(b[0]));
-    sortedDateGroups.forEach(([date,receiverMap])=>{
-      const dateCard=document.createElement("div"); dateCard.className="data-result-card";
-      dateCard.style.cssText="border-radius:16px;padding:13px;margin:12px 0;background:var(--card-bg,#fff);";
-      const dateHead=document.createElement("div"); dateHead.textContent="TANGGAL SUPPLY: "+date;
-      dateHead.style.cssText="font-weight:900;font-size:14px;margin-bottom:12px;"; dateCard.appendChild(dateHead);
-      let receiverNo=0;
-      receiverMap.forEach((items,receiver)=>{
-        receiverNo++;
-        const receiverCard=document.createElement("div");
-        receiverCard.style.cssText="border:1px solid var(--border,#dbe2ea);border-radius:12px;padding:11px;margin:9px 0;";
-        const receiverHead=document.createElement("div"); receiverHead.textContent="PENERIMA / TO: "+receiver;
-        receiverHead.style.cssText="font-weight:800;font-size:13px;margin-bottom:10px;"; receiverCard.appendChild(receiverHead);
-        items.forEach((row,itemNo)=>{
-          const item=document.createElement("div");
-          item.style.cssText="padding:10px 0;border-top:1px solid var(--border,#e5e7eb);";
-          const title=document.createElement("div"); title.textContent="ITEM "+(itemNo+1)+" • "+(get(row,"MATERIAL")||"Material tidak diisi");
-          title.style.cssText="font-weight:900;font-size:13px;margin-bottom:8px;overflow-wrap:anywhere;"; item.appendChild(title);
-          const grid=document.createElement("div"); grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;";
-          ["DO","QTY","TANGGAL DO","PENGIRIM","PLANT","SM"].forEach(name=>addText(grid,name,get(row,name)));
-          item.appendChild(grid);
-          addText(item,"REMARK",get(row,"REMARK"));
-          addDocument(item,row);
-          receiverCard.appendChild(item);
-        });
-        dateCard.appendChild(receiverCard);
-      });
-      container.appendChild(dateCard);
+    if(!rows.length){const empty=document.createElement("div");empty.className="data-empty";empty.textContent=result.message||"Data tidak ditemukan.";container.appendChild(empty);return;}
+    const idx=function(name,occ){let seen=0;for(let i=0;i<headers.length;i++){if(String(headers[i]||"").trim().toUpperCase()===name.toUpperCase()){if(seen===(occ||0))return i;seen++;}}return -1;};
+    const get=function(values,name,occ){const i=idx(name,occ);return i<0?"":String(values[i]==null?"":values[i]).trim();};
+    const make=function(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
+    rows.forEach(function(row,rowNo){
+      const v=row.values||[], links=row.links||[];
+      const card=make("section","bast-track-card");
+      card.appendChild(make("div","bast-track-heading","BAST FOR CUSTOMER · TRACKING PENGIRIMAN"));
+      const summary=make("div","bast-reservation-summary");
+      const keyBox=make("div","bast-key-box");keyBox.appendChild(make("small","","KEY RESERVASI / RSV"));keyBox.appendChild(make("strong","",get(v,"Key Reservasi")||"-"));summary.appendChild(keyBox);
+      [["REQUEST DATE",get(v,"Request Date")],["UNIT",get(v,"Unit")],["STATUS RSV",get(v,"STATUS RSV")]].forEach(function(item){const x=make("div","bast-summary-item");x.appendChild(make("small","",item[0]));x.appendChild(make("strong","",item[1]||"-"));summary.appendChild(x);});
+      card.appendChild(summary);
+      const timeline=make("div","bast-timeline");
+      function stage(title,desc){const s=make("div","bast-stage");s.appendChild(make("div","bast-stage-dot",""));const body=make("div","bast-stage-body");body.appendChild(make("h3","",title));if(desc)body.appendChild(make("p","",desc));s.appendChild(body);timeline.appendChild(s);return body;}
+      let body=stage("DOC DITERIMA",get(v,"DOC diterima")||"Menunggu informasi dokumen");
+      if(get(v,"Status Doc"))body.appendChild(make("small","bast-muted","Status dokumen: "+get(v,"Status Doc")));
+      body=stage("PERSIAPAN BAST CUSTOMER","Lengkapi informasi petugas dan status proses.");
+      const form=make("div","bast-edit-grid");
+      function addInput(label,value,id,placeholder){const wrap=make("label","bast-edit-field");wrap.appendChild(make("span","",label));const input=document.createElement("input");input.type="text";input.id=id;input.value=value||"";input.placeholder=placeholder||"Isi "+label;wrap.appendChild(input);form.appendChild(wrap);return input;}
+      const safeId="bast_"+rowNo+"_"+Date.now();
+      const pdc=addInput("PDC NAME",get(v,"PDC Name"),safeId+"_pdc","Masukkan nama PDC");
+      const dateView=make("div","bast-readonly-field");dateView.appendChild(make("span","","DATE"));dateView.appendChild(make("strong","",get(v,"Date")||"Otomatis saat simpan"));form.appendChild(dateView);
+      const timeView=make("div","bast-readonly-field");timeView.appendChild(make("span","","TIME"));timeView.appendChild(make("strong","",get(v,"Time")||"Otomatis saat simpan"));form.appendChild(timeView);
+      const status2=addInput("STATUS 2",get(v,"Status 2"),safeId+"_status2","Masukkan Status 2");
+      const status1=make("div","bast-readonly-field");status1.appendChild(make("span","","STATUS 1"));status1.appendChild(make("strong","",get(v,"Status 1")||"-"));form.appendChild(status1);
+      body.appendChild(form);
+      const save=make("button","bast-save-btn","SIMPAN DATA BAST");save.type="button";
+      save.onclick=function(){save.disabled=true;save.textContent="MENYIMPAN...";google.script.run.withSuccessHandler(function(res){save.disabled=false;save.textContent="SIMPAN DATA BAST";if(res&&res.success){showToast(res.message||"Data berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}else{showToast(res&&res.message?res.message:"Gagal menyimpan data.");}}).withFailureHandler(function(err){save.disabled=false;save.textContent="SIMPAN DATA BAST";showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));}).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),pdc.value,status2.value);};
+      body.appendChild(save);
+      body=stage("PENERIMAAN CUSTOMER","Informasi penerimaan dari customer.");
+      const receipt=make("div","bast-receipt-grid");[["DITERIMA",get(v,"Diterima")],["STATUS",get(v,"Status Supply")],["TANGGAL",get(v,"Tanggal")]].forEach(function(item){const x=make("div","bast-readonly-field");x.appendChild(make("span","",item[0]));x.appendChild(make("strong","",item[1]||"-"));receipt.appendChild(x);});body.appendChild(receipt);
+      body=stage("DOKUMENTASI PENGIRIMAN","Dokumen pendukung proses BAST Customer.");
+      let scanCount=0;
+      headers.forEach(function(h,i){if(String(h||"").trim().toUpperCase()!=="DOCUMENT SCAN")return;scanCount++;const url=String(links[i]||"").trim();const val=String(v[i]||"").trim();const valid=url||(/^https?:\/\//i.test(val)?val:"");const wrap=make("div","bast-scan-item");wrap.appendChild(make("small","","DOCUMENT SCAN "+scanCount));if(valid&&/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?$/i.test(valid)){const im=document.createElement("img");im.className="document-image";im.src=getDocumentImageUrl(valid);im.alt="DOCUMENT SCAN "+scanCount;im.loading="lazy";im.onclick=function(){openImagePreview(getDocumentImageUrl(valid),"DOCUMENT SCAN "+scanCount,false);};wrap.appendChild(im);}else if(valid&&/\.pdf(?:[?#].*)?$/i.test(valid)){const a=make("a","view-document","BUKA PDF");a.href=getDocumentPreviewUrl(valid);a.target="_blank";a.rel="noopener noreferrer";wrap.appendChild(a);}else{wrap.appendChild(make("strong","",val||"Belum ada dokumen"));}body.appendChild(wrap);});
+      if(!scanCount)body.appendChild(make("p","bast-muted","Belum ada kolom DOCUMENT SCAN."));
+      card.appendChild(timeline);container.appendChild(card);
     });
   }
 
