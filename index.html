@@ -5,6 +5,107 @@
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
+
+/* ==================================
+   RPS27 - MOBILE ONLY RESPONSIVE
+   Desktop dan laptop tidak diubah
+   ================================== */
+
+@media screen and (max-width: 767px) {
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: 14px;
+  }
+
+  /* Container utama */
+  .container,
+  .main-content,
+  .content,
+  .dashboard,
+  .page-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Kartu dashboard */
+  .card,
+  .stat-card,
+  .kpi-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Grid kartu */
+  .stats-grid,
+  .kpi-grid,
+  .dashboard-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Tombol */
+  button {
+    max-width: 100%;
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  /* Form */
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  /* Tabel monitoring */
+  .table-container,
+  .table-responsive,
+  .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 650px;
+  }
+
+  /* Gambar */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* HP sangat kecil */
+@media screen and (max-width: 360px) {
+  .stats-grid,
+  .kpi-grid,
+  .dashboard-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+
   <style>
     * { box-sizing:border-box; font-family:Arial,sans-serif; }
 
