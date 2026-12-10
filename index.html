@@ -1856,7 +1856,7 @@ body {
             <div class="rps-sms-body"><p id="rpsSmsMessage"></p></div>
             <div class="rps-sms-footer">
               <small id="rpsSmsTime">Notifikasi terbaru</small>
-              <button type="button" class="rps-sms-ok" onclick="closeRpsSmsPopup()">MENGERTI</button>
+              <button type="button" class="rps-sms-ok" onclick="closeRpsSmsPopup()">PESAN SUDAH DIBACA</button>
             </div>
           </div>
         </div>
@@ -2517,6 +2517,7 @@ body {
     const overlay=document.getElementById("rpsSmsOverlay");
     if(!overlay||!overlay.classList.contains("hidden")||!pendingRpsSmsQueue.length)return;
     const item=pendingRpsSmsQueue.shift();
+    activeRpsSmsItem=item;
     document.getElementById("rpsSmsTitle").textContent=item.title||"UPDATE MONITORING REQUEST";
     document.getElementById("rpsSmsMessage").textContent=item.message||"Ada perubahan pada Monitoring Request.";
     document.getElementById("rpsSmsTime").textContent=item.createdAt||"Notifikasi terbaru";
@@ -2529,10 +2530,45 @@ body {
     showNextRpsSmsPopup();
   }
 
+  // Tombol "PESAN SUDAH DIBACA" mengubah status notifikasi di server.
+  // Dengan demikian polling berikutnya tidak akan menampilkan pesan yang sama lagi.
+  let activeRpsSmsItem=null;
+  let isMarkingSmsRead=false;
+
   function closeRpsSmsPopup() {
+    if(isMarkingSmsRead)return;
+    const item=activeRpsSmsItem;
     const overlay=document.getElementById("rpsSmsOverlay");
-    if(overlay)overlay.classList.add("hidden");
-    if(pendingRpsSmsQueue.length)setTimeout(showNextRpsSmsPopup,250);
+    if(!item || !item.id){
+      if(overlay)overlay.classList.add("hidden");
+      activeRpsSmsItem=null;
+      if(pendingRpsSmsQueue.length)setTimeout(showNextRpsSmsPopup,250);
+      return;
+    }
+
+    if(!currentToken)return;
+    isMarkingSmsRead=true;
+    const button=document.querySelector(".rps-sms-ok");
+    if(button){button.disabled=true;button.textContent="MENYIMPAN...";}
+    google.script.run
+      .withSuccessHandler(function(result){
+        isMarkingSmsRead=false;
+        if(button){button.disabled=false;button.textContent="PESAN SUDAH DIBACA";}
+        if(!result||!result.success){
+          showToast(result&&result.message?result.message:"Gagal menandai pesan sudah dibaca. Coba lagi.","error");
+          return;
+        }
+        if(overlay)overlay.classList.add("hidden");
+        activeRpsSmsItem=null;
+        loadRpsNotifications(true);
+        if(pendingRpsSmsQueue.length)setTimeout(showNextRpsSmsPopup,250);
+      })
+      .withFailureHandler(function(err){
+        isMarkingSmsRead=false;
+        if(button){button.disabled=false;button.textContent="PESAN SUDAH DIBACA";}
+        showToast("Gagal menyimpan status pesan: "+(err&&err.message?err.message:err),"error");
+      })
+      .markMyNotificationRead(currentToken,String(item.id));
   }
 
   function loadRpsNotifications(silent) {
@@ -2595,7 +2631,9 @@ body {
     lastNotificationUnread=0;
     seenNotificationIds=Object.create(null);
     pendingRpsSmsQueue=[];
-    closeRpsSmsPopup();
+    const smsOverlay=document.getElementById("rpsSmsOverlay");
+    if(smsOverlay)smsOverlay.classList.add("hidden");
+    activeRpsSmsItem=null;
     refreshMonitoringLive(true);
     notificationTimer=setInterval(function(){refreshMonitoringLive(false);},30000);
   }
@@ -2606,7 +2644,9 @@ body {
     lastNotificationUnread=0;
     seenNotificationIds=Object.create(null);
     pendingRpsSmsQueue=[];
-    closeRpsSmsPopup();
+    const smsOverlay=document.getElementById("rpsSmsOverlay");
+    if(smsOverlay)smsOverlay.classList.add("hidden");
+    activeRpsSmsItem=null;
   }
 
   function toggleRpsNotifications() {
