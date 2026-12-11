@@ -1906,6 +1906,12 @@ body {
 .cop-monitoring-note{font-size:10px;color:#64788c;line-height:1.5;margin:9px 0}
 @media(prefers-reduced-motion:reduce){.request-komatsu-art *{animation:none!important}}
 
+
+  .cop-filter-bar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin:12px 0;padding:12px;border:1px solid #dbe4ee;border-radius:12px;background:#f8fafc}
+  .cop-filter-bar label{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.08em;color:#334155}
+  .cop-filter-bar input{min-width:0;width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff}
+  .cop-filter-bar button{white-space:nowrap;padding:10px 14px}
+  @media(max-width:420px){.cop-filter-bar{grid-template-columns:minmax(0,1fr) auto}.cop-filter-bar input{font-size:13px}}
 </style>
   <script src="./bridge.js"></script>
 </head>
@@ -2366,6 +2372,11 @@ body {
         <h2>Tabel Monitoring Proses COP</h2>
         <div class="sub">Data dibaca langsung dari sheet MONITORING yang sudah tersedia. Tidak membuat data monitoring baru.</div>
         <div class="cop-monitoring-note">Hanya kolom kewenangan COP yang dapat diedit. Kolom rumus, sinkronisasi, proses WHS, dan Document Scan tetap terkunci.</div>
+        <div class="cop-filter-bar">
+          <label for="copFilterByRsv">FILTER BY RSV</label>
+          <input id="copFilterByRsv" type="search" placeholder="Masukkan No. Reservasi / RSV..." oninput="filterCopMonitoringByRsv()">
+          <button type="button" class="secondary" onclick="clearCopMonitoringFilter()">RESET</button>
+        </div>
         <button type="button" class="secondary" style="width:100%;margin-bottom:10px" onclick="loadCopMonitoring()">↻ REFRESH DATA</button>
         <div id="copMonitoringResults"><div class="loading">Memuat Tabel Monitoring COP...</div></div>
       </div>
@@ -3136,6 +3147,7 @@ body {
   let copMonitoringHeaders=[];
   let copMonitoringRows=[];
   let copEditableHeaderMap={};
+  let copFilteredRows=[];
   function openCopMonitoring(){
     openDataPanel("copMonitoringPanel");
     loadCopMonitoring();
@@ -3162,6 +3174,9 @@ body {
         }
         copMonitoringHeaders=result.data.headers||[];
         copMonitoringRows=result.data.rows||[];
+        copFilteredRows=copMonitoringRows.slice();
+        const filterInput=document.getElementById("copFilterByRsv");
+        if(filterInput)filterInput.value="";
         copEditableHeaderMap={};
         (result.data.editableHeaders||[]).forEach(function(h){copEditableHeaderMap[String(h).trim().toUpperCase()]=true;});
         renderCopMonitoringTable(container);
@@ -3171,8 +3186,28 @@ body {
       })
       .getCopMonitoringData(currentToken);
   }
+  function filterCopMonitoringByRsv(){
+    const input=document.getElementById("copFilterByRsv");
+    const query=String(input&&input.value||"").trim().toLowerCase();
+    const rsvIndex=copMonitoringHeaders.findIndex(function(h){
+      const key=String(h||"").trim().toUpperCase();
+      return key==="NO RESERVASI"||key==="RSV"||key==="NO RSV";
+    });
+    copFilteredRows=!query?copMonitoringRows.slice():copMonitoringRows.filter(function(row){
+      const value=rsvIndex>=0?(row.values||[])[rsvIndex]:"";
+      return String(value||"").toLowerCase().indexOf(query)>=0;
+    });
+    const container=document.getElementById("copMonitoringResults");
+    if(container)renderCopMonitoringTable(container);
+  }
+  function clearCopMonitoringFilter(){
+    const input=document.getElementById("copFilterByRsv");
+    if(input)input.value="";
+    filterCopMonitoringByRsv();
+  }
   function renderCopMonitoringTable(container){
-    if(!copMonitoringRows.length){
+    const rowsToRender=Array.isArray(copFilteredRows)?copFilteredRows:copMonitoringRows;
+    if(!rowsToRender.length){
       container.innerHTML='<div class="empty"><div class="empty-icon">▤</div>Belum ada data yang dapat ditampilkan.</div>';
       return;
     }
@@ -3185,10 +3220,10 @@ body {
       }else groupCount++;
     });
     if(groupCount)groupCells+='<th colspan="'+groupCount+'">'+escapeNotificationHtml(lastGroup)+'</th>';
-    let out='<div class="cop-monitoring-note">Menampilkan '+copMonitoringRows.length+' baris. Geser tabel ke samping untuk melihat seluruh kolom.</div><div class="cop-table-wrap"><table class="cop-table"><thead><tr>'+groupCells+'<th class="cop-action-cell">AKSI</th></tr><tr>';
+    let out='<div class="cop-monitoring-note">Menampilkan '+rowsToRender.length+' dari '+copMonitoringRows.length+' baris data. Geser tabel ke samping untuk melihat seluruh kolom.</div><div class="cop-table-wrap"><table class="cop-table"><thead><tr>'+groupCells+'<th class="cop-action-cell">AKSI</th></tr><tr>';
     copMonitoringHeaders.forEach(function(h){out+='<th>'+escapeNotificationHtml(h||"-")+'</th>';});
     out+='<th class="cop-action-cell">SIMPAN</th></tr></thead><tbody>';
-    copMonitoringRows.forEach(function(row){
+    rowsToRender.forEach(function(row){
       out+='<tr data-cop-row="'+Number(row.rowNumber)+'">';
       (row.values||[]).forEach(function(value,index){
         const header=copMonitoringHeaders[index]||"";
