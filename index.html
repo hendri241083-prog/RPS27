@@ -1851,6 +1851,61 @@ body {
   }
 }
 
+
+/* TAMBAHAN TERBATAS: FORM REQUEST SUPPLY KOMATSU */
+.request-supply-hero{position:relative;overflow:hidden;min-height:164px;margin:0 0 18px;padding:15px 15px 10px;border-radius:17px;background:linear-gradient(125deg,#073b68 0%,#0b5687 58%,#1d7898 100%);color:#fff;box-shadow:0 8px 20px rgba(7,59,104,.18)}
+.request-supply-hero:after{content:"";position:absolute;width:190px;height:190px;right:-48px;top:-86px;border-radius:50%;border:1px solid rgba(255,255,255,.15);box-shadow:0 0 0 18px rgba(255,255,255,.035),0 0 0 38px rgba(255,255,255,.025)}
+.request-supply-hero-copy{position:relative;z-index:2;max-width:58%}
+.request-supply-hero-copy small{display:block;color:#ffe36a;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.request-supply-hero-copy strong{display:block;margin-top:6px;font-size:20px;line-height:1.1;font-weight:900}
+.request-supply-hero-copy span{display:block;margin-top:6px;color:#e2f2fc;font-size:10px;line-height:1.4}
+.request-komatsu-art{position:absolute;right:0;bottom:0;width:65%;height:150px;z-index:1;overflow:visible}
+.request-komatsu-art .machine-bob{animation:komatsuBob 3s ease-in-out infinite;transform-origin:70% 100%}
+.request-komatsu-art .boom-motion{animation:komatsuBoom 4.2s ease-in-out infinite;transform-origin:40% 95%}
+.request-komatsu-art .bucket-motion{animation:komatsuBucket 4.2s ease-in-out infinite;transform-origin:10% 10%}
+.request-komatsu-art .track-wheel{animation:komatsuWheel 3s linear infinite;transform-origin:center}
+@keyframes komatsuBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes komatsuBoom{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+@keyframes komatsuBucket{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
+@keyframes komatsuWheel{to{transform:rotate(360deg)}}
+.request-supply-form-title{display:flex;align-items:center;gap:9px;margin:4px 0 5px;color:#073b68;font-size:16px;font-weight:900}
+.request-supply-form-title span{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#fff2c4;font-size:16px}
+.request-supply-hint{margin:0 0 13px;color:#7b8794;font-size:11px;line-height:1.5}
+.request-supply-fields{display:grid;grid-template-columns:1fr;gap:1px}
+.request-supply-fields label{margin-top:12px}
+.request-supply-fields input,.request-supply-fields textarea{border-radius:11px;border:1px solid #dbe4ed;background:#fbfdff}
+.request-supply-submit{width:100%;margin-top:18px;padding:14px;border-radius:12px;background:linear-gradient(100deg,#073b68,#0a6598);color:#fff;box-shadow:0 5px 12px rgba(7,59,104,.18);letter-spacing:.3px}
+
+/* MENU PESAN DAN TABEL PROSES COP */
+#dashboardPage.dashboard-subpage > #messageInboxPanel,
+#dashboardPage.dashboard-subpage > #copMonitoringPanel{order:4;margin:0 14px;width:calc(100% - 28px);max-width:none;flex-shrink:0}
+.rps-menu-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:20px;background:#d92332;color:#fff;font-size:9px;font-weight:900;vertical-align:middle}
+.message-inbox-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;margin:10px 0 13px;border-radius:11px;background:#f2f7fc;color:#23445f;font-size:11px}
+.message-inbox-list{display:flex;flex-direction:column;gap:8px}
+.message-inbox-item{width:100%;text-align:left;border:1px solid #e1e9f1;border-radius:12px;background:#fff;padding:12px;color:#18344d}
+.message-inbox-item.unread{border-left:4px solid #0a6598;background:#f3f9ff}
+.message-inbox-item strong{display:block;font-size:12px;margin-bottom:5px}
+.message-inbox-item p{font-size:11px;line-height:1.45;color:#607387;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.message-inbox-item small{display:block;margin-top:7px;color:#8291a2;font-size:9px}
+.message-detail-card{margin-top:13px;padding:14px;border:1px solid #dce6ef;border-radius:13px;background:#f8fbfe}
+.message-detail-card h3{font-size:14px;margin:0 0 8px;color:#073b68}
+.message-detail-card p{font-size:12px;line-height:1.65;color:#334b60;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.message-detail-card small{display:block;margin-top:10px;color:#8291a2;font-size:10px}
+.cop-table-wrap{width:100%;overflow:auto;border:1px solid #dce5ee;border-radius:12px;background:#fff}
+.cop-table{border-collapse:separate;border-spacing:0;min-width:1050px;width:max-content;font-size:10px;color:#243b53}
+.cop-table th,.cop-table td{padding:8px 9px;border-right:1px solid #e5ebf1;border-bottom:1px solid #e5ebf1;vertical-align:middle;max-width:190px;white-space:nowrap}
+.cop-table thead tr:first-child th{position:sticky;top:0;background:#073b68;color:#fff;text-align:center;font-weight:900;letter-spacing:.3px}
+.cop-table thead tr:nth-child(2) th{position:sticky;top:31px;background:#eaf2f9;color:#173b5c;font-weight:900}
+.cop-table tbody tr:nth-child(even){background:#f8fbfe}
+.cop-table td{overflow:hidden;text-overflow:ellipsis}
+.cop-table .cop-edit{width:125px;min-width:100px;padding:7px;border:1px solid #cbd8e4;border-radius:7px;font-size:10px;background:#fff}
+.cop-table .cop-save-row{padding:7px 10px;border-radius:7px;background:#0b6598;color:#fff;font-size:9px}
+.cop-table .cop-readonly{color:#52677b}
+.cop-table .cop-action-cell{position:sticky;right:0;background:#fff;z-index:1}
+.cop-table thead .cop-action-cell{background:#dceaf5!important;color:#173b5c!important}
+.cop-monitoring-note{font-size:10px;color:#64788c;line-height:1.5;margin:9px 0}
+@media(prefers-reduced-motion:reduce){.request-komatsu-art *{animation:none!important}}
+
 </style>
   <script src="./bridge.js"></script>
 </head>
@@ -2087,26 +2142,64 @@ body {
       <!-- REQUEST SUPPLY -->
       <div id="requestSupplyPanel" class="card hidden">
         <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
-        <h2>Request Supply</h2>
-        <div class="sub">Isi formulir untuk mengajukan permintaan supply. Data akan disimpan ke database Request Plant.</div>
+        <div class="request-supply-hero">
+          <div class="request-supply-hero-copy">
+            <small>KOMATSU · PARTS SUPPORT</small>
+            <strong>REQUEST<br>PARTS SUPPLY</strong>
+            <span>Ajukan kebutuhan sparepart dengan cepat dan mudah.</span>
+          </div>
+          <svg class="request-komatsu-art" viewBox="0 0 420 190" role="img" aria-label="Ilustrasi animasi excavator Komatsu kuning">
+            <defs>
+              <linearGradient id="komatsuYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe36a"/><stop offset=".55" stop-color="#f5b400"/><stop offset="1" stop-color="#d88900"/></linearGradient>
+              <linearGradient id="komatsuGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f3ff"/><stop offset="1" stop-color="#397a9e"/></linearGradient>
+            </defs>
+            <ellipse cx="228" cy="169" rx="164" ry="13" fill="#001e36" opacity=".28"/>
+            <g class="machine-bob">
+              <path d="M83 139 Q85 119 109 117 L290 117 Q315 120 320 145 L309 160 L99 160 Q82 155 83 139Z" fill="#263746"/>
+              <path d="M97 139 Q101 126 118 126 H286 Q302 128 306 143 Q303 153 286 154 H117 Q99 153 97 139Z" fill="#566574"/>
+              <g fill="#1c2b37">
+                <circle cx="125" cy="141" r="13"/><circle cx="165" cy="141" r="13"/><circle cx="205" cy="141" r="13"/><circle cx="245" cy="141" r="13"/><circle cx="284" cy="141" r="13"/>
+              </g>
+              <g fill="#9aa8b4">
+                <circle cx="125" cy="141" r="5"/><circle cx="165" cy="141" r="5"/><circle cx="205" cy="141" r="5"/><circle cx="245" cy="141" r="5"/><circle cx="284" cy="141" r="5"/>
+              </g>
+              <path d="M124 118 L145 83 Q151 73 166 73 H221 Q237 75 245 91 L260 119Z" fill="url(#komatsuYellow)" stroke="#9b6900" stroke-width="2"/>
+              <path d="M159 82 H207 Q219 84 224 98 L230 114 H145Z" fill="url(#komatsuGlass)" stroke="#805b16" stroke-width="2"/>
+              <path d="M167 85 H201 L211 111 H153Z" fill="#b8e5f7" opacity=".55"/>
+              <path d="M124 117 H270 L286 128 H115Z" fill="#e7a400"/>
+              <rect x="240" y="102" width="38" height="18" rx="4" fill="#f7bd16" stroke="#9b6900" stroke-width="2"/>
+              <text x="246" y="115" font-size="9" font-weight="900" fill="#17344b">KOMATSU</text>
+              <g class="boom-motion">
+                <path d="M252 91 L286 63 L315 72 L288 103 L268 111Z" fill="url(#komatsuYellow)" stroke="#986400" stroke-width="3"/>
+                <path d="M306 70 L351 31 L368 41 L329 86 L315 91Z" fill="url(#komatsuYellow)" stroke="#986400" stroke-width="3"/>
+                <path d="M359 36 L382 41 L378 62 L363 70 L350 59Z" fill="#e7a400" stroke="#986400" stroke-width="2"/>
+                <g class="bucket-motion">
+                  <path d="M375 57 L394 66 L389 92 L369 88 L361 73Z" fill="#d99600" stroke="#805600" stroke-width="2"/>
+                  <path d="M369 87 L391 91 L384 105 L370 101Z" fill="#263746"/>
+                </g>
+                <path d="M282 75 L315 84" stroke="#fff0a6" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <path d="M103 120 L117 110 L137 117 L130 128Z" fill="#f5b400"/>
+              <circle cx="121" cy="118" r="4" fill="#fff1a8"/>
+            </g>
+          </svg>
+        </div>
+        <div class="request-supply-form-title"><span>▤</span> Form Request Supply</div>
+        <p class="request-supply-hint">Lengkapi informasi di bawah ini. Kolom bertanda * wajib diisi.</p>
         <div id="requestSupplyMessage" class="message"></div>
-
-        <label>No Reservasi *</label>
-        <input type="text" id="reqNoReservasi" placeholder="Masukkan nomor reservasi" autocomplete="off">
-
-        <label>Request Supply *</label>
-        <input type="text" id="reqSupply" placeholder="Masukkan kebutuhan request supply" autocomplete="off">
-
-        <label>Unit *</label>
-        <input type="text" id="reqUnit" placeholder="Masukkan unit" autocomplete="off">
-
-        <label>Pengiriman Reguler</label>
-        <input type="text" id="reqPengirimanReguler" placeholder="Isi informasi pengiriman reguler" autocomplete="off">
-
-        <label>Keterangan Tambahan</label>
-        <textarea id="reqKeterangan" placeholder="Masukkan keterangan tambahan jika ada"></textarea>
-
-        <button id="submitSupplyButton" class="main-btn" onclick="submitRequestSupply()">KIRIM REQUEST SUPPLY</button>
+        <div class="request-supply-fields">
+          <label>No Reservasi *</label>
+          <input type="text" id="reqNoReservasi" placeholder="Masukkan nomor reservasi" autocomplete="off">
+          <label>Request Supply *</label>
+          <input type="text" id="reqSupply" placeholder="Masukkan kebutuhan request supply" autocomplete="off">
+          <label>Unit *</label>
+          <input type="text" id="reqUnit" placeholder="Masukkan unit" autocomplete="off">
+          <label>Pengiriman Reguler</label>
+          <input type="text" id="reqPengirimanReguler" placeholder="Isi informasi pengiriman reguler" autocomplete="off">
+          <label>Keterangan Tambahan</label>
+          <textarea id="reqKeterangan" placeholder="Masukkan keterangan tambahan jika ada"></textarea>
+        </div>
+        <button id="submitSupplyButton" class="request-supply-submit" onclick="submitRequestSupply()">KIRIM REQUEST SUPPLY</button>
       </div>
 
       <!-- CEK STOCK -->
@@ -2248,7 +2341,33 @@ body {
           <div class="menu-item clickable" data-menu-search="reporting supply whs" onclick="openCustomDataPanel('REPORTING_SUPPLY_WHS')">
             <div class="menu-icon">▦</div><div class="menu-copy"><strong>Reporting Supply WHS</strong><small>Data Recotan WHS New</small></div><span class="menu-arrow">›</span>
           </div>
+          <div class="menu-item clickable" data-menu-search="pesan inbox pesan masuk" onclick="openMessageInbox()">
+            <div class="menu-icon">✉</div><div class="menu-copy"><strong>Pesan <span id="messageInboxBadge" class="rps-menu-badge hidden">0</span></strong><small>Semua pesan masuk</small></div><span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item clickable" data-menu-search="proses cop tabel monitoring" onclick="openCopMonitoring()">
+            <div class="menu-icon">▤</div><div class="menu-copy"><strong>Proses COP</strong><small>Tabel Monitoring Proses</small></div><span class="menu-arrow">›</span>
+          </div>
         </div>
+      </div>
+
+      <!-- PESAN MASUK -->
+      <div id="messageInboxPanel" class="card hidden">
+        <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
+        <h2>Semua Pesan Masuk</h2>
+        <div class="sub">Kotak pesan RPS. Pesan akan ditandai sudah dibaca saat dibuka.</div>
+        <div id="messageInboxSummary" class="message-inbox-summary">Memuat pesan...</div>
+        <div id="messageInboxList" class="message-inbox-list"><div class="loading">Memuat pesan...</div></div>
+        <div id="messageInboxDetail"></div>
+      </div>
+
+      <!-- PROSES COP -->
+      <div id="copMonitoringPanel" class="card hidden">
+        <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
+        <h2>Tabel Monitoring Proses COP</h2>
+        <div class="sub">Data dibaca langsung dari sheet MONITORING yang sudah tersedia. Tidak membuat data monitoring baru.</div>
+        <div class="cop-monitoring-note">Hanya kolom kewenangan COP yang dapat diedit. Kolom rumus, sinkronisasi, proses WHS, dan Document Scan tetap terkunci.</div>
+        <button type="button" class="secondary" style="width:100%;margin-bottom:10px" onclick="loadCopMonitoring()">↻ REFRESH DATA</button>
+        <div id="copMonitoringResults"><div class="loading">Memuat Tabel Monitoring COP...</div></div>
       </div>
 
       <!-- ADMIN -->
@@ -2741,6 +2860,11 @@ body {
           badge.textContent=unread>99?"99+":String(unread);
           badge.classList.toggle("hidden",unread===0);
         }
+        const inboxBadge=document.getElementById("messageInboxBadge");
+        if(inboxBadge){
+          inboxBadge.textContent=unread>99?"99+":String(unread);
+          inboxBadge.classList.toggle("hidden",unread===0);
+        }
 
         // Pada pemuatan awal, catat ID lama agar tidak memunculkan pop-up historis.
         if(!notificationInitialized||silent){
@@ -2936,6 +3060,177 @@ body {
     if(monitoringTimer){clearInterval(monitoringTimer);monitoringTimer=null;}
   }
 
+
+  /* PESAN MASUK - memanfaatkan NOTIFICATIONS yang sudah ada */
+  let rpsInboxItems=[];
+  function openMessageInbox(){
+    openDataPanel("messageInboxPanel");
+    document.getElementById("messageInboxDetail").innerHTML="";
+    loadMessageInbox();
+  }
+  function loadMessageInbox(){
+    if(!currentToken)return;
+    const list=document.getElementById("messageInboxList");
+    if(list)list.innerHTML='<div class="loading">Memuat pesan masuk...</div>';
+    google.script.run
+      .withSuccessHandler(function(result){
+        if(!result||!result.success||!result.data){
+          if(list)list.innerHTML='<div class="empty">Gagal memuat pesan: '+escapeNotificationHtml(result&&result.message?result.message:"Tidak ada respons server.")+'</div>';
+          return;
+        }
+        rpsInboxItems=result.data.notifications||[];
+        const unread=Number(result.data.unreadCount)||0;
+        const summary=document.getElementById("messageInboxSummary");
+        if(summary)summary.innerHTML='<strong>'+rpsInboxItems.length+' pesan terbaru</strong><span>'+unread+' belum dibaca</span>';
+        const badge=document.getElementById("messageInboxBadge");
+        if(badge){badge.textContent=unread>99?"99+":String(unread);badge.classList.toggle("hidden",unread===0);}
+        const topBadge=document.getElementById("rpsNotificationBadge");
+        if(topBadge){topBadge.textContent=unread>99?"99+":String(unread);topBadge.classList.toggle("hidden",unread===0);}
+        if(!list)return;
+        if(!rpsInboxItems.length){list.innerHTML='<div class="empty"><div class="empty-icon">✉</div>Belum ada pesan masuk.</div>';return;}
+        list.innerHTML=rpsInboxItems.map(function(item){
+          const unreadItem=String(item.status||"").toUpperCase()!=="READ";
+          return '<button type="button" class="message-inbox-item '+(unreadItem?'unread':'')+'" data-message-id="'+escapeNotificationHtml(item.id)+'">'+
+            '<strong>'+(unreadItem?'● ':'')+escapeNotificationHtml(item.title||"Informasi RPS")+'</strong>'+
+            '<p>'+escapeNotificationHtml(item.message||"")+'</p>'+
+            '<small>'+escapeNotificationHtml(item.createdAt||"")+' · '+(unreadItem?'BELUM DIBACA':'SUDAH DIBACA')+'</small></button>';
+        }).join("");
+        list.querySelectorAll("[data-message-id]").forEach(function(button){
+          button.addEventListener("click",function(){openInboxMessage(button.getAttribute("data-message-id"));});
+        });
+      })
+      .withFailureHandler(function(err){
+        if(list)list.innerHTML='<div class="empty">Gagal memuat pesan: '+escapeNotificationHtml(err&&err.message?err.message:err)+'</div>';
+      })
+      .getMyNotifications(currentToken);
+  }
+  function openInboxMessage(messageId){
+    const item=rpsInboxItems.find(function(x){return String(x.id)===String(messageId);});
+    if(!item)return;
+    const detail=document.getElementById("messageInboxDetail");
+    if(!detail)return;
+    detail.innerHTML='<div class="message-detail-card"><h3>'+escapeNotificationHtml(item.title||"Informasi RPS")+'</h3><p>'+escapeNotificationHtml(item.message||"")+'</p><small>'+escapeNotificationHtml(item.createdAt||"")+'</small><div id="messageReadStatus" class="cop-monitoring-note">Memperbarui status pesan...</div></div>';
+    if(String(item.status||"").toUpperCase()==="READ"){
+      document.getElementById("messageReadStatus").textContent="Pesan sudah dibaca.";
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function(result){
+        const status=document.getElementById("messageReadStatus");
+        if(result&&result.success){
+          item.status="READ";
+          if(status)status.textContent="Pesan berhasil ditandai sudah dibaca.";
+          loadMessageInbox();
+        }else if(status){
+          status.textContent=result&&result.message?result.message:"Gagal memperbarui status pesan.";
+        }
+      })
+      .withFailureHandler(function(err){
+        const status=document.getElementById("messageReadStatus");
+        if(status)status.textContent="Gagal memperbarui status: "+(err&&err.message?err.message:err);
+      })
+      .markMyNotificationRead(currentToken,String(item.id));
+  }
+
+  /* TABEL PROSES COP - memakai sheet MONITORING yang sudah ada */
+  let copMonitoringHeaders=[];
+  let copMonitoringRows=[];
+  let copEditableHeaderMap={};
+  function openCopMonitoring(){
+    openDataPanel("copMonitoringPanel");
+    loadCopMonitoring();
+  }
+  function copGroupForHeader(header){
+    const h=String(header||"").trim().toUpperCase();
+    if(["NO RESERVASI","REQ BY","REQUEST DATE","REQUEST SUPPLY","REQ SUPPLY","UNIT","TIME","PENGIRIMAN REGULER","KETERANGAN TAMBAHAN"].indexOf(h)>=0)return "DATA REQUEST · SINKRON";
+    if(["COP","RSV PRINT TO UT","KET","PROSES DATE","PROSES TIME","STATUS RSV","TOTAL ITEM","DO","DAY SHIFT"].indexOf(h)>=0)return "PROSES MANUAL COP";
+    if(["KEY RESERVASI","DOC DITERIMA","STATUS DOC"].indexOf(h)>=0)return "RUMUS / PROSES COP";
+    if(["PDC NAME","DATE","STATUS 2","STATUS 1"].indexOf(h)>=0)return "PROSES WHS";
+    if(["REQUEST DATE","UNIT","DITERIMA","STATUS SUPPLY","TANGGAL"].indexOf(h)>=0)return "SINKRON REQUEST";
+    if(h==="DOCUMENT SCAN")return "HASIL FOTO";
+    return "DATA LAINNYA";
+  }
+  function loadCopMonitoring(){
+    const container=document.getElementById("copMonitoringResults");
+    if(!container||!currentToken)return;
+    container.innerHTML='<div class="loading">Mengambil data dari MONITORING...</div>';
+    google.script.run
+      .withSuccessHandler(function(result){
+        if(!result||!result.success||!result.data){
+          container.innerHTML='<div class="empty">'+escapeNotificationHtml(result&&result.message?result.message:"Gagal memuat data COP.")+'</div>';
+          return;
+        }
+        copMonitoringHeaders=result.data.headers||[];
+        copMonitoringRows=result.data.rows||[];
+        copEditableHeaderMap={};
+        (result.data.editableHeaders||[]).forEach(function(h){copEditableHeaderMap[String(h).trim().toUpperCase()]=true;});
+        renderCopMonitoringTable(container);
+      })
+      .withFailureHandler(function(err){
+        container.innerHTML='<div class="empty">Gagal memuat Tabel Monitoring COP: '+escapeNotificationHtml(err&&err.message?err.message:err)+'</div>';
+      })
+      .getCopMonitoringData(currentToken);
+  }
+  function renderCopMonitoringTable(container){
+    if(!copMonitoringRows.length){
+      container.innerHTML='<div class="empty"><div class="empty-icon">▤</div>Belum ada data yang dapat ditampilkan.</div>';
+      return;
+    }
+    let groupCells="",lastGroup="",groupCount=0;
+    copMonitoringHeaders.forEach(function(h){
+      const group=copGroupForHeader(h);
+      if(group!==lastGroup){
+        if(groupCount)groupCells+='<th colspan="'+groupCount+'">'+escapeNotificationHtml(lastGroup)+'</th>';
+        lastGroup=group;groupCount=1;
+      }else groupCount++;
+    });
+    if(groupCount)groupCells+='<th colspan="'+groupCount+'">'+escapeNotificationHtml(lastGroup)+'</th>';
+    let out='<div class="cop-monitoring-note">Menampilkan '+copMonitoringRows.length+' baris. Geser tabel ke samping untuk melihat seluruh kolom.</div><div class="cop-table-wrap"><table class="cop-table"><thead><tr>'+groupCells+'<th class="cop-action-cell">AKSI</th></tr><tr>';
+    copMonitoringHeaders.forEach(function(h){out+='<th>'+escapeNotificationHtml(h||"-")+'</th>';});
+    out+='<th class="cop-action-cell">SIMPAN</th></tr></thead><tbody>';
+    copMonitoringRows.forEach(function(row){
+      out+='<tr data-cop-row="'+Number(row.rowNumber)+'">';
+      (row.values||[]).forEach(function(value,index){
+        const header=copMonitoringHeaders[index]||"";
+        const key=String(header).trim().toUpperCase();
+        const editable=!!copEditableHeaderMap[key];
+        if(editable){
+          out+='<td><input class="cop-edit" type="text" data-header="'+escapeNotificationHtml(header)+'" value="'+escapeNotificationHtml(value)+'" aria-label="Edit '+escapeNotificationHtml(header)+'"></td>';
+        }else{
+          out+='<td class="cop-readonly" title="'+escapeNotificationHtml(value)+'">'+escapeNotificationHtml(value||"")+'</td>';
+        }
+      });
+      out+='<td class="cop-action-cell"><button type="button" class="cop-save-row" onclick="saveCopMonitoringRowFromTable('+Number(row.rowNumber)+',this)">SIMPAN</button></td></tr>';
+    });
+    out+='</tbody></table></div>';
+    container.innerHTML=out;
+  }
+  function saveCopMonitoringRowFromTable(rowNumber,button){
+    const tr=button&&button.closest("tr");
+    if(!tr)return;
+    const changes={};
+    tr.querySelectorAll(".cop-edit").forEach(function(input){
+      const header=input.getAttribute("data-header");
+      const originalRow=copMonitoringRows.find(function(r){return Number(r.rowNumber)===Number(rowNumber);});
+      const headerIndex=copMonitoringHeaders.indexOf(header);
+      const original=originalRow&&originalRow.values?String(originalRow.values[headerIndex]||""):"";
+      if(String(input.value)!==original)changes[header]=input.value;
+    });
+    if(!Object.keys(changes).length){showToast("Tidak ada perubahan pada baris ini.","info");return;}
+    button.disabled=true;button.textContent="MENYIMPAN...";
+    google.script.run
+      .withSuccessHandler(function(result){
+        button.disabled=false;button.textContent="SIMPAN";
+        if(result&&result.success){showToast(result.message||"Data COP berhasil disimpan.","success");loadCopMonitoring();}
+        else showToast(result&&result.message?result.message:"Gagal menyimpan data COP.","error");
+      })
+      .withFailureHandler(function(err){
+        button.disabled=false;button.textContent="SIMPAN";
+        showToast("Gagal menyimpan data COP: "+(err&&err.message?err.message:err),"error");
+      })
+      .saveCopMonitoringRow(currentToken,rowNumber,changes);
+  }
+
   /* NAVIGASI PANEL */
   function hideAllDashboardPanels() {
     closeRpsNotifications();
@@ -2943,7 +3238,8 @@ body {
       "mainMenuPanel","adminPanel","requestListPanel","requestSupplyPanel",
       "stockPanel","trackingPanel","reportPanel",
       "docBastPostingPanel","arsipScanDocPanel","docScanWhsPanel",
-      "bastForCustomerPanel","reportingSupplyWhsPanel","profilePanel"
+      "bastForCustomerPanel","reportingSupplyWhsPanel","profilePanel",
+      "messageInboxPanel","copMonitoringPanel"
     ].forEach(function(id){
       const el=document.getElementById(id);
       if(el)el.classList.add("hidden");
