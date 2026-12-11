@@ -1713,6 +1713,77 @@ body {
 
 
 /* =====================================================
+   RPS MOBILE - SUBMENU PAS UKURAN LAYAR HP
+   Mengunci halaman submenu agar tidak memanjang/scroll vertikal.
+   Navigasi atas dan bawah tetap pada posisinya.
+   ===================================================== */
+@media screen and (max-width:767px) {
+  body:has(#dashboardPage.dashboard-subpage) {
+    height:100dvh !important;
+    min-height:100dvh !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+    overscroll-behavior:none !important;
+    position:fixed !important;
+    inset:0 !important;
+    width:100% !important;
+  }
+
+  body:has(#dashboardPage.dashboard-subpage) .app,
+  body:has(#dashboardPage.dashboard-subpage) .content {
+    height:100dvh !important;
+    min-height:0 !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+  }
+
+  #dashboardPage.dashboard-subpage {
+    position:fixed !important;
+    inset:0 !important;
+    width:100% !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    max-height:100dvh !important;
+    margin:0 !important;
+    padding:0 0 calc(70px + var(--safe-bottom)) !important;
+    overflow:hidden !important;
+    overscroll-behavior:none !important;
+    box-sizing:border-box !important;
+  }
+
+  #dashboardPage.dashboard-subpage > #requestListPanel,
+  #dashboardPage.dashboard-subpage > #requestSupplyPanel,
+  #dashboardPage.dashboard-subpage > #stockPanel,
+  #dashboardPage.dashboard-subpage > #trackingPanel,
+  #dashboardPage.dashboard-subpage > #reportPanel,
+  #dashboardPage.dashboard-subpage > #profilePanel,
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) {
+    height:calc(100dvh - 70px - var(--safe-bottom)) !important;
+    min-height:0 !important;
+    max-height:calc(100dvh - 70px - var(--safe-bottom)) !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+    padding-top:calc(76px + var(--safe-top)) !important;
+    padding-bottom:12px !important;
+    overscroll-behavior:none !important;
+  }
+
+  .rps-topbar {
+    position:fixed !important;
+    top:0 !important;
+    z-index:10000 !important;
+  }
+
+  .rps-bottom-nav {
+    position:fixed !important;
+    left:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    z-index:10001 !important;
+  }
+}
+
+/* =====================================================
    RPS MOBILE - ANIMASI MENU 3D
    Perubahan visual khusus kartu menu dashboard.
    Tidak mengubah HTML, JavaScript, atau fungsi menu.
