@@ -748,7 +748,14 @@
     .image-preview-modal.active { display:flex; }
     .image-preview-content { width:100%; max-width:900px; max-height:90vh; text-align:center; }
     .image-preview-content img { max-width:100%; max-height:78vh; object-fit:contain; border-radius:8px; background:#fff; }
+    .image-preview-content iframe { display:none; width:100%; height:min(78vh,850px); border:0; border-radius:8px; background:#fff; }
+    .image-preview-content.pdf-mode iframe { display:block; }
+    .image-preview-content.pdf-mode img { display:none; }
     .image-preview-caption { color:#fff; font-size:12px; margin-top:10px; overflow-wrap:anywhere; }
+    .pdf-document-thumb { display:flex; align-items:center; gap:10px; width:100%; max-width:230px; min-height:88px; margin-top:5px; padding:12px; border:1px solid #dce3ed; border-radius:10px; background:linear-gradient(135deg,#fff,#f2f6fb); color:#17324d; cursor:pointer; text-align:left; }
+    .pdf-document-icon { display:grid; place-items:center; flex:0 0 48px; height:56px; border-radius:7px; background:#fee2e2; color:#b91c1c; font-size:24px; font-weight:900; }
+    .pdf-document-thumb strong { display:block; font-size:11px; font-weight:900; color:#17324d; }
+    .pdf-document-thumb small { display:block; margin-top:5px; font-size:9px; color:#64748b; }
 
     .image-preview-close {
       position:absolute;
@@ -2025,11 +2032,12 @@ body {
   <div class="footer">REQUEST PARTS SUPPLY · Internal Application</div>
 </div>
 
-<!-- PREVIEW GAMBAR -->
+<!-- PREVIEW GAMBAR DAN PDF -->
 <div id="imagePreviewModal" class="image-preview-modal" onclick="closeImagePreview()">
   <button class="image-preview-close" onclick="closeImagePreview()">×</button>
-  <div class="image-preview-content" onclick="event.stopPropagation()">
+  <div id="documentPreviewContent" class="image-preview-content" onclick="event.stopPropagation()">
     <img id="imagePreviewTarget" src="" alt="DOCUMENT SCAN">
+    <iframe id="pdfPreviewTarget" title="Preview dokumen PDF" src="" loading="lazy" allow="autoplay"></iframe>
     <div id="imagePreviewCaption" class="image-preview-caption"></div>
   </div>
 </div>
@@ -3351,10 +3359,79 @@ function previewProfilePhoto(input) {
     google.script.run
       .withSuccessHandler(function(result){
         const docCols=result&&result.data&&Array.isArray(result.data.documentColumns)?result.data.documentColumns:[];
-        renderPartsResults(cfg.results,result,docCols);
+        if(menuKey==="BAST_FOR_CUSTOMER") renderBastCustomerResults(cfg.results,result,docCols);
+        else renderPartsResults(cfg.results,result,docCols);
       })
       .withFailureHandler(function(err){container.textContent="Gagal mencari data: "+(err&&err.message?err.message:err);})
       .searchCustomMenuData(currentToken,menuKey,keyword);
+  }
+
+  /* TAMPILAN TRACKING PENGIRIMAN BAST FOR CUSTOMER */
+  function renderBastCustomerResults(containerId,result,documentColumns) {
+    const container=document.getElementById(containerId);
+    container.innerHTML="";
+    if(!result||!result.success){
+      const err=document.createElement("div");err.className="data-empty";err.textContent=result&&result.message?result.message:"Gagal mengambil data.";container.appendChild(err);return;
+    }
+    if(!document.getElementById("bastTrackStyles")){
+      const st=document.createElement("style");st.id="bastTrackStyles";st.textContent=`
+      .bast-track-card{background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 5px 18px rgba(15,23,42,.06)}
+      .bast-track-heading{font-weight:800;letter-spacing:.06em;color:#173b67;font-size:13px;margin-bottom:14px}
+      .bast-reservation-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#f3f7fc;border-radius:12px;padding:12px;margin-bottom:18px}
+      .bast-key-box{grid-column:1/-1;background:#173b67;color:white;padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:4px}
+      .bast-key-box small,.bast-summary-item small{font-size:10px;opacity:.8;letter-spacing:.06em}.bast-key-box strong{font-size:21px}
+      .bast-summary-item{display:flex;flex-direction:column;gap:4px}.bast-summary-item strong{font-size:13px;color:#1e293b}
+      .bast-timeline{position:relative;padding-left:22px}.bast-stage{position:relative;border-left:2px solid #cbd5e1;padding:0 0 20px 18px}.bast-stage:last-child{border-left-color:transparent;padding-bottom:0}
+      .bast-stage-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#1d70b7;left:-7px;top:3px;border:2px solid #fff;box-shadow:0 0 0 2px #bfdbfe}
+      .bast-stage-body h3{font-size:14px;margin:0 0 6px;color:#173b67}.bast-stage-body p{font-size:12px;color:#64748b;margin:0 0 10px}
+      .bast-edit-grid,.bast-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+      .bast-edit-field,.bast-readonly-field{display:flex;flex-direction:column;gap:5px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px;min-width:0}
+      .bast-edit-field span,.bast-readonly-field span{font-size:10px;font-weight:800;letter-spacing:.05em;color:#64748b}
+      .bast-edit-field input{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;font-size:13px;background:#fff;color:#0f172a;box-sizing:border-box}
+      .bast-readonly-field strong{font-size:13px;color:#334155;overflow-wrap:anywhere}.bast-save-btn{border:0;border-radius:9px;background:#1769aa;color:white;font-weight:800;padding:11px 16px;margin:4px 0 8px;cursor:pointer;width:100%}
+      .bast-muted{font-size:11px;color:#64748b}.bast-scan-item{border:1px dashed #cbd5e1;border-radius:9px;padding:9px;margin:8px 0;display:flex;flex-direction:column;gap:7px}.bast-scan-item small{font-weight:800;color:#64748b;font-size:10px}
+      .bast-scan-item .document-image{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in;border-radius:7px}
+      @media(max-width:480px){.bast-reservation-summary{grid-template-columns:1fr 1fr}.bast-edit-grid,.bast-receipt-grid{grid-template-columns:1fr 1fr}}
+      `;document.head.appendChild(st);
+    }
+    const data=result.data||{}, headers=data.headers||[], rows=data.rows||[];
+    if(!rows.length){const empty=document.createElement("div");empty.className="data-empty";empty.textContent=result.message||"Data tidak ditemukan.";container.appendChild(empty);return;}
+    const idx=function(name,occ){let seen=0;for(let i=0;i<headers.length;i++){if(String(headers[i]||"").trim().toUpperCase()===name.toUpperCase()){if(seen===(occ||0))return i;seen++;}}return -1;};
+    const get=function(values,name,occ){const i=idx(name,occ);return i<0?"":String(values[i]==null?"":values[i]).trim();};
+    const make=function(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
+    rows.forEach(function(row,rowNo){
+      const v=row.values||[], links=row.links||[];
+      const card=make("section","bast-track-card");
+      card.appendChild(make("div","bast-track-heading","BAST FOR CUSTOMER · TRACKING PENGIRIMAN"));
+      const summary=make("div","bast-reservation-summary");
+      const keyBox=make("div","bast-key-box");keyBox.appendChild(make("small","","KEY RESERVASI / RSV"));keyBox.appendChild(make("strong","",get(v,"Key Reservasi")||"-"));summary.appendChild(keyBox);
+      [["REQUEST DATE",get(v,"Request Date")],["UNIT",get(v,"Unit")],["STATUS RSV",get(v,"STATUS RSV")]].forEach(function(item){const x=make("div","bast-summary-item");x.appendChild(make("small","",item[0]));x.appendChild(make("strong","",item[1]||"-"));summary.appendChild(x);});
+      card.appendChild(summary);
+      const timeline=make("div","bast-timeline");
+      function stage(title,desc){const s=make("div","bast-stage");s.appendChild(make("div","bast-stage-dot",""));const body=make("div","bast-stage-body");body.appendChild(make("h3","",title));if(desc)body.appendChild(make("p","",desc));s.appendChild(body);timeline.appendChild(s);return body;}
+      let body=stage("DOC DITERIMA",get(v,"DOC diterima")||"Menunggu informasi dokumen");
+      if(get(v,"Status Doc"))body.appendChild(make("small","bast-muted","Status dokumen: "+get(v,"Status Doc")));
+      body=stage("PERSIAPAN BAST CUSTOMER","Lengkapi informasi petugas dan status proses.");
+      const form=make("div","bast-edit-grid");
+      function addInput(label,value,id,placeholder){const wrap=make("label","bast-edit-field");wrap.appendChild(make("span","",label));const input=document.createElement("input");input.type="text";input.id=id;input.value=value||"";input.placeholder=placeholder||"Isi "+label;wrap.appendChild(input);form.appendChild(wrap);return input;}
+      const safeId="bast_"+rowNo+"_"+Date.now();
+      const pdc=addInput("PDC NAME",get(v,"PDC Name"),safeId+"_pdc","Masukkan nama PDC");
+      const dateView=make("div","bast-readonly-field");dateView.appendChild(make("span","","DATE"));dateView.appendChild(make("strong","",get(v,"Date")||"Otomatis saat simpan"));form.appendChild(dateView);
+      const timeView=make("div","bast-readonly-field");timeView.appendChild(make("span","","TIME"));timeView.appendChild(make("strong","",get(v,"Time")||"Otomatis saat simpan"));form.appendChild(timeView);
+      const status2=addInput("STATUS 2",get(v,"Status 2"),safeId+"_status2","Masukkan Status 2");
+      const status1=make("div","bast-readonly-field");status1.appendChild(make("span","","STATUS 1"));status1.appendChild(make("strong","",get(v,"Status 1")||"-"));form.appendChild(status1);
+      body.appendChild(form);
+      const save=make("button","bast-save-btn","SIMPAN DATA BAST");save.type="button";
+      save.onclick=function(){save.disabled=true;save.textContent="MENYIMPAN...";google.script.run.withSuccessHandler(function(res){save.disabled=false;save.textContent="SIMPAN DATA BAST";if(res&&res.success){showToast(res.message||"Data berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}else{showToast(res&&res.message?res.message:"Gagal menyimpan data.");}}).withFailureHandler(function(err){save.disabled=false;save.textContent="SIMPAN DATA BAST";showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));}).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),pdc.value,status2.value);};
+      body.appendChild(save);
+      body=stage("PENERIMAAN CUSTOMER","Informasi penerimaan dari customer.");
+      const receipt=make("div","bast-receipt-grid");[["DITERIMA",get(v,"Diterima")],["STATUS",get(v,"Status Supply")],["TANGGAL",get(v,"Tanggal")]].forEach(function(item){const x=make("div","bast-readonly-field");x.appendChild(make("span","",item[0]));x.appendChild(make("strong","",item[1]||"-"));receipt.appendChild(x);});body.appendChild(receipt);
+      body=stage("DOKUMENTASI PENGIRIMAN","Dokumen pendukung proses BAST Customer.");
+      let scanCount=0;
+      headers.forEach(function(h,i){if(String(h||"").trim().toUpperCase()!=="DOCUMENT SCAN")return;scanCount++;const url=String(links[i]||"").trim();const val=String(v[i]||"").trim();const valid=url||(/^https?:\/\//i.test(val)?val:"");const wrap=make("div","bast-scan-item");wrap.appendChild(make("small","","DOCUMENT SCAN "+scanCount));if(valid&&/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?$/i.test(valid)){const im=document.createElement("img");im.className="document-image";im.src=getDocumentImageUrl(valid);im.alt="DOCUMENT SCAN "+scanCount;im.loading="lazy";im.onclick=function(){openImagePreview(getDocumentImageUrl(valid),"DOCUMENT SCAN "+scanCount,false);};wrap.appendChild(im);}else if(valid&&/\.pdf(?:[?#].*)?$/i.test(valid)){const a=make("a","view-document","BUKA PDF");a.href=getDocumentPreviewUrl(valid);a.target="_blank";a.rel="noopener noreferrer";wrap.appendChild(a);}else{wrap.appendChild(make("strong","",val||"Belum ada dokumen"));}body.appendChild(wrap);});
+      if(!scanCount)body.appendChild(make("p","bast-muted","Belum ada kolom DOCUMENT SCAN."));
+      card.appendChild(timeline);container.appendChild(card);
+    });
   }
 
   /* RENDER HASIL PENCARIAN */
@@ -3412,43 +3489,44 @@ function previewProfilePhoto(input) {
 
         if(documentColumns.indexOf(colIndex)!==-1){
           const validUrl=url||(/^https?:\/\/\S+$/i.test(cellValue)?cellValue:"");
+          const isHttpUrl=/^https?:\/\//i.test(validUrl);
+          const fileHint=(cellValue+" "+validUrl).toLowerCase();
+          const isImage=/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?\b/i.test(fileHint);
+          const isPdf=/\.pdf(?:[?#].*)?\b/i.test(fileHint);
 
-          const isImage=
-            /\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cellValue)||
-            /\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(validUrl);
-
-          if(validUrl&&isImage&&/^https?:\/\//i.test(validUrl)){
+          if(validUrl&&isHttpUrl&&isImage){
             const image=document.createElement("img");
             image.className="document-image";
-            image.src=validUrl;
+            image.src=getDocumentImageUrl(validUrl);
             image.alt=header||"DOCUMENT SCAN";
             image.loading="lazy";
-
-            image.onclick=function(){
-              openImagePreview(validUrl,header||cellValue);
-            };
-
+            image.onclick=function(){openImagePreview(getDocumentImageUrl(validUrl),header||cellValue,false);};
             image.onerror=function(){
               this.style.display="none";
-
               const errorText=document.createElement("small");
               errorText.style.color="#b91c1c";
-              errorText.textContent="Preview gambar tidak tersedia.";
+              errorText.textContent="Preview gambar tidak tersedia. Buka dokumen melalui tautan.";
               field.appendChild(errorText);
             };
-
             field.appendChild(image);
-
             const openLabel=document.createElement("div");
             openLabel.className="image-open-label";
             openLabel.textContent="KLIK GAMBAR UNTUK MEMPERBESAR";
             field.appendChild(openLabel);
 
-          } else if(validUrl&&/^https?:\/\//i.test(validUrl)){
+          } else if(validUrl&&isHttpUrl&&isPdf){
+            const pdfCard=document.createElement("button");
+            pdfCard.type="button";
+            pdfCard.className="pdf-document-thumb";
+            pdfCard.innerHTML='<span class="pdf-document-icon">PDF</span><span><strong>Dokumen PDF</strong><small>KLIK UNTUK MELIHAT DOKUMEN</small></span>';
+            pdfCard.onclick=function(){openImagePreview(getDocumentPreviewUrl(validUrl),header||cellValue,true);};
+            field.appendChild(pdfCard);
+
+          } else if(validUrl&&isHttpUrl){
             const link=document.createElement("a");
             link.className="view-document";
-            link.textContent="VIEW";
-            link.href=validUrl;
+            link.textContent="VIEW DOKUMEN";
+            link.href=getDocumentPreviewUrl(validUrl);
             link.target="_blank";
             link.rel="noopener noreferrer";
             field.appendChild(link);
@@ -3458,7 +3536,6 @@ function previewProfilePhoto(input) {
             value.textContent=cellValue||"-";
             field.appendChild(value);
           }
-
         } else {
           const value=document.createElement("strong");
           value.textContent=cellValue||"-";
@@ -3472,11 +3549,32 @@ function previewProfilePhoto(input) {
     });
   }
 
-  /* IMAGE PREVIEW */
-  function openImagePreview(url,caption) {
-    if(!url)return;
+  /* PREVIEW GAMBAR DAN PDF */
+  function getGoogleDriveFileId(url) {
+    const text=String(url||"");
+    let match=text.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if(!match)match=text.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return match?match[1]:"";
+  }
 
-    document.getElementById("imagePreviewTarget").src=url;
+  function getDocumentImageUrl(url) {
+    const id=getGoogleDriveFileId(url);
+    return id?"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w800":url;
+  }
+
+  function getDocumentPreviewUrl(url) {
+    const id=getGoogleDriveFileId(url);
+    return id?"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview":url;
+  }
+
+  function openImagePreview(url,caption,isPdf) {
+    if(!url)return;
+    const content=document.getElementById("documentPreviewContent");
+    const image=document.getElementById("imagePreviewTarget");
+    const pdf=document.getElementById("pdfPreviewTarget");
+    content.classList.toggle("pdf-mode",!!isPdf);
+    if(isPdf){image.src="";pdf.src=url;}
+    else{pdf.src="";image.src=url;}
     document.getElementById("imagePreviewCaption").textContent=caption||"DOCUMENT SCAN";
     document.getElementById("imagePreviewModal").classList.add("active");
   }
@@ -3484,6 +3582,8 @@ function previewProfilePhoto(input) {
   function closeImagePreview() {
     document.getElementById("imagePreviewModal").classList.remove("active");
     document.getElementById("imagePreviewTarget").src="";
+    document.getElementById("pdfPreviewTarget").src="";
+    document.getElementById("documentPreviewContent").classList.remove("pdf-mode");
   }
 
   document.addEventListener("keydown",function(event){
@@ -3508,12 +3608,155 @@ function previewProfilePhoto(input) {
 
     google.script.run
       .withSuccessHandler(function(result){
-        renderPartsResults("stockResults",result,[]);
+        const docCols=result&&result.data&&Array.isArray(result.data.documentColumns)?result.data.documentColumns:[];
+        renderPartsResults("stockResults",result,docCols);
       })
       .withFailureHandler(function(err){
         container.textContent="Gagal mencari stock: "+(err&&err.message?err.message:err);
       })
       .searchStock(currentToken,keyword);
+  }
+
+  /* TRACKING PROSES - TAMPILAN TIMELINE VIEW ONLY */
+  function renderTrackingProcessResults(containerId,result,documentColumns) {
+    const container=document.getElementById(containerId);
+    container.innerHTML="";
+    if(!result||!result.success){
+      const err=document.createElement("div");err.className="data-empty";
+      err.textContent=result&&result.message?result.message:"Gagal mengambil data tracking.";
+      container.appendChild(err);return;
+    }
+    const data=result.data||{},headers=data.headers||[],rows=data.rows||[];
+    if(!rows.length){
+      const empty=document.createElement("div");empty.className="data-empty";
+      empty.textContent=result.message||"Data tracking tidak ditemukan.";
+      container.appendChild(empty);return;
+    }
+    if(!document.getElementById("trackingTimelineStyles")){
+      const st=document.createElement("style");st.id="trackingTimelineStyles";
+      st.textContent=`
+      .tracking-timeline-card{background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 5px 18px rgba(15,23,42,.06)}
+      .tracking-timeline-title{font-size:13px;font-weight:900;letter-spacing:.06em;color:#173b67;margin-bottom:13px}
+      .tracking-timeline-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;background:#f3f7fc;border-radius:12px;padding:11px;margin-bottom:17px}
+      .tracking-timeline-key{grid-column:1/-1;background:#173b67;color:#fff;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+      .tracking-timeline-key small,.tracking-timeline-summary-item small{font-size:10px;letter-spacing:.05em;opacity:.8}
+      .tracking-timeline-key strong{font-size:20px;overflow-wrap:anywhere}
+      .tracking-timeline-summary-item{display:flex;flex-direction:column;gap:4px;min-width:0}
+      .tracking-timeline-summary-item strong{font-size:13px;color:#1e293b;overflow-wrap:anywhere}
+      .tracking-timeline{padding-left:20px;position:relative}
+      .tracking-timeline-stage{position:relative;border-left:2px solid #cbd5e1;padding:0 0 18px 17px}
+      .tracking-timeline-stage:last-child{border-left-color:transparent;padding-bottom:0}
+      .tracking-timeline-dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#1d70b7;left:-6.5px;top:3px;border:2px solid #fff;box-shadow:0 0 0 2px #bfdbfe}
+      .tracking-timeline-stage h3{font-size:14px;color:#173b67;margin:0 0 9px}
+      .tracking-view-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .tracking-view-field{display:flex;flex-direction:column;gap:5px;min-width:0;padding:9px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc}
+      .tracking-view-field small{font-size:10px;font-weight:800;letter-spacing:.04em;color:#64748b}
+      .tracking-view-field strong{font-size:13px;color:#334155;overflow-wrap:anywhere;white-space:pre-wrap}
+      .tracking-doc-item{border:1px dashed #cbd5e1;border-radius:9px;padding:9px;margin:8px 0;display:flex;flex-direction:column;gap:7px}
+      .tracking-doc-item small{font-size:10px;font-weight:800;color:#64748b}
+      .tracking-doc-item .document-image{max-width:100%;max-height:220px;object-fit:contain;border-radius:7px;cursor:zoom-in}
+      .tracking-view-note{font-size:11px;color:#64748b;margin:0 0 10px}
+      @media(max-width:480px){.tracking-view-grid{grid-template-columns:1fr 1fr}.tracking-timeline-summary{grid-template-columns:1fr 1fr}}
+      `;document.head.appendChild(st);
+    }
+    const make=function(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
+    const isDoc=function(i){return documentColumns.indexOf(i)!==-1;};
+    const norm=function(x){return String(x||"").trim().toUpperCase();};
+    const findIndex=function(names){for(let i=0;i<headers.length;i++){if(names.indexOf(norm(headers[i]))!==-1)return i;}return -1;};
+    const summaryNames=["REQUEST DATE","UNIT","STATUS RSV"];
+    const summaryIndexes=summaryNames.map(function(n){return findIndex([n]);}).filter(function(i){return i>=0;});
+    rows.forEach(function(row,rowNo){
+      const values=row.values||[],links=row.links||[];
+      const card=make("section","tracking-timeline-card");
+      card.appendChild(make("div","tracking-timeline-title","TRACKING PROSES · STATUS PENGIRIMAN"));
+      const summary=make("div","tracking-timeline-summary");
+      const keyIndex=findIndex(["NO RESERVASI","KEY RESERVASI","KEY RSV","RSV"]);
+      const keyBox=make("div","tracking-timeline-key");
+      keyBox.appendChild(make("small","","NOMOR RESERVASI"));
+      keyBox.appendChild(make("strong","",String(values[keyIndex>=0?keyIndex:0]||"-").trim()||"-"));
+      summary.appendChild(keyBox);
+      summaryIndexes.forEach(function(i){
+        const item=make("div","tracking-timeline-summary-item");
+        item.appendChild(make("small","",norm(headers[i])));
+        item.appendChild(make("strong","",String(values[i]||"").trim()||"-"));summary.appendChild(item);
+      });
+      card.appendChild(summary);
+      const timeline=make("div","tracking-timeline");
+      const nonDocs=[];
+      headers.forEach(function(h,i){if(!isDoc(i)&&i!==keyIndex&&summaryIndexes.indexOf(i)===-1)nonDocs.push(i);});
+      const groups=[
+        {title:"INFORMASI RESERVASI",test:function(h){return /RESERVASI|REQUEST|TANGGAL|DATE|TIME|CUSTOMER|UNIT|KEY|RSV/.test(h);}},
+        {title:"PROSES DAN STATUS",test:function(h){return /STATUS|PROSES|DOC|BAST|PDC|SUPPLY|APPROV|KETERANGAN|REMARK/.test(h);}},
+        {title:"INFORMASI PENGIRIMAN",test:function(h){return /KIRIM|PENGIRIM|DELIVERY|TERIMA|DITERIMA|ETA|DO|TO|LOKASI|ALAMAT/.test(h);}}
+      ];
+      const used={};
+      function addStage(title,indexes){
+        if(!indexes.length)return;
+        const stage=make("div","tracking-timeline-stage");stage.appendChild(make("div","tracking-timeline-dot",""));
+        const body=make("div","");body.appendChild(make("h3","",title));
+        const grid=make("div","tracking-view-grid");
+        indexes.forEach(function(i){
+          used[i]=true;const field=make("div","tracking-view-field");
+          field.appendChild(make("small","",String(headers[i]||("KOLOM "+(i+1))).trim()));
+          field.appendChild(make("strong","",String(values[i]==null?"":values[i]).trim()||"-"));grid.appendChild(field);
+        });
+        body.appendChild(grid);stage.appendChild(body);timeline.appendChild(stage);
+      }
+      groups.forEach(function(g){addStage(g.title,nonDocs.filter(function(i){return !used[i]&&g.test(norm(headers[i]));}));});
+      addStage("DETAIL INFORMASI PROSES",nonDocs.filter(function(i){return !used[i];}));
+      const docIndexes=[];headers.forEach(function(h,i){if(isDoc(i))docIndexes.push(i);});
+      if(docIndexes.length){
+        const stage=make("div","tracking-timeline-stage");stage.appendChild(make("div","tracking-timeline-dot",""));
+        const body=make("div","");body.appendChild(make("h3","","DOKUMENTASI PROSES"));
+        body.appendChild(make("p","tracking-view-note","Dokumen hanya dapat dilihat, tidak dapat diubah dari menu ini."));
+        docIndexes.forEach(function(i,n){
+          const val=String(values[i]==null?"":values[i]).trim();
+          const url=String(links[i]||"").trim();
+          const validUrl=url||(/^https?:\/\/\S+$/i.test(val)?val:"");
+          const isHttpUrl=/^https?:\/\//i.test(validUrl);
+          const fileHint=(val+" "+validUrl).toLowerCase();
+          const isImage=/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?\b/i.test(fileHint);
+          const isPdf=/\.pdf(?:[?#].*)?\b/i.test(fileHint);
+          const field=make("div","data-field");
+          field.appendChild(make("small","",headers[i]||"DOCUMENT SCAN"));
+          if(validUrl&&isHttpUrl&&isImage){
+            const image=document.createElement("img");
+            image.className="document-image";
+            image.src=getDocumentImageUrl(validUrl);
+            image.alt=headers[i]||"DOCUMENT SCAN";
+            image.loading="lazy";
+            image.onclick=function(){openImagePreview(getDocumentImageUrl(validUrl),headers[i]||val||"DOCUMENT SCAN",false);};
+            image.onerror=function(){
+              this.style.display="none";
+              const errorText=document.createElement("small");
+              errorText.style.color="#b91c1c";
+              errorText.textContent="Preview gambar tidak tersedia. Buka dokumen melalui tautan.";
+              field.appendChild(errorText);
+            };
+            field.appendChild(image);
+            const openLabel=make("div","image-open-label","KLIK GAMBAR UNTUK MEMPERBESAR");
+            field.appendChild(openLabel);
+          }else if(validUrl&&isHttpUrl&&isPdf){
+            const pdfCard=document.createElement("button");
+            pdfCard.type="button";
+            pdfCard.className="pdf-document-thumb";
+            pdfCard.innerHTML='<span class="pdf-document-icon">PDF</span><span><strong>Dokumen PDF</strong><small>KLIK UNTUK MELIHAT DOKUMEN</small></span>';
+            pdfCard.onclick=function(){openImagePreview(getDocumentPreviewUrl(validUrl),headers[i]||val||"DOCUMENT SCAN",true);};
+            field.appendChild(pdfCard);
+          }else if(validUrl&&isHttpUrl){
+            const link=make("a","view-document","VIEW DOKUMEN");
+            link.href=getDocumentPreviewUrl(validUrl);link.target="_blank";link.rel="noopener noreferrer";
+            field.appendChild(link);
+          }else{
+            const value=make("strong","",val||"-");
+            field.appendChild(value);
+          }
+          body.appendChild(field);
+        });
+        stage.appendChild(body);timeline.appendChild(stage);
+      }
+      card.appendChild(timeline);container.appendChild(card);
+    });
   }
 
   /* TRACKING */
@@ -3530,7 +3773,7 @@ function previewProfilePhoto(input) {
 
     google.script.run
       .withSuccessHandler(function(result){
-        renderPartsResults("trackingResults",result,[27,28,29,30,31]);
+        renderTrackingProcessResults("trackingResults",result,[27,28,29,30,31]);
       })
       .withFailureHandler(function(err){
         container.textContent="Gagal mencari tracking: "+(err&&err.message?err.message:err);
