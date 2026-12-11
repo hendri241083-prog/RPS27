@@ -1856,7 +1856,7 @@ body {
             <div class="rps-sms-body"><p id="rpsSmsMessage"></p></div>
             <div class="rps-sms-footer">
               <small id="rpsSmsTime">Notifikasi terbaru</small>
-              <button type="button" class="rps-sms-ok" onclick="closeRpsSmsPopup()">PESAN SUDAH DIBACA</button>
+              <button type="button" class="rps-sms-ok" onclick="closeRpsSmsPopup()">SUDAH SAYA BACA</button>
             </div>
           </div>
         </div>
@@ -2530,7 +2530,7 @@ body {
     showNextRpsSmsPopup();
   }
 
-  // Tombol "PESAN SUDAH DIBACA" mengubah status notifikasi di server.
+  // Tombol "SUDAH SAYA BACA" mengubah status notifikasi di server.
   // Dengan demikian polling berikutnya tidak akan menampilkan pesan yang sama lagi.
   let activeRpsSmsItem=null;
   let isMarkingSmsRead=false;
@@ -2553,7 +2553,7 @@ body {
     google.script.run
       .withSuccessHandler(function(result){
         isMarkingSmsRead=false;
-        if(button){button.disabled=false;button.textContent="PESAN SUDAH DIBACA";}
+        if(button){button.disabled=false;button.textContent="SUDAH SAYA BACA";}
         if(!result||!result.success){
           showToast(result&&result.message?result.message:"Gagal menandai pesan sudah dibaca. Coba lagi.","error");
           return;
@@ -2565,7 +2565,7 @@ body {
       })
       .withFailureHandler(function(err){
         isMarkingSmsRead=false;
-        if(button){button.disabled=false;button.textContent="PESAN SUDAH DIBACA";}
+        if(button){button.disabled=false;button.textContent="SUDAH SAYA BACA";}
         showToast("Gagal menyimpan status pesan: "+(err&&err.message?err.message:err),"error");
       })
       .markMyNotificationRead(currentToken,String(item.id));
@@ -2595,9 +2595,16 @@ body {
           });
           fresh.forEach(function(item){seenNotificationIds[String(item.id)]=true;});
           if(fresh.length){
-            // Pop-up tengah layar khusus perubahan kolom P/T Monitoring Request.
+            // Pop-up tengah layar untuk empat tahap perubahan Monitoring Request.
+            const monitoringStageTitles=[
+              "RSV BARU MASUK",
+              "RSV DIPROSES",
+              "RSV SUDAH DISIAPKAN",
+              "RSV CLOSE",
+              "UPDATE MONITORING REQUEST"
+            ];
             const monitoringUpdates=fresh.filter(function(item){
-              return String(item.title||"").trim().toUpperCase()==="UPDATE MONITORING REQUEST";
+              return monitoringStageTitles.indexOf(String(item.title||"").trim().toUpperCase())>=0;
             });
             // API mengurutkan notifikasi terbaru di urutan pertama.
             enqueueRpsSmsPopups(monitoringUpdates);
