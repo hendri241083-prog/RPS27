@@ -1898,7 +1898,7 @@ body {
 .cop-table thead tr:nth-child(2) th{position:sticky;top:31px;background:#eaf2f9;color:#173b5c;font-weight:900}
 .cop-table tbody tr:nth-child(even){background:#f8fbfe}
 .cop-table td{overflow:hidden;text-overflow:ellipsis}
-.cop-table .cop-edit{width:125px;min-width:100px;padding:7px;border:1px solid #cbd8e4;border-radius:7px;font-size:10px;background:#fff}
+.cop-table .cop-edit{width:125px;min-width:100px;padding:7px;border:1px solid #d49b22;border-radius:7px;font-size:10px;background:#fff7d6;color:#563b00;font-weight:700;box-shadow:inset 0 0 0 1px rgba(212,155,34,.12)}.cop-table .cop-edit:focus{outline:2px solid #e3a008;background:#fff1b8}.cop-table td:has(.cop-edit){background:#fff3c4!important}
 .cop-table .cop-save-row{padding:7px 10px;border-radius:7px;background:#0b6598;color:#fff;font-size:9px}
 .cop-table .cop-readonly{color:#52677b}
 .cop-table .cop-action-cell{position:sticky;right:0;background:#fff;z-index:1}
@@ -3147,6 +3147,8 @@ body {
   let copMonitoringHeaders=[];
   let copMonitoringRows=[];
   let copEditableHeaderMap={};
+  let copOptions=[];
+  let copEnumOptions={};
   let copFilteredRows=[];
   function openCopMonitoring(){
     openDataPanel("copMonitoringPanel");
@@ -3174,6 +3176,8 @@ body {
         }
         copMonitoringHeaders=result.data.headers||[];
         copMonitoringRows=result.data.rows||[];
+        copEnumOptions=result.data.enumOptions||{};
+        copOptions=copEnumOptions["COP"]||[];
         copFilteredRows=copMonitoringRows.slice();
         const filterInput=document.getElementById("copFilterByRsv");
         if(filterInput)filterInput.value="";
@@ -3230,7 +3234,18 @@ body {
         const key=String(header).trim().toUpperCase();
         const editable=!!copEditableHeaderMap[key];
         if(editable){
-          out+='<td><input class="cop-edit" type="text" data-header="'+escapeNotificationHtml(header)+'" value="'+escapeNotificationHtml(value)+'" aria-label="Edit '+escapeNotificationHtml(header)+'"></td>';
+          if(["COP","RSV PRINT TO UT","KET"].indexOf(key)>=0){
+            const enumKey=key==="RSV PRINT TO UT"?"RSV Print TO UT":(key==="KET"?"Ket":"COP");
+            const options=(copEnumOptions[enumKey]||[]).slice();
+            const current=String(value||"").trim();
+            if(current && options.indexOf(current)<0) options.unshift(current);
+            const placeholder=key==="COP"?"-- Pilih Nama COP --":(key==="RSV PRINT TO UT"?"-- Pilih RSV Print TO UT --":"-- Pilih Keterangan --");
+            out+='<td><select class="cop-edit" data-header="'+escapeNotificationHtml(header)+'" aria-label="Pilih '+escapeNotificationHtml(header)+'"><option value="">'+placeholder+'</option>';
+            options.forEach(function(option){out+='<option value="'+escapeNotificationHtml(option)+'"'+(option===current?' selected':'')+'>'+escapeNotificationHtml(option)+'</option>';});
+            out+='</select></td>';
+          }else{
+            out+='<td><input class="cop-edit" type="text" data-header="'+escapeNotificationHtml(header)+'" value="'+escapeNotificationHtml(value)+'" aria-label="Edit '+escapeNotificationHtml(header)+'"></td>';
+          }
         }else{
           out+='<td class="cop-readonly" title="'+escapeNotificationHtml(value)+'">'+escapeNotificationHtml(value||"")+'</td>';
         }
