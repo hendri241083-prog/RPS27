@@ -3005,7 +3005,7 @@ body {
     if(role==="ADMIN")return true;
     if(key==="PESAN")return true;
     if(key==="PROSES_COP")return role==="COP";
-    if(role==="USER PAMA")return true;
+    if(role==="USER PAMA")return ["REQUEST_SUPPLY","CEK_STOCK","TRACKING_PROSES","REPORTING_SUPPLY_WHS","PESAN","MONITORING_REQUEST"].indexOf(key)>=0;
     const access={
       "COP":["REQUEST_SUPPLY","CEK_STOCK","TRACKING_PROSES","DOC_BAST_POSTING","ARSIP_SCAN_DOC","REPORTING_SUPPLY","PROSES_COP","PESAN","MONITORING_REQUEST"],
       "PSC":["CEK_STOCK","TRACKING_PROSES","DOC_BAST_POSTING","ARSIP_SCAN_DOC","PESAN","MONITORING_REQUEST"],
