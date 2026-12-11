@@ -4176,24 +4176,6 @@ function previewProfilePhoto(input) {
   loadRpsBannerFromDrive();
   if(rpsBannerRefreshTimer)clearInterval(rpsBannerRefreshTimer);
   rpsBannerRefreshTimer=setInterval(loadRpsBannerFromDrive,300000);
-  function showRpsBannerSlide(index) {
-    const banner=document.getElementById("rpsPromoBanner");
-    if(!banner) return;
-    const slides=banner.querySelectorAll(".rps-banner-slide");
-    const dots=banner.querySelectorAll(".rps-banner-dot");
-    if(!slides.length) return;
-    rpsBannerIndex=(Number(index)+slides.length)%slides.length;
-    slides.forEach((el,i)=>el.classList.toggle("active",i===rpsBannerIndex));
-    dots.forEach((el,i)=>{
-      el.classList.toggle("active",i===rpsBannerIndex);
-      el.setAttribute("aria-pressed",i===rpsBannerIndex?"true":"false");
-    });
-  }
-  function startRpsBannerSlideshow() {
-    if(rpsBannerTimer) clearInterval(rpsBannerTimer);
-    rpsBannerTimer=setInterval(()=>showRpsBannerSlide(rpsBannerIndex+1),4500);
-  }
-  startRpsBannerSlideshow();
 
   /* FILTER MENU */
   function filterRpsHomeMenu(keyword) {
