@@ -2214,6 +2214,72 @@ body {
   #stockPanel .stock-search-row button { min-width:73px; padding:0 9px !important; }
 }
 
+
+
+/* RPS DASHBOARD - MODERN COLORFUL (hanya ringkasan, menu, aktivitas) */
+.monitoring-card{
+  order:1!important;background:transparent!important;color:#17345a!important;
+  box-shadow:none!important;padding:0!important;margin:0 14px!important;display:flex;flex-direction:column;gap:13px;
+}
+.monitoring-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.monitoring-stat{
+  min-height:92px!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;text-align:left!important;gap:10px!important;padding:12px!important;
+  border:1px solid #e1eaf5;border-radius:17px!important;box-shadow:0 5px 14px rgba(24,60,110,.09)!important;
+  background:linear-gradient(135deg,#edf5ff,#fff)!important;
+}
+.monitoring-stat.outstanding{background:linear-gradient(135deg,#e6fff4,#fff)!important}
+.monitoring-stat .stat-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;
+  background:linear-gradient(145deg,#36b7ff,#0871e8);color:#fff!important;font-size:25px!important;box-shadow:0 5px 12px rgba(0,111,220,.2)}
+.monitoring-stat.outstanding .stat-icon{background:linear-gradient(145deg,#43e5ac,#00a978);box-shadow:0 5px 12px rgba(0,169,120,.18)}
+.monitoring-stat .stat-copy{display:flex;flex-direction:column;min-width:0;gap:2px}
+.monitoring-stat .stat-copy small{font-size:10px!important;color:#60738b!important;font-weight:800;letter-spacing:.3px;margin:0!important}
+.monitoring-stat .stat-copy strong{font-size:25px!important;line-height:1.05;color:#18365d!important;margin:0!important}
+.monitoring-stat .stat-copy em{font-style:normal;font-size:8px;color:#8795a7;white-space:nowrap}
+.dashboard-menu{order:2!important;margin:0 14px!important;padding:15px!important;border-radius:18px!important;background:transparent!important;box-shadow:none!important}
+.dashboard-menu h2{font-size:16px!important;margin:0 0 12px 2px!important;display:flex;align-items:center;gap:9px}
+.dashboard-menu h2:before{content:"▦";font-size:25px;color:#164b86}
+.menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+.menu-item{
+  min-height:104px!important;padding:10px 5px!important;gap:6px!important;border-radius:15px!important;
+  border:1px solid rgba(80,120,170,.16)!important;box-shadow:0 3px 8px rgba(20,50,90,.08)!important;
+}
+.menu-item::before{display:none!important}
+.menu-icon{width:48px!important;height:48px!important;flex:0 0 48px!important;border-radius:15px!important;
+  display:grid!important;place-items:center!important;font-size:25px!important;color:#fff!important;border:0!important;
+  box-shadow:0 4px 10px rgba(20,50,90,.13)!important}
+.menu-item:nth-child(6n+1){background:linear-gradient(145deg,#e7f1ff,#cfe2ff)!important}
+.menu-item:nth-child(6n+1) .menu-icon{background:linear-gradient(145deg,#42baff,#0868dc)!important}
+.menu-item:nth-child(6n+2){background:linear-gradient(145deg,#e2fff5,#c7f5e9)!important}
+.menu-item:nth-child(6n+2) .menu-icon{background:linear-gradient(145deg,#27d7b0,#009d87)!important}
+.menu-item:nth-child(6n+3){background:linear-gradient(145deg,#fff3df,#ffe2b9)!important}
+.menu-item:nth-child(6n+3) .menu-icon{background:linear-gradient(145deg,#ffb52e,#f08a00)!important}
+.menu-item:nth-child(6n+4){background:linear-gradient(145deg,#f8eaff,#ebd3ff)!important}
+.menu-item:nth-child(6n+4) .menu-icon{background:linear-gradient(145deg,#bd69f3,#8534d0)!important}
+.menu-item:nth-child(6n+5){background:linear-gradient(145deg,#e4f8ff,#c9edff)!important}
+.menu-item:nth-child(6n+5) .menu-icon{background:linear-gradient(145deg,#27b9df,#087cae)!important}
+.menu-item:nth-child(6n) {background:linear-gradient(145deg,#ffe9ef,#ffd3df)!important}
+.menu-item:nth-child(6n) .menu-icon{background:linear-gradient(145deg,#ff6e9d,#df2864)!important}
+.menu-item strong{font-size:10px!important;line-height:1.2!important;text-align:center;color:#142e50!important}
+.menu-copy small{display:none!important}
+.menu-arrow{position:absolute!important;right:7px!important;bottom:7px!important;width:19px;height:19px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(15,65,120,.14);font-size:17px!important;line-height:1;color:#164b86!important}
+.monitoring-activity{background:#fff;border:1px solid #e6edf5;border-radius:17px;padding:13px 14px;box-shadow:0 5px 15px rgba(24,60,110,.08)}
+.monitoring-title{margin:0 0 8px!important;color:#17365c}
+.monitoring-title strong{font-size:12px!important;display:flex;align-items:center;gap:7px}
+.monitoring-activity-icon{font-size:22px;color:#1677d2}
+.live-indicator{background:#e3fff0!important;color:#07934f!important;padding:5px 9px!important}
+.live-indicator i{background:#0bb65b!important;box-shadow:0 0 0 3px rgba(11,182,91,.12)}
+.monitoring-activity-list{display:flex;flex-direction:column}
+.monitoring-activity-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #edf1f6;min-width:0}
+.monitoring-activity-symbol{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:#e6f2ff;color:#1681db;font-weight:900}
+.monitoring-activity-item:nth-child(even) .monitoring-activity-symbol{background:#fff1d9;color:#e99a16}
+.monitoring-activity-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.monitoring-activity-copy strong{font-size:10px;color:#19385f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.monitoring-activity-copy small{font-size:9px;color:#657993;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.monitoring-activity-empty{padding:13px 2px;color:#8291a5;font-size:10px;text-align:center}
+@media(max-width:360px){.menu{gap:6px!important}.menu-item{min-height:96px!important}.menu-icon{width:42px!important;height:42px!important;flex-basis:42px!important}}
+
 </style>
   <script src="./bridge.js"></script>
 </head>
@@ -2413,32 +2479,27 @@ body {
         </div>
       </div>
 
-      <!-- MONITORING REQUEST: RINGKASAN 4 KARTU -->
+      <!-- RINGKASAN REQUEST + MONITORING AKTIVITAS -->
       <div class="monitoring-card">
-        <div class="monitoring-title">
-          <strong><span class="monitoring-bars">▮▮▮</span> MONITORING REQUEST</strong>
-          <small class="live-indicator"><i></i> LIVE</small>
-        </div>
         <div class="monitoring-stats">
           <div class="monitoring-stat total">
             <span class="stat-icon">▤</span>
-            <strong id="statTotal">0</strong>
-            <small>REQUEST MASUK</small>
+            <div class="stat-copy"><small>REQUEST AKTIF</small><strong id="statTotal">0</strong><em>Seluruh request terdata</em></div>
           </div>
           <div class="monitoring-stat outstanding">
-            <span class="stat-icon">◷</span>
-            <strong id="statOutstanding">0</strong>
-            <small>PROSES</small>
+            <span class="stat-icon">⚙</span>
+            <div class="stat-copy"><small>DALAM PROSES</small><strong id="statOutstanding">0</strong><em>Request yang diproses</em></div>
           </div>
-          <div class="monitoring-stat done">
-            <span class="stat-icon">✓</span>
-            <strong id="statDone">0</strong>
-            <small>STATUS</small>
+          <span id="statDone" style="display:none">0</span>
+          <span id="statProcess" style="display:none">0</span>
+        </div>
+        <div class="monitoring-activity">
+          <div class="monitoring-title">
+            <strong><span class="monitoring-activity-icon">⌁</span> MONITORING AKTIVITAS</strong>
+            <small class="live-indicator"><i></i> LIVE</small>
           </div>
-          <div class="monitoring-stat process">
-            <span class="stat-icon">⟳</span>
-            <strong id="statProcess">0</strong>
-            <small>KET</small>
+          <div id="monitoringActivityList" class="monitoring-activity-list">
+            <div class="monitoring-activity-empty">Memuat aktivitas request...</div>
           </div>
         </div>
       </div>
@@ -3389,6 +3450,7 @@ body {
         monitoringIndex=0;
         monitoringSummary=result.data.summary||{total:0,proses:0,status:0,ket:0};
         renderMonitoring();
+        renderMonitoringActivity(result.data.rows||[]);
         startMonitoringCarousel();
       })
       .withFailureHandler(function(err){
@@ -3406,6 +3468,29 @@ body {
     document.getElementById("statOutstanding").textContent=Number(summary.proses)||0;
     document.getElementById("statDone").textContent=Number(summary.status)||0;
     document.getElementById("statProcess").textContent=Number(summary.ket)||0;
+  }
+
+  function renderMonitoringActivity(rows) {
+    const container=document.getElementById("monitoringActivityList");
+    if(!container)return;
+    const items=Array.isArray(rows)?rows.slice(-3).reverse():[];
+    if(!items.length){
+      container.innerHTML='<div class="monitoring-activity-empty">Belum ada aktivitas request.</div>';
+      return;
+    }
+    container.innerHTML=items.map(function(row,index){
+      const noRsv=escapeNotificationHtml(row.noReservasi||"-" );
+      const proses=String(row.proses||"").trim();
+      const status=String(row.status||"").trim();
+      const ket=String(row.ket||"").trim();
+      const requestMasuk=String(row.requestMasuk||"").trim();
+      const detail=[proses,status,ket].filter(Boolean).join(" · ")||"Request tercatat dalam monitoring";
+      const meta=requestMasuk?"Request masuk: "+requestMasuk:"Data request terbaru";
+      return '<div class="monitoring-activity-item">'+
+        '<span class="monitoring-activity-symbol">'+(index===0?'✓':'◷')+'</span>'+
+        '<div class="monitoring-activity-copy"><strong>Request #'+noRsv+'</strong><small>'+escapeNotificationHtml(detail)+'</small><small>'+escapeNotificationHtml(meta)+'</small></div>'+
+        '</div>';
+    }).join("");
   }
 
   function startMonitoringCarousel() {
