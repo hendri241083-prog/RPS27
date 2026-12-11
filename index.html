@@ -3150,6 +3150,7 @@ body {
   let copOptions=[];
   let copEnumOptions={};
   let copFilteredRows=[];
+  function normalizeCopHeader(value){return String(value||"").replace(/[_-]+/g," ").replace(/\\s+/g," ").trim().toUpperCase();}
   function openCopMonitoring(){
     openDataPanel("copMonitoringPanel");
     loadCopMonitoring();
@@ -3182,7 +3183,7 @@ body {
         const filterInput=document.getElementById("copFilterByRsv");
         if(filterInput)filterInput.value="";
         copEditableHeaderMap={};
-        (result.data.editableHeaders||[]).forEach(function(h){copEditableHeaderMap[String(h).trim().toUpperCase()]=true;});
+        (result.data.editableHeaders||[]).forEach(function(h){copEditableHeaderMap[normalizeCopHeader(h)]=true;});
         renderCopMonitoringTable(container);
       })
       .withFailureHandler(function(err){
@@ -3231,7 +3232,7 @@ body {
       out+='<tr data-cop-row="'+Number(row.rowNumber)+'">';
       (row.values||[]).forEach(function(value,index){
         const header=copMonitoringHeaders[index]||"";
-        const key=String(header).trim().toUpperCase();
+        const key=normalizeCopHeader(header);
         const editable=!!copEditableHeaderMap[key];
         if(editable){
           if(["COP","RSV PRINT TO UT","KET"].indexOf(key)>=0){
