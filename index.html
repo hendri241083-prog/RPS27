@@ -2327,34 +2327,37 @@ body {
         <h2>Menu Utama</h2>
 
         <div class="menu">
-          <div class="menu-item clickable" data-menu-search="request supply request pengajuan" onclick="openRequestSupply()">
+          <div class="menu-item clickable" data-menu-search="request supply request pengajuan" data-rps-menu="REQUEST_SUPPLY" onclick="openRequestSupply()">
             <div class="menu-icon">▤</div><div class="menu-copy"><strong>Request Supply</strong><small>Pengajuan sparepart</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="cek stock stok" onclick="openStock()">
+          <div class="menu-item clickable" data-menu-search="cek stock stok" data-rps-menu="CEK_STOCK" onclick="openStock()">
             <div class="menu-icon">▣</div><div class="menu-copy"><strong>Cek Stock</strong><small>Cek ketersediaan</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="tracking proses" onclick="openTracking()">
+          <div class="menu-item clickable" data-menu-search="tracking proses" data-rps-menu="TRACKING_PROSES" onclick="openTracking()">
             <div class="menu-icon">🚚</div><div class="menu-copy"><strong>Tracking Proses</strong><small>Pantau proses supply</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="doc bast posting" onclick="openCustomDataPanel('DOC_BAST_POSTING')">
+          <div class="menu-item clickable" data-menu-search="reporting supply" data-rps-menu="REPORTING_SUPPLY" onclick="openReportSupply()">
+            <div class="menu-icon">▦</div><div class="menu-copy"><strong>Reporting Supply</strong><small>Laporan proses supply</small></div><span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item clickable" data-menu-search="doc bast posting" data-rps-menu="DOC_BAST_POSTING" onclick="openCustomDataPanel('DOC_BAST_POSTING')">
             <div class="menu-icon">▥</div><div class="menu-copy"><strong>DOC BAST Posting</strong><small>Pencarian Key RSV</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="arsip scan doc" onclick="openCustomDataPanel('ARSIP_SCAN_DOC')">
+          <div class="menu-item clickable" data-menu-search="arsip scan doc" data-rps-menu="ARSIP_SCAN_DOC" onclick="openCustomDataPanel('ARSIP_SCAN_DOC')">
             <div class="menu-icon">⌁</div><div class="menu-copy"><strong>Arsip Scan Doc</strong><small>Pencarian NOMOR RSV</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="doc scan whs" onclick="openCustomDataPanel('DOC_SCAN_WHS')">
+          <div class="menu-item clickable" data-menu-search="doc scan whs" data-rps-menu="DOC_SCAN_WHS" onclick="openCustomDataPanel('DOC_SCAN_WHS')">
             <div class="menu-icon">▧</div><div class="menu-copy"><strong>Doc SCAN WHS</strong><small>Lima kolom DOCUMENT SCAN</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="bast for customer" onclick="openCustomDataPanel('BAST_FOR_CUSTOMER')">
+          <div class="menu-item clickable" data-menu-search="bast for customer" data-rps-menu="BAST_FOR_CUSTOMER" onclick="openCustomDataPanel('BAST_FOR_CUSTOMER')">
             <div class="menu-icon">♙</div><div class="menu-copy"><strong>BAST for Customer</strong><small>Data BAST berdasarkan Key Reservasi</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="reporting supply whs" onclick="openCustomDataPanel('REPORTING_SUPPLY_WHS')">
+          <div class="menu-item clickable" data-menu-search="reporting supply whs" data-rps-menu="REPORTING_SUPPLY_WHS" onclick="openCustomDataPanel('REPORTING_SUPPLY_WHS')">
             <div class="menu-icon">▦</div><div class="menu-copy"><strong>Reporting Supply WHS</strong><small>Data Recotan WHS New</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="pesan inbox pesan masuk" onclick="openMessageInbox()">
+          <div class="menu-item clickable" data-menu-search="pesan inbox pesan masuk" data-rps-menu="PESAN" onclick="openMessageInbox()">
             <div class="menu-icon">✉</div><div class="menu-copy"><strong>Pesan <span id="messageInboxBadge" class="rps-menu-badge hidden">0</span></strong><small>Semua pesan masuk</small></div><span class="menu-arrow">›</span>
           </div>
-          <div class="menu-item clickable" data-menu-search="proses cop tabel monitoring" onclick="openCopMonitoring()">
+          <div class="menu-item clickable" data-menu-search="proses cop tabel monitoring" data-rps-menu="PROSES_COP" onclick="openCopMonitoring()">
             <div class="menu-icon">▤</div><div class="menu-copy"><strong>Proses COP</strong><small>Tabel Monitoring Proses</small></div><span class="menu-arrow">›</span>
           </div>
         </div>
@@ -2995,11 +2998,35 @@ body {
       .markMyNotificationsRead(currentToken);
   }
 
+  function rpsCanAccessMenu(menuKey){
+    if(!currentUser)return false;
+    const role=String(currentUser.role||"").toUpperCase().replace(/[-_]+/g," ").trim();
+    const key=String(menuKey||"").toUpperCase();
+    if(role==="ADMIN")return true;
+    if(key==="PESAN")return true;
+    if(key==="PROSES_COP")return role==="COP";
+    if(role==="USER PAMA")return true;
+    const access={
+      "COP":["REQUEST_SUPPLY","CEK_STOCK","TRACKING_PROSES","DOC_BAST_POSTING","ARSIP_SCAN_DOC","REPORTING_SUPPLY","PROSES_COP","PESAN","MONITORING_REQUEST"],
+      "PSC":["CEK_STOCK","TRACKING_PROSES","DOC_BAST_POSTING","ARSIP_SCAN_DOC","PESAN","MONITORING_REQUEST"],
+      "PDH":["CEK_STOCK","TRACKING_PROSES","DOC_BAST_POSTING","ARSIP_SCAN_DOC","REPORTING_SUPPLY_WHS","PESAN","MONITORING_REQUEST"],
+      "WHS UT":["ARSIP_SCAN_DOC","DOC_SCAN_WHS","BAST_FOR_CUSTOMER","REPORTING_SUPPLY_WHS","PESAN","MONITORING_REQUEST"]
+    };
+    return !!(access[role]&&access[role].indexOf(key)>=0);
+  }
+
+  function applyRpsRoleMenuAccess(){
+    document.querySelectorAll("[data-rps-menu]").forEach(function(el){
+      el.classList.toggle("hidden",!rpsCanAccessMenu(el.getAttribute("data-rps-menu")));
+    });
+  }
+
   function renderDashboard() {
     if(!currentUser)return;
 
     renderUserProfile();
     loadDashboardProfilePhoto();
+    applyRpsRoleMenuAccess();
 
     const isAdmin=String(currentUser.role||"").toUpperCase()==="ADMIN";
     document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
@@ -3156,6 +3183,7 @@ body {
   let copFilteredRows=[];
   function normalizeCopHeader(value){return String(value||"").replace(/[_-]+/g," ").replace(/\\s+/g," ").trim().toUpperCase();}
   function openCopMonitoring(){
+    if(!rpsCanAccessMenu("PROSES_COP")){showToast("Proses COP hanya dapat diakses ADMIN dan COP.","error");return;}
     openDataPanel("copMonitoringPanel");
     loadCopMonitoring();
   }
@@ -3664,6 +3692,7 @@ function previewProfilePhoto(input) {
   });
 
   function openRequestSupply() {
+    if(!rpsCanAccessMenu("REQUEST_SUPPLY")){showToast("Role Anda tidak memiliki akses Request Supply.","error");return;}
     openDataPanel("requestSupplyPanel");
     clearMessage("requestSupplyMessage");
   }
@@ -4047,6 +4076,7 @@ function previewProfilePhoto(input) {
 
   /* BUKA MENU DATA */
   function openStock() {
+    if(!rpsCanAccessMenu("CEK_STOCK")){showToast("Role Anda tidak memiliki akses Cek Stock.","error");return;}
     openDataPanel("stockPanel");
     setTimeout(function(){
       document.getElementById("stockKeyword").focus();
@@ -4054,6 +4084,7 @@ function previewProfilePhoto(input) {
   }
 
   function openTracking() {
+    if(!rpsCanAccessMenu("TRACKING_PROSES")){showToast("Role Anda tidak memiliki akses Tracking Proses.","error");return;}
     openDataPanel("trackingPanel");
     setTimeout(function(){
       document.getElementById("trackingKeyword").focus();
@@ -4061,6 +4092,7 @@ function previewProfilePhoto(input) {
   }
 
   function openReportSupply() {
+    if(!rpsCanAccessMenu("REPORTING_SUPPLY")){showToast("Role Anda tidak memiliki akses Reporting Supply.","error");return;}
     openDataPanel("reportPanel");
     setTimeout(function(){
       document.getElementById("reportKeyword").focus();
@@ -4076,6 +4108,7 @@ function previewProfilePhoto(input) {
   };
 
   function openCustomDataPanel(menuKey) {
+    if(!rpsCanAccessMenu(menuKey)){showToast("Role Anda tidak memiliki akses ke menu ini.","error");return;}
     const cfg=CUSTOM_MENU_UI[menuKey];
     if(!cfg)return;
     openDataPanel(cfg.panel);
