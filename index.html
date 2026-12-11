@@ -406,7 +406,10 @@
       top:calc(66px + var(--safe-top));
       right:max(10px, calc((100vw - 460px) / 2));
       width:min(360px, calc(100vw - 20px));
+      height:min(70vh, 520px);
       max-height:min(70vh, 520px);
+      display:flex;
+      flex-direction:column;
       background:#fff;
       color:#17324D;
       border:1px solid #D8E3EF;
@@ -436,19 +439,16 @@
       cursor:pointer;
     }
 
-    .rps-notification-list { overflow:auto; max-height:calc(min(70vh, 520px) - 104px); }
-    .rps-notification-item { padding:12px 15px; border-bottom:1px solid #EDF1F5; cursor:pointer; transition:background .15s ease; }
-    .rps-notification-item:hover { background:#F2F7FC; }
+    .rps-notification-list { flex:1 1 auto; min-height:0; overflow:auto; max-height:none; }
+    .rps-notification-item { padding:12px 15px; border-bottom:1px solid #EDF1F5; }
     .rps-notification-item.unread { background:#F4F9FF; border-left:3px solid #07549A; }
     .rps-notification-item strong { display:block; font-size:12px; color:#17324D; margin-bottom:4px; }
     .rps-notification-item p { margin:0; font-size:11px; line-height:1.45; color:#53677B; overflow-wrap:anywhere; }
     .rps-notification-item small { display:block; margin-top:6px; font-size:9px; color:#8291A2; }
     .rps-notification-empty { padding:22px 15px; text-align:center; color:#8291A2; font-size:11px; }
-    .rps-notification-detail { padding:17px 15px; }
-    .rps-notification-detail strong { display:block; color:#17324D; font-size:14px; margin-bottom:10px; }
-    .rps-notification-detail p { margin:0; color:#53677B; font-size:12px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
-    .rps-notification-detail small { display:block; margin-top:12px; color:#8291A2; font-size:10px; }
-    .rps-notification-detail button { width:100%; margin-top:17px; padding:11px 12px; border:0; border-radius:9px; background:#07549A; color:#fff; font-size:11px; font-weight:800; cursor:pointer; }
+    .rps-notification-footer { flex:0 0 auto; padding:10px 12px; text-align:center; background:#FAFCFE; border-top:1px solid #E2EAF2; }
+    .rps-notification-footer button { width:100%; border:0; border-radius:9px; padding:11px 12px; background:#07549A; color:#fff; font-size:11px; font-weight:800; letter-spacing:.2px; cursor:pointer; }
+    .rps-notification-footer button:disabled { opacity:.65; cursor:wait; }
 
     .rps-search-wrap {
       display:flex;
@@ -1842,6 +1842,9 @@ body {
           <div id="rpsNotificationList" class="rps-notification-list">
             <div class="rps-notification-empty">Memuat notifikasi...</div>
           </div>
+          <div class="rps-notification-footer">
+            <button type="button" id="rpsMarkAllReadButton" onclick="markRpsNotificationsRead()">TANDAI SEMUA DIBACA</button>
+          </div>
         </div>
 
         <div id="rpsSmsOverlay" class="rps-sms-overlay hidden" role="alertdialog" aria-modal="true" aria-live="assertive">
@@ -2498,85 +2501,20 @@ body {
     }
   }
 
-  let rpsNotificationItems=[];
-  let activeRpsNotification=null;
-  let isClosingRpsNotification=false;
-
   function renderRpsNotifications(items) {
     const list=document.getElementById("rpsNotificationList");
     if(!list)return;
-    rpsNotificationItems=items||[];
-
-    if(activeRpsNotification){
-      const current=rpsNotificationItems.find(function(item){return String(item.id)===String(activeRpsNotification.id);});
-      if(current)activeRpsNotification=current;
-      const item=activeRpsNotification;
-      list.innerHTML='<div class="rps-notification-detail">'+
-        '<strong>'+escapeNotificationHtml(item.title||"NOTIFIKASI")+'</strong>'+
-        '<p>'+escapeNotificationHtml(item.message||"")+'</p>'+
-        '<small>'+escapeNotificationHtml(item.createdAt||"")+'</small>'+
-        '<button type="button" onclick="closeRpsNotificationView()">TUTUP &amp; TANDAI DIBACA</button></div>';
-      return;
-    }
-
-    if(!rpsNotificationItems.length){
+    if(!items||!items.length){
       list.innerHTML='<div class="rps-notification-empty">Belum ada notifikasi.</div>';
       return;
     }
-
-    list.innerHTML=rpsNotificationItems.map(function(item){
+    list.innerHTML=items.map(function(item){
       const unread=String(item.status||"").toUpperCase()!=="READ";
-      return '<div class="rps-notification-item '+(unread?'unread':'')+'" data-rps-notification-id="'+escapeNotificationHtml(item.id)+'" role="button" tabindex="0">'+
+      return '<div class="rps-notification-item '+(unread?'unread':'')+'">'+
         '<strong>'+escapeNotificationHtml(item.title)+'</strong>'+
         '<p>'+escapeNotificationHtml(item.message)+'</p>'+
-        '<small>'+escapeNotificationHtml(item.createdAt)+' · '+(unread?'BELUM DIBACA':'SUDAH DIBACA')+'</small></div>';
+        '<small>'+escapeNotificationHtml(item.createdAt)+'</small></div>';
     }).join("");
-
-    Array.prototype.forEach.call(list.querySelectorAll("[data-rps-notification-id]"),function(row){
-      const open=function(){openRpsNotification(row.getAttribute("data-rps-notification-id"));};
-      row.addEventListener("click",open);
-      row.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
-    });
-  }
-
-  function openRpsNotification(id) {
-    const item=rpsNotificationItems.find(function(entry){return String(entry.id)===String(id);});
-    if(!item)return;
-    activeRpsNotification=item;
-    renderRpsNotifications(rpsNotificationItems);
-  }
-
-  // Status dibaca disimpan hanya untuk notifikasi yang sedang dibuka, saat detail ditutup.
-  function closeRpsNotificationView() {
-    const item=activeRpsNotification;
-    if(!item)return;
-    if(String(item.status||"").toUpperCase()==="READ"){
-      activeRpsNotification=null;
-      renderRpsNotifications(rpsNotificationItems);
-      return;
-    }
-    if(!currentToken||!item.id||isClosingRpsNotification)return;
-    isClosingRpsNotification=true;
-    const button=document.querySelector(".rps-notification-detail button");
-    if(button){button.disabled=true;button.textContent="MENYIMPAN...";}
-    google.script.run
-      .withSuccessHandler(function(result){
-        isClosingRpsNotification=false;
-        if(!result||!result.success){
-          if(button){button.disabled=false;button.textContent="TUTUP & TANDAI DIBACA";}
-          showToast(result&&result.message?result.message:"Gagal menandai notifikasi sudah dibaca.","error");
-          return;
-        }
-        item.status="READ";
-        activeRpsNotification=null;
-        loadRpsNotifications(true);
-      })
-      .withFailureHandler(function(err){
-        isClosingRpsNotification=false;
-        if(button){button.disabled=false;button.textContent="TUTUP & TANDAI DIBACA";}
-        showToast("Gagal menyimpan status notifikasi: "+(err&&err.message?err.message:err),"error");
-      })
-      .markMyNotificationRead(currentToken,String(item.id));
   }
 
   function showNextRpsSmsPopup() {
@@ -2733,10 +2671,29 @@ body {
   function closeRpsNotifications() {
     const panel=document.getElementById("rpsNotificationPanel");
     if(panel)panel.classList.add("hidden");
-    // Menutup panel utama tidak otomatis mengubah status notifikasi.
-    activeRpsNotification=null;
   }
 
+  function markRpsNotificationsRead() {
+    if(!currentToken)return;
+    const button=document.getElementById("rpsMarkAllReadButton");
+    if(button){button.disabled=true;button.textContent="MENYIMPAN...";}
+    google.script.run
+      .withSuccessHandler(function(result){
+        if(result&&result.success){
+          closeRpsNotifications();
+          loadRpsNotifications(true);
+          showToast("Semua notifikasi telah ditandai dibaca.","success");
+        } else {
+          showToast(result&&result.message?result.message:"Gagal memperbarui notifikasi.","error");
+        }
+        if(button){button.disabled=false;button.textContent="TANDAI SEMUA DIBACA";}
+      })
+      .withFailureHandler(function(err){
+        if(button){button.disabled=false;button.textContent="TANDAI SEMUA DIBACA";}
+        serverError(err);
+      })
+      .markMyNotificationsRead(currentToken);
+  }
 
   function renderDashboard() {
     if(!currentUser)return;
