@@ -2373,11 +2373,14 @@ body {
         <div class="sub">Data dibaca langsung dari sheet MONITORING yang sudah tersedia. Tidak membuat data monitoring baru.</div>
         <div class="cop-monitoring-note">Hanya kolom kewenangan COP yang dapat diedit. Kolom rumus, sinkronisasi, proses WHS, dan Document Scan tetap terkunci.</div>
         <div class="cop-filter-bar">
-          <label for="copFilterByRsv">FILTER BY RSV</label>
-          <input id="copFilterByRsv" type="search" placeholder="Masukkan No. Reservasi / RSV..." oninput="filterCopMonitoringByRsv()">
-          <button type="button" class="secondary" onclick="clearCopMonitoringFilter()">RESET</button>
+          <label for="copFilterByRsv">PENCARIAN SELURUH PROSES RSV</label>
+          <input id="copFilterByRsv" type="search" placeholder="Cari No. Reservasi / RSV dari semua proses..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchCopMonitoringByRsv();}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <button type="button" onclick="searchCopMonitoringByRsv()">CARI RSV</button>
+            <button type="button" class="secondary" onclick="clearCopMonitoringFilter()">RESET</button>
+          </div>
         </div>
-        <button type="button" class="secondary" style="width:100%;margin-bottom:10px" onclick="loadCopMonitoring()">↻ REFRESH DATA</button>
+        <button type="button" class="secondary" style="width:100%;margin-bottom:10px" onclick="loadCopMonitoring()">↻ REFRESH REQUEST BARU</button>
         <div id="copMonitoringResults"><div class="loading">Memuat Tabel Monitoring COP...</div></div>
       </div>
 
@@ -3150,10 +3153,16 @@ body {
   let copOptions=[];
   let copEnumOptions={};
   let copFilteredRows=[];
+  let copSearchQuery="";
+  let copViewMode="NEW_ONLY";
+  let copTotalUnprocessed=0;
   function normalizeCopHeader(value){return String(value||"").replace(/[_-]+/g," ").replace(/\\s+/g," ").trim().toUpperCase();}
   function openCopMonitoring(){
     openDataPanel("copMonitoringPanel");
-    loadCopMonitoring();
+    copSearchQuery="";
+    const searchInput=document.getElementById("copFilterByRsv");
+    if(searchInput)searchInput.value="";
+    loadCopMonitoring("");
   }
   function copGroupForHeader(header){
     const h=String(header||"").trim().toUpperCase();
@@ -3165,10 +3174,12 @@ body {
     if(h==="DOCUMENT SCAN")return "HASIL FOTO";
     return "DATA LAINNYA";
   }
-  function loadCopMonitoring(){
+  function loadCopMonitoring(searchQuery){
     const container=document.getElementById("copMonitoringResults");
     if(!container||!currentToken)return;
-    container.innerHTML='<div class="loading">Mengambil data dari MONITORING...</div>';
+    const query=String(searchQuery===undefined?copSearchQuery:searchQuery||"").trim();
+    copSearchQuery=query;
+    container.innerHTML='<div class="loading">'+(query?'Mencari RSV pada seluruh proses...':'Memuat request baru yang belum diproses...')+'</div>';
     google.script.run
       .withSuccessHandler(function(result){
         if(!result||!result.success||!result.data){
@@ -3180,8 +3191,8 @@ body {
         copEnumOptions=result.data.enumOptions||{};
         copOptions=copEnumOptions["COP"]||[];
         copFilteredRows=copMonitoringRows.slice();
-        const filterInput=document.getElementById("copFilterByRsv");
-        if(filterInput)filterInput.value="";
+        copViewMode=result.data.viewMode|| (query?"SEARCH_ALL":"NEW_ONLY");
+        copTotalUnprocessed=Number(result.data.totalUnprocessed||0);
         copEditableHeaderMap={};
         (result.data.editableHeaders||[]).forEach(function(h){copEditableHeaderMap[normalizeCopHeader(h)]=true;});
         renderCopMonitoringTable(container);
@@ -3189,26 +3200,25 @@ body {
       .withFailureHandler(function(err){
         container.innerHTML='<div class="empty">Gagal memuat Tabel Monitoring COP: '+escapeNotificationHtml(err&&err.message?err.message:err)+'</div>';
       })
-      .getCopMonitoringData(currentToken);
+      .getCopMonitoringData(currentToken,query);
+  }
+  function searchCopMonitoringByRsv(){
+    const input=document.getElementById("copFilterByRsv");
+    const query=String(input&&input.value||"").trim();
+    if(!query){
+      showToast("Masukkan No. Reservasi / RSV untuk pencarian seluruh proses.","info");
+      return;
+    }
+    loadCopMonitoring(query);
   }
   function filterCopMonitoringByRsv(){
-    const input=document.getElementById("copFilterByRsv");
-    const query=String(input&&input.value||"").trim().toLowerCase();
-    const rsvIndex=copMonitoringHeaders.findIndex(function(h){
-      const key=String(h||"").trim().toUpperCase();
-      return key==="NO RESERVASI"||key==="RSV"||key==="NO RSV";
-    });
-    copFilteredRows=!query?copMonitoringRows.slice():copMonitoringRows.filter(function(row){
-      const value=rsvIndex>=0?(row.values||[])[rsvIndex]:"";
-      return String(value||"").toLowerCase().indexOf(query)>=0;
-    });
-    const container=document.getElementById("copMonitoringResults");
-    if(container)renderCopMonitoringTable(container);
+    // Dipertahankan sebagai kompatibilitas jika dipanggil oleh bagian lain.
+    searchCopMonitoringByRsv();
   }
   function clearCopMonitoringFilter(){
     const input=document.getElementById("copFilterByRsv");
     if(input)input.value="";
-    filterCopMonitoringByRsv();
+    loadCopMonitoring("");
   }
   function renderCopMonitoringTable(container){
     const rowsToRender=Array.isArray(copFilteredRows)?copFilteredRows:copMonitoringRows;
@@ -3225,7 +3235,11 @@ body {
       }else groupCount++;
     });
     if(groupCount)groupCells+='<th colspan="'+groupCount+'">'+escapeNotificationHtml(lastGroup)+'</th>';
-    let out='<div class="cop-monitoring-note">Menampilkan '+rowsToRender.length+' dari '+copMonitoringRows.length+' baris data. Geser tabel ke samping untuk melihat seluruh kolom.</div><div class="cop-table-wrap"><table class="cop-table"><thead><tr>'+groupCells+'<th class="cop-action-cell">AKSI</th></tr><tr>';
+    const viewLabel=copViewMode==="SEARCH_ALL"?"Hasil pencarian seluruh proses RSV":"Request baru · belum diproses";
+    const infoText=copViewMode==="SEARCH_ALL"
+      ?viewLabel+" — ditemukan "+rowsToRender.length+" data."
+      :viewLabel+" — "+copTotalUnprocessed+" request tersedia.";
+    let out='<div class="cop-monitoring-note">'+escapeNotificationHtml(infoText)+' Geser tabel ke samping untuk melihat seluruh kolom.</div><div class="cop-table-wrap"><table class="cop-table"><thead><tr>'+groupCells+'<th class="cop-action-cell">AKSI</th></tr><tr>';
     copMonitoringHeaders.forEach(function(h){out+='<th>'+escapeNotificationHtml(h||"-")+'</th>';});
     out+='<th class="cop-action-cell">SIMPAN</th></tr></thead><tbody>';
     rowsToRender.forEach(function(row){
