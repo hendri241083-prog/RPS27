@@ -2136,6 +2136,84 @@ body {
   #dashboardPage.dashboard-subpage .data-search-row button {padding:0 12px !important;}
 }
 
+
+
+/* CEK PART NUMBER — professional Android-first interface */
+#stockPanel.stock-professional-panel {
+  background:linear-gradient(180deg,#f4f8fd 0%,#ffffff 45%,#f8fbff 100%) !important;
+  color:#17324d !important;
+}
+#stockPanel .stock-page-heading {
+  display:flex; align-items:center; gap:13px; margin:2px 0 18px;
+  padding:17px 15px; border-radius:17px;
+  background:linear-gradient(130deg,#082f55 0%,#07558a 58%,#0879a9 100%);
+  color:#fff; box-shadow:0 8px 20px rgba(7,55,91,.17);
+  position:relative; overflow:hidden;
+}
+#stockPanel .stock-page-heading:after {
+  content:""; position:absolute; width:135px; height:135px; border:1px solid rgba(255,255,255,.13);
+  border-radius:50%; right:-34px; top:-60px; box-shadow:0 0 0 17px rgba(255,255,255,.035),0 0 0 35px rgba(255,255,255,.025);
+}
+#stockPanel .stock-heading-icon {
+  width:51px; height:51px; flex:0 0 51px; display:grid; place-items:center;
+  border-radius:15px; color:#073b68; background:linear-gradient(145deg,#fff,#dceeff);
+  font-size:35px; font-weight:700; box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(0,0,0,.12);
+}
+#stockPanel .stock-heading-copy { min-width:0; position:relative; z-index:1; }
+#stockPanel .stock-eyebrow { display:block; color:#b9e5ff; font-size:9px; font-weight:900; letter-spacing:1.5px; margin-bottom:5px; }
+#stockPanel .stock-heading-copy h2 { color:#fff !important; font-size:19px !important; line-height:1.2; letter-spacing:.5px; margin:0 0 5px !important; }
+#stockPanel .stock-heading-copy p { color:#e0f1ff; font-size:11px; line-height:1.45; margin:0; max-width:245px; }
+#stockPanel .stock-search-card {
+  padding:15px 13px 12px; margin:0 0 18px; border-radius:17px;
+  background:#fff; border:1px solid #e0eaf4; box-shadow:0 7px 20px rgba(16,43,85,.075);
+}
+#stockPanel .stock-search-label-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 1px 9px; }
+#stockPanel .stock-search-label-row label { color:#173b5c; font-size:11px; font-weight:900; letter-spacing:.7px; }
+#stockPanel .stock-search-hint { color:#7b91a7; font-size:8px; font-weight:800; letter-spacing:.8px; }
+#stockPanel .stock-search-row {
+  display:flex !important; align-items:center; gap:5px !important; padding:5px !important;
+  margin:0 !important; border:1px solid #d6e3ef !important; border-radius:12px !important;
+  background:#f7faff !important; box-shadow:inset 0 1px 2px rgba(15,45,75,.035) !important;
+}
+#stockPanel .stock-input-icon { flex:0 0 29px; display:grid; place-items:center; color:#6686a4; font-size:24px; }
+#stockPanel .stock-search-row input { height:44px !important; padding:0 5px !important; background:transparent !important; color:#17324d !important; font-size:13px !important; font-weight:600; }
+#stockPanel .stock-search-row input::placeholder { color:#91a2b4; font-size:12px; font-weight:400; }
+#stockPanel .stock-search-row button {
+  min-width:83px; height:44px; padding:0 12px !important; display:flex; align-items:center; justify-content:center; gap:5px;
+  border-radius:9px !important; background:linear-gradient(135deg,#07549a,#087eae) !important;
+  color:#fff !important; font-size:11px !important; font-weight:900; letter-spacing:.4px;
+  box-shadow:0 3px 8px rgba(7,84,154,.2) !important;
+}
+#stockPanel .stock-search-row button span { font-size:17px; line-height:1; }
+#stockPanel .stock-search-footnote { display:flex; align-items:center; gap:7px; color:#8193a5; font-size:10px; line-height:1.4; margin:10px 2px 0; }
+#stockPanel .stock-status-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#1ca778; box-shadow:0 0 0 3px #e2f6ee; }
+#stockPanel .stock-results-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 1px 10px; padding:0 1px; }
+#stockPanel .stock-results-heading strong { display:block; color:#173b5c; font-size:11px; font-weight:900; letter-spacing:.65px; }
+#stockPanel .stock-results-heading span:not(.stock-results-mark) { display:block; color:#8192a4; font-size:9px; line-height:1.4; margin-top:3px; }
+#stockPanel .stock-results-mark { display:grid; place-items:center; width:34px; height:27px; border-radius:8px; color:#07549a; background:#e8f3fc; font-size:10px; font-weight:900; letter-spacing:.5px; }
+#stockPanel #stockResults { min-height:55px; padding:0 1px 15px; }
+#stockPanel #stockResults:empty:before { content:"Hasil pencarian Part Number akan muncul di sini."; display:block; padding:18px 13px; text-align:center; color:#91a0af; background:#fff; border:1px dashed #d5e1ec; border-radius:13px; font-size:11px; }
+#stockPanel #stockResults .data-result-card,
+#stockPanel #stockResults .stock-result-card,
+#stockPanel #stockResults .result-card {
+  background:#fff; border:1px solid #dce7f1; border-radius:13px; box-shadow:0 4px 13px rgba(16,43,85,.055); margin-bottom:10px;
+}
+#stockPanel #stockResults .data-result-count { color:#07549a; font-size:11px; font-weight:900; padding:10px 12px; margin:0 0 9px; background:#eaf4fc; border-radius:10px; }
+#stockPanel #stockResults .data-result-card { padding:13px; }
+#stockPanel #stockResults .data-result-number { color:#07549a; font-size:10px; font-weight:900; letter-spacing:.6px; padding-bottom:9px; margin-bottom:10px; border-bottom:1px solid #e9eff5; }
+#stockPanel #stockResults .data-field { padding:0 0 9px; margin:0 0 9px; border-bottom:1px solid #f0f3f7; }
+#stockPanel #stockResults .data-field:last-child { padding:0; margin:0; border:0; }
+#stockPanel #stockResults .data-field small { color:#8192a4; font-size:9px; font-weight:800; letter-spacing:.35px; }
+#stockPanel #stockResults .data-field strong { color:#17324d; font-size:12px; line-height:1.5; font-weight:600; }
+#stockPanel #stockResults .data-empty { padding:19px 12px; color:#7f91a3; background:#fff; border:1px dashed #d5e1ec; border-radius:13px; }
+@media (max-width:380px) {
+  #stockPanel .stock-page-heading { padding:14px 12px; gap:10px; }
+  #stockPanel .stock-heading-icon { width:45px; height:45px; flex-basis:45px; }
+  #stockPanel .stock-heading-copy h2 { font-size:17px !important; }
+  #stockPanel .stock-search-card { padding:13px 10px 11px; }
+  #stockPanel .stock-search-row button { min-width:73px; padding:0 9px !important; }
+}
+
 </style>
   <script src="./bridge.js"></script>
 </head>
@@ -2436,16 +2514,34 @@ body {
         <button id="submitSupplyButton" class="request-supply-submit" onclick="submitRequestSupply()">KIRIM REQUEST SUPPLY</button>
       </div>
 
-      <!-- CEK STOCK -->
-      <div id="stockPanel" class="card hidden data-search-panel">
+      <!-- CEK PART NUMBER / STOCK -->
+      <div id="stockPanel" class="card hidden data-search-panel stock-professional-panel">
         <button class="back-btn" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
-        <h2>CEK STOCK</h2>
-        <div class="sub">Cari berdasarkan Kode PN untuk melihat ketersediaan stock.</div>
-        <div class="data-search-row">
-          <input id="stockKeyword" type="text" placeholder="Masukkan Kode PN" autocomplete="off" onkeydown="if(event.key==='Enter') searchStockData()">
-          <button id="stockSearchButton" onclick="searchStockData()">CARI</button>
+        <div class="stock-page-heading">
+          <div class="stock-heading-icon" aria-hidden="true">⌕</div>
+          <div class="stock-heading-copy">
+            <span class="stock-eyebrow">PARTS INFORMATION</span>
+            <h2>CEK PART NUMBER</h2>
+            <p>Informasi ketersediaan dan detail part berdasarkan nomor part.</p>
+          </div>
         </div>
-        <div id="stockResults"></div>
+        <section class="stock-search-card" aria-label="Pencarian Part Number">
+          <div class="stock-search-label-row">
+            <label for="stockKeyword">PART NUMBER</label>
+            <span class="stock-search-hint">PENCARIAN STOCK</span>
+          </div>
+          <div class="data-search-row stock-search-row">
+            <span class="stock-input-icon" aria-hidden="true">⌕</span>
+            <input id="stockKeyword" type="text" placeholder="Masukkan kode Part Number" autocomplete="off" onkeydown="if(event.key==='Enter') searchStockData()">
+            <button id="stockSearchButton" onclick="searchStockData()"><span aria-hidden="true">⌕</span> CARI</button>
+          </div>
+          <div class="stock-search-footnote"><span class="stock-status-dot"></span> Masukkan nomor part untuk melihat informasi stock.</div>
+        </section>
+        <div class="stock-results-heading">
+          <div><strong>HASIL PENCARIAN</strong><span>Detail part yang ditemukan akan ditampilkan di bawah ini.</span></div>
+          <span class="stock-results-mark">RPS</span>
+        </div>
+        <div id="stockResults" class="stock-results-area"></div>
       </div>
 
       <!-- TRACKING -->
