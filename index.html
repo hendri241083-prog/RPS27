@@ -2030,6 +2030,112 @@ body {
   }
 }
 
+
+
+/* =====================================================
+   RPS MOBILE - ANDROID PROFESSIONAL SUBMENU REFINEMENT
+   Tampilan konsisten; area hasil tetap dapat digulir sendiri.
+   ===================================================== */
+@media screen and (max-width:767px) {
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) {
+    background:linear-gradient(180deg,#ffffff 0%,#f7faff 100%) !important;
+    color:#17324d !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    padding-left:15px !important;
+    padding-right:15px !important;
+  }
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) > h2 {
+    color:#073b68 !important;
+    font-size:clamp(17px,4.5vw,21px) !important;
+    line-height:1.2 !important;
+    letter-spacing:.35px !important;
+    font-weight:900 !important;
+    margin:0 0 7px !important;
+  }
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) > .sub {
+    color:#64778b !important;
+    font-size:11px !important;
+    line-height:1.5 !important;
+    margin:0 0 13px !important;
+  }
+  #dashboardPage.dashboard-subpage .data-search-row {
+    display:flex !important;
+    gap:8px !important;
+    width:100% !important;
+    margin:0 0 12px !important;
+    padding:7px !important;
+    background:#fff !important;
+    border:1px solid #dce6f1 !important;
+    border-radius:14px !important;
+    box-shadow:0 4px 14px rgba(16,43,85,.06) !important;
+  }
+  #dashboardPage.dashboard-subpage .data-search-row input {
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    height:43px !important;
+    border:0 !important;
+    outline:0 !important;
+    background:transparent !important;
+    color:#17324d !important;
+    font-size:13px !important;
+    padding:0 9px !important;
+  }
+  #dashboardPage.dashboard-subpage .data-search-row button,
+  #dashboardPage.dashboard-subpage .request-supply-submit {
+    min-height:43px !important;
+    border:0 !important;
+    border-radius:10px !important;
+    padding:0 17px !important;
+    background:linear-gradient(135deg,#07549a,#0b6eaa) !important;
+    color:#fff !important;
+    font-size:11px !important;
+    font-weight:900 !important;
+    letter-spacing:.35px !important;
+    box-shadow:0 3px 9px rgba(7,84,154,.18) !important;
+  }
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) > [id$="Results"],
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) > [id$="List"] {
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior:contain !important;
+    padding:5px 2px calc(18px + var(--safe-bottom)) !important;
+    scrollbar-width:thin;
+  }
+  #dashboardPage.dashboard-subpage .tracking-timeline-card,
+  #dashboardPage.dashboard-subpage .bast-track-card,
+  #dashboardPage.dashboard-subpage .data-result-card,
+  #dashboardPage.dashboard-subpage .request-item {
+    border:1px solid #dce6f1 !important;
+    border-radius:15px !important;
+    box-shadow:0 5px 16px rgba(16,43,85,.06) !important;
+  }
+  #dashboardPage.dashboard-subpage input,
+  #dashboardPage.dashboard-subpage select,
+  #dashboardPage.dashboard-subpage textarea {
+    max-width:100% !important;
+    box-sizing:border-box !important;
+    font-size:14px !important;
+  }
+  #dashboardPage.dashboard-subpage .loading {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    min-height:76px !important;
+    color:#07549a !important;
+    font-size:12px !important;
+    font-weight:700 !important;
+  }
+}
+@media screen and (max-width:380px) {
+  #dashboardPage.dashboard-subpage .data-search-row {gap:5px !important;padding:5px !important;}
+  #dashboardPage.dashboard-subpage .data-search-row button {padding:0 12px !important;}
+}
+
 </style>
   <script src="./bridge.js"></script>
 </head>
@@ -2874,6 +2980,7 @@ body {
 
   document.addEventListener("pointerdown",unlockRpsNotificationAudio,{once:true});
 
+  // Nada khas RPS: dua chime lembut, singkat, dan tidak mengganggu.
   function playRpsNotificationSound() {
     try {
       unlockRpsNotificationAudio();
@@ -2881,19 +2988,20 @@ body {
       const ctx=rpsAudioContext;
       const playTone=function(){
         try {
-          const oscillator=ctx.createOscillator();
-          const gain=ctx.createGain();
-          oscillator.type="sine";
-          oscillator.frequency.setValueAtTime(880,ctx.currentTime);
-          oscillator.frequency.setValueAtTime(1174,ctx.currentTime+0.12);
-          oscillator.frequency.setValueAtTime(988,ctx.currentTime+0.24);
-          gain.gain.setValueAtTime(0.0001,ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.48);
-          oscillator.connect(gain);
-          gain.connect(ctx.destination);
-          oscillator.start();
-          oscillator.stop(ctx.currentTime+0.5);
+          const start=ctx.currentTime+0.015;
+          [[784,0,0.22],[1046,0.13,0.30]].forEach(function(note){
+            const oscillator=ctx.createOscillator();
+            const gain=ctx.createGain();
+            oscillator.type="sine";
+            oscillator.frequency.setValueAtTime(note[0],start+note[1]);
+            gain.gain.setValueAtTime(0.0001,start+note[1]);
+            gain.gain.exponentialRampToValueAtTime(0.075,start+note[1]+0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001,start+note[1]+note[2]);
+            oscillator.connect(gain);
+            gain.connect(ctx.destination);
+            oscillator.start(start+note[1]);
+            oscillator.stop(start+note[1]+note[2]+0.02);
+          });
         } catch(err) {
           console.warn("Audio notifikasi tidak tersedia:",err);
         }
@@ -2902,9 +3010,7 @@ body {
         ctx.resume().then(playTone).catch(function(err){
           console.warn("Audio notifikasi belum diizinkan browser:",err);
         });
-      } else {
-        playTone();
-      }
+      } else playTone();
     } catch(err) {
       console.warn("Audio notifikasi tidak tersedia:",err);
     }
@@ -3013,19 +3119,9 @@ body {
           });
           fresh.forEach(function(item){seenNotificationIds[String(item.id)]=true;});
           if(fresh.length){
-            // Pop-up untuk semua jenis perubahan Monitoring Request yang dibuat server.
-            // Judul server: RSV MASUK, RSV DIPROSES, RSV SUDAH DISIAPKAN.
-            const monitoringTitles=[
-              "UPDATE MONITORING REQUEST",
-              "RSV MASUK",
-              "RSV DIPROSES",
-              "RSV SUDAH DISIAPKAN"
-            ];
-            const monitoringUpdates=fresh.filter(function(item){
-              return monitoringTitles.indexOf(String(item.title||"").trim().toUpperCase())!==-1;
-            });
-            // API mengurutkan notifikasi terbaru di urutan pertama.
-            enqueueRpsSmsPopups(monitoringUpdates);
+            // Semua notifikasi baru dari server memakai popup dan nada khas RPS.
+            // Notifikasi historis tetap tidak berbunyi saat pemuatan awal.
+            enqueueRpsSmsPopups(fresh.slice().reverse());
           }
         }
         lastNotificationUnread=unread;
