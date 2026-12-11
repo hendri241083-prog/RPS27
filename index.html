@@ -1784,6 +1784,39 @@ body {
 }
 
 /* =====================================================
+   RPS MOBILE - HASIL PENCARIAN TIDAK TERPOTONG
+   Submenu tetap setinggi layar; hanya area hasil yang dapat digulir.
+   ===================================================== */
+@media screen and (max-width:767px) {
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    min-height:0 !important;
+  }
+
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) > h2,
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) > .sub,
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) > .data-search-row {
+    flex:0 0 auto !important;
+  }
+
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) > [id$="Results"] {
+    display:block !important;
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    width:100% !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-y:contain !important;
+    padding:4px 2px 14px !important;
+    box-sizing:border-box !important;
+  }
+}
+
+/* =====================================================
    RPS MOBILE - ANIMASI MENU 3D
    Perubahan visual khusus kartu menu dashboard.
    Tidak mengubah HTML, JavaScript, atau fungsi menu.
