@@ -2711,6 +2711,7 @@ body {
     document.getElementById("profilePanel").classList.add("hidden");
 
     showPage("dashboardPage");
+    loadRpsBannerFromDrive();
     loadDashboard();
     loadMyMonitoring();
     startRpsNotificationPolling();
@@ -4093,9 +4094,88 @@ function previewProfilePhoto(input) {
       .getMyProfile(currentToken);
   }
 
-  /* SLIDESHOW BANNER ALAT BERAT */
+  /* SLIDESHOW BANNER ALAT BERAT - GOOGLE DRIVE */
   let rpsBannerIndex=0;
   let rpsBannerTimer=null;
+  let rpsBannerDriveLoaded=false;
+  let rpsBannerRefreshTimer=null;
+
+  function showRpsBannerSlide(index) {
+    const banner=document.getElementById("rpsPromoBanner");
+    if(!banner) return;
+    const slides=banner.querySelectorAll(".rps-banner-slide");
+    const dots=banner.querySelectorAll(".rps-banner-dot");
+    if(!slides.length) return;
+    rpsBannerIndex=(Number(index)+slides.length)%slides.length;
+    slides.forEach((el,i)=>el.classList.toggle("active",i===rpsBannerIndex));
+    dots.forEach((el,i)=>{
+      el.classList.toggle("active",i===rpsBannerIndex);
+      el.setAttribute("aria-pressed",i===rpsBannerIndex?"true":"false");
+    });
+  }
+
+  function startRpsBannerSlideshow() {
+    if(rpsBannerTimer) clearInterval(rpsBannerTimer);
+    rpsBannerTimer=setInterval(function(){
+      const slides=document.querySelectorAll("#rpsPromoBanner .rps-banner-slide");
+      if(slides.length>1)showRpsBannerSlide(rpsBannerIndex+1);
+    },4500);
+  }
+
+  function loadRpsBannerFromDrive() {
+    if(!currentToken)return;
+    google.script.run
+      .withSuccessHandler(function(result){
+        if(!result||!result.success||!Array.isArray(result.data)||!result.data.length){
+          // Jika folder belum berisi gambar, slideshow bawaan tetap dipakai.
+          if(!rpsBannerDriveLoaded)startRpsBannerSlideshow();
+          return;
+        }
+
+        const banner=document.getElementById("rpsPromoBanner");
+        if(!banner)return;
+        const slidesWrap=banner.querySelector(".rps-banner-slides");
+        const dotsWrap=banner.querySelector(".rps-banner-dots");
+        if(!slidesWrap||!dotsWrap)return;
+
+        slidesWrap.innerHTML="";
+        dotsWrap.innerHTML="";
+
+        result.data.forEach(function(item,index){
+          if(!item||!item.url)return;
+
+          const img=document.createElement("img");
+          img.className="rps-banner-slide"+(index===0?" active":"");
+          img.alt=item.name||("Banner RPS "+(index+1));
+          img.loading=index===0?"eager":"lazy";
+          img.decoding="async";
+          img.src=item.url;
+          slidesWrap.appendChild(img);
+
+          const dot=document.createElement("button");
+          dot.type="button";
+          dot.className="rps-banner-dot"+(index===0?" active":"");
+          dot.setAttribute("aria-label","Tampilkan banner "+(index+1));
+          dot.setAttribute("aria-pressed",index===0?"true":"false");
+          dot.addEventListener("click",function(){showRpsBannerSlide(index);});
+          dotsWrap.appendChild(dot);
+        });
+
+        rpsBannerIndex=0;
+        rpsBannerDriveLoaded=true;
+        startRpsBannerSlideshow();
+      })
+      .withFailureHandler(function(err){
+        console.warn("Slideshow Google Drive tidak dapat dimuat:",err);
+        if(!rpsBannerDriveLoaded)startRpsBannerSlideshow();
+      })
+      .getRpsSlideshowImages(currentToken);
+  }
+
+  startRpsBannerSlideshow();
+  loadRpsBannerFromDrive();
+  if(rpsBannerRefreshTimer)clearInterval(rpsBannerRefreshTimer);
+  rpsBannerRefreshTimer=setInterval(loadRpsBannerFromDrive,300000);
   function showRpsBannerSlide(index) {
     const banner=document.getElementById("rpsPromoBanner");
     if(!banner) return;
