@@ -4837,8 +4837,8 @@ function previewProfilePhoto(input) {
         }else{
           wrap.appendChild(make("strong","bast-muted","Belum ada foto"));
         }
-        const cameraPicker=document.createElement("input");cameraPicker.type="file";cameraPicker.accept="image/*";cameraPicker.setAttribute("capture","environment");cameraPicker.style.display="none";
-        const galleryPicker=document.createElement("input");galleryPicker.type="file";galleryPicker.accept="image/*";galleryPicker.style.display="none";
+        const cameraPicker=document.createElement("input");cameraPicker.type="file";cameraPicker.accept="image/*";cameraPicker.setAttribute("capture","environment");cameraPicker.style.position="absolute";cameraPicker.style.width="1px";cameraPicker.style.height="1px";cameraPicker.style.opacity="0";cameraPicker.style.pointerEvents="none";
+        const galleryPicker=document.createElement("input");galleryPicker.type="file";galleryPicker.accept="image/*";galleryPicker.style.position="absolute";galleryPicker.style.width="1px";galleryPicker.style.height="1px";galleryPicker.style.opacity="0";galleryPicker.style.pointerEvents="none";
         const choose=make("button","bast-scan-action",valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO");choose.type="button";
         const upload=make("button","bast-scan-action","UPLOAD DARI GALERI");upload.type="button";
         function processBastScanPhoto(file,picker){
