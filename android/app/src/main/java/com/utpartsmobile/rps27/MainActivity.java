@@ -3,6 +3,7 @@ package com.utpartsmobile.rps27;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -104,6 +105,8 @@ public class MainActivity extends Activity {
                                     getPackageName() + ".fileprovider", pendingCameraPhotoFile);
                             pendingCameraCapture = true;
                             cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
+                            cameraIntent.setClipData(ClipData.newUri(
+                                    getContentResolver(), "BAST Camera", pendingCameraUri));
                             cameraIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                                     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                             cameraIntent.putExtra("android.intent.extras.CAMERA_FACING", 0);
