@@ -60,6 +60,51 @@
           return undefined;
         }
 
+        if (property === "uploadBastCustomerScanPhotoChunks") {
+          return function () {
+            const args = Array.from(arguments);
+            const token = String(args[0] || "");
+            const keyReservasi = String(args[1] || "");
+            const scanSlot = Number(args[2]);
+            const dataUrl = String(args[3] || "");
+            const originalName = String(args[4] || "");
+            const match = dataUrl.match(/^data:image\\/(?:jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
+            if (!match) {
+              if (failureHandler) failureHandler(new Error("Format foto tidak valid."));
+              return;
+            }
+            const base64 = match[1];
+            const chunkSize = 320000;
+            const totalChunks = Math.ceil(base64.length / chunkSize);
+            const uploadId = "bast_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12);
+            const sendPost = function (body) {
+              return fetch(GAS_API_URL, {
+                method: "POST", mode: "no-cors", cache: "no-store",
+                headers: { "Content-Type": "text/plain;charset=UTF-8" },
+                body: JSON.stringify(body)
+              });
+            };
+            (async function () {
+              for (let i = 0; i < totalChunks; i++) {
+                await sendPost({
+                  action: "bast_photo_chunk", token: token, uploadId: uploadId,
+                  chunkIndex: i, totalChunks: totalChunks,
+                  chunk: base64.slice(i * chunkSize, (i + 1) * chunkSize)
+                });
+              }
+              await sendPost({
+                action: "bast_photo_finalize", token: token, uploadId: uploadId,
+                keyReservasi: keyReservasi, scanSlot: scanSlot,
+                totalChunks: totalChunks, originalName: originalName
+              });
+              createRunner(successHandler, failureHandler).getBastPhotoUploadStatus(token, uploadId);
+            })().catch(function (error) {
+              if (failureHandler) failureHandler(error);
+              else console.error(error);
+            });
+          };
+        }
+
         return function () {
           const args = Array.from(arguments);
 
