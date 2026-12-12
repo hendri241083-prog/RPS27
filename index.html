@@ -4767,7 +4767,7 @@ function previewProfilePhoto(input) {
       .bast-edit-field input,.bast-edit-field select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;font-size:13px;background:#fff;color:#0f172a;box-sizing:border-box}
       .bast-readonly-field strong{font-size:13px;color:#334155;overflow-wrap:anywhere}.bast-save-btn{border:0;border-radius:9px;background:#1769aa;color:white;font-weight:800;padding:11px 16px;margin:4px 0 8px;cursor:pointer;width:100%}
       .bast-muted{font-size:11px;color:#64748b}.bast-scan-item{border:1px dashed #cbd5e1;border-radius:9px;padding:9px;margin:8px 0;display:flex;flex-direction:column;gap:7px}.bast-scan-item small{font-weight:800;color:#64748b;font-size:10px}
-      .bast-scan-item .document-image{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in;border-radius:7px}
+      .bast-scan-item .document-image{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in;border-radius:7px}.bast-scan-action{border:0;border-radius:8px;background:#073B68;color:#fff;font-size:11px;font-weight:800;padding:11px 12px;width:100%;cursor:pointer}.bast-scan-action:disabled{opacity:.6;cursor:wait}
       @media(max-width:480px){.bast-reservation-summary{grid-template-columns:1fr 1fr}.bast-edit-grid,.bast-receipt-grid{grid-template-columns:1fr 1fr}}
       `;document.head.appendChild(st);
     }
@@ -4818,8 +4818,57 @@ function previewProfilePhoto(input) {
       const receipt=make("div","bast-receipt-grid");[["DITERIMA",get(v,"Diterima")],["STATUS",get(v,"Status Supply")],["TANGGAL",get(v,"Tanggal")]].forEach(function(item){const x=make("div","bast-readonly-field");x.appendChild(make("span","",item[0]));x.appendChild(make("strong","",item[1]||"-"));receipt.appendChild(x);});body.appendChild(receipt);
       body=stage("DOKUMENTASI PENGIRIMAN","Dokumen pendukung proses BAST Customer.");
       let scanCount=0;
-      headers.forEach(function(h,i){if(String(h||"").trim().toUpperCase()!=="DOCUMENT SCAN")return;scanCount++;const url=String(links[i]||"").trim();const val=String(v[i]||"").trim();const valid=url||(/^https?:\/\//i.test(val)?val:"");const wrap=make("div","bast-scan-item");wrap.appendChild(make("small","","DOCUMENT SCAN "+scanCount));if(valid&&/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?$/i.test(valid)){const im=document.createElement("img");im.className="document-image";im.src=getDocumentImageUrl(valid);im.alt="DOCUMENT SCAN "+scanCount;im.loading="lazy";im.onclick=function(){openImagePreview(getDocumentImageUrl(valid),"DOCUMENT SCAN "+scanCount,false);};wrap.appendChild(im);}else if(valid&&/\.pdf(?:[?#].*)?$/i.test(valid)){const a=make("a","view-document","BUKA PDF");a.href=getDocumentPreviewUrl(valid);a.target="_blank";a.rel="noopener noreferrer";wrap.appendChild(a);}else{wrap.appendChild(make("strong","",val||"Belum ada dokumen"));}body.appendChild(wrap);});
-      if(!scanCount)body.appendChild(make("p","bast-muted","Belum ada kolom DOCUMENT SCAN."));
+      headers.forEach(function(h,i){
+        if(String(h||"").trim().toUpperCase()!=="DOCUMENT SCAN")return;
+        scanCount++;
+        const slot=scanCount;
+        const url=String(links[i]||"").trim();
+        const val=String(v[i]||"").trim();
+        const valid=url||(/^https?:\/\//i.test(val)?val:"");
+        const wrap=make("div","bast-scan-item");
+        wrap.appendChild(make("small","","SCAN FOTO "+slot));
+        if(valid&&/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?$/i.test(valid)){
+          const im=document.createElement("img");im.className="document-image";im.src=getDocumentImageUrl(valid);im.alt="SCAN FOTO "+slot;im.loading="lazy";
+          im.onclick=function(){openImagePreview(getDocumentImageUrl(valid),"SCAN FOTO "+slot,false);};wrap.appendChild(im);
+          const view=make("button","secondary bast-scan-action","LIHAT FOTO");view.type="button";view.onclick=function(){openImagePreview(getDocumentImageUrl(valid),"SCAN FOTO "+slot,false);};wrap.appendChild(view);
+        }else if(valid&&/\.pdf(?:[?#].*)?$/i.test(valid)){
+          const a=make("a","view-document","BUKA DOKUMEN LAMA");a.href=getDocumentPreviewUrl(valid);a.target="_blank";a.rel="noopener noreferrer";wrap.appendChild(a);
+        }else{
+          wrap.appendChild(make("strong","bast-muted","Belum ada foto"));
+        }
+        const picker=document.createElement("input");picker.type="file";picker.accept="image/*";picker.setAttribute("capture","environment");picker.style.display="none";
+        const choose=make("button","bast-scan-action",valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO");choose.type="button";
+        choose.onclick=function(){picker.click();};
+        picker.onchange=function(){
+          const file=picker.files&&picker.files[0];if(!file)return;
+          if(!/^image\//i.test(file.type)){showToast("Pilih file foto yang valid.");picker.value="";return;}
+          if(file.size>15*1024*1024){showToast("Ukuran foto sebelum diproses maksimal 15 MB.");picker.value="";return;}
+          choose.disabled=true;choose.textContent="MEMPROSES FOTO...";
+          const reader=new FileReader();
+          reader.onload=function(ev){
+            const source=new Image();
+            source.onload=function(){
+              const maxSide=1600;const scale=Math.min(1,maxSide/Math.max(source.width,source.height));
+              const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+              const ctx=canvas.getContext("2d");ctx.drawImage(source,0,0,canvas.width,canvas.height);
+              const compressed=canvas.toDataURL("image/jpeg",0.82);
+              choose.textContent="MENGUNGGAH FOTO...";
+              google.script.run.withSuccessHandler(function(res){
+                choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";picker.value="";
+                if(res&&res.success){showToast(res.message||("SCAN FOTO "+slot+" berhasil disimpan."));searchCustomMenu("BAST_FOR_CUSTOMER");}
+                else showToast(res&&res.message?res.message:"Gagal menyimpan foto.");
+              }).withFailureHandler(function(err){choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";picker.value="";showToast("Gagal upload foto: "+(err&&err.message?err.message:err));})
+                .saveBastCustomerScanPhoto(currentToken,get(v,"Key Reservasi"),slot,compressed,file.name);
+            };
+            source.onerror=function(){choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";showToast("Foto tidak dapat dibaca.");};
+            source.src=ev.target.result;
+          };
+          reader.onerror=function(){choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";showToast("Gagal membaca file foto.");};
+          reader.readAsDataURL(file);
+        };
+        wrap.appendChild(picker);wrap.appendChild(choose);body.appendChild(wrap);
+      });
+      if(!scanCount)body.appendChild(make("p","bast-muted","Lima kolom DOCUMENT SCAN belum tersedia."));
       card.appendChild(timeline);container.appendChild(card);
     });
   }
