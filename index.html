@@ -2990,7 +2990,13 @@ body {
 </div>
 
 <script>
-  let currentToken = sessionStorage.getItem("ut_token") || "";
+  // Token disimpan permanen di localStorage agar sesi tetap tersedia
+  // setelah aplikasi/tab ditutup. Migrasikan token lama dari sessionStorage.
+  let currentToken = localStorage.getItem("ut_token") || sessionStorage.getItem("ut_token") || "";
+  if (currentToken) {
+    try { localStorage.setItem("ut_token", currentToken); } catch (e) {}
+    try { sessionStorage.removeItem("ut_token"); } catch (e) {}
+  }
   let currentUser = null;
   let monitoringData = [];
   let monitoringSummary = {total:0,proses:0,status:0,ket:0};
@@ -3213,7 +3219,8 @@ body {
         currentToken=result.data.token;
         currentUser=result.data.user;
 
-        sessionStorage.setItem("ut_token",currentToken);
+        localStorage.setItem("ut_token",currentToken);
+        sessionStorage.removeItem("ut_token");
         document.getElementById("loginPassword").value="";
 
         renderDashboard();
@@ -5416,6 +5423,7 @@ function previewProfilePhoto(input) {
             }
             stopRpsNotificationPolling();
 
+            localStorage.removeItem("ut_token");
             sessionStorage.removeItem("ut_token");
 
             currentToken="";
@@ -5458,13 +5466,23 @@ function previewProfilePhoto(input) {
           currentUser=result.data;
           renderDashboard();
         } else {
+          localStorage.removeItem("ut_token");
           sessionStorage.removeItem("ut_token");
           currentToken="";
           showPage("loginPage");
+          showMessage("loginMessage","Sesi login sudah berakhir. Silakan login kembali.",false);
         }
       })
-      .withFailureHandler(function(){
+      .withFailureHandler(function(err){
+        // Jangan hapus token saat server/koneksi sedang bermasalah.
+        // Pengguna dapat mencoba lagi tanpa harus login ulang.
         showPage("loginPage");
+        showMessage(
+          "loginMessage",
+          "Tidak dapat memeriksa sesi karena koneksi/server bermasalah. Token tetap disimpan. Periksa koneksi lalu muat ulang aplikasi. " +
+            (err && err.message ? err.message : ""),
+          false
+        );
       })
       .getMyProfile(currentToken);
   }
