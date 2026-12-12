@@ -2389,6 +2389,52 @@ body {
     }
 </style>
   <script src="./bridge.js"></script>
+
+
+<!-- OPTIMASI PERFORMA RPS27: animasi ringan tanpa mengubah fungsi/menu -->
+<style id="rps-smooth-performance-patch">
+  /* Kartu menu tetap punya efek interaksi, tetapi tidak bergerak terus-menerus.
+     Ini mengurangi pekerjaan GPU saat dashboard dibiarkan terbuka. */
+  #mainMenuPanel .menu-item {
+    animation: none !important;
+    will-change: auto !important;
+    transition: transform .18s ease, box-shadow .18s ease,
+                border-color .18s ease, background .18s ease !important;
+  }
+  #mainMenuPanel .menu-item::after {
+    transition: transform .38s ease, opacity .18s ease !important;
+  }
+  #mainMenuPanel .menu-icon,
+  #mainMenuPanel .menu-copy,
+  #mainMenuPanel .menu-arrow {
+    transition: transform .18s ease, filter .18s ease !important;
+  }
+  /* Hindari efek 3D berlebihan pada perangkat sentuh; respons tap tetap aktif. */
+  @media (hover: none), (pointer: coarse) {
+    #mainMenuPanel .menu-item {
+      transform-style: flat !important;
+      box-shadow: 0 2px 0 rgba(255,255,255,.9) inset,
+                  0 3px 0 #d2e1f0,
+                  0 6px 12px rgba(7,84,154,.08) !important;
+    }
+    #mainMenuPanel .menu-item::after { display: none !important; }
+    #mainMenuPanel .menu-icon,
+    #mainMenuPanel .menu-copy,
+    #mainMenuPanel .menu-arrow { transform: none !important; }
+  }
+  /* Animasi ilustrasi dekoratif tidak perlu berjalan pada layar kecil. */
+  @media (max-width: 767px) {
+    .request-komatsu-art * { animation: none !important; }
+    .rps-sms-overlay { backdrop-filter: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #mainMenuPanel *, .request-komatsu-art *, .rps-sms-card {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
 </head>
 
 <body>
