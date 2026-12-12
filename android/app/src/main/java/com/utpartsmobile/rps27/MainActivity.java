@@ -169,9 +169,7 @@ public class MainActivity extends Activity {
                         if (isFinishing() || isDestroyed()) return;
                         new AlertDialog.Builder(MainActivity.this)
                                 .setTitle("UT PARTS MOBILE diperbarui")
-                                .setMessage("Versi terbaru aplikasi sudah dimuat.
-
-Versi: " + latestVersion)
+                                .setMessage("Versi terbaru aplikasi sudah dimuat.\n\nVersi: " + latestVersion)
                                 .setPositiveButton("Muat ulang", (dialog, which) -> {
                                     if (webView != null) {
                                         webView.loadUrl(LIVE_URL + "?v=" + System.currentTimeMillis());
