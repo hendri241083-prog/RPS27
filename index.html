@@ -4837,15 +4837,14 @@ function previewProfilePhoto(input) {
         }else{
           wrap.appendChild(make("strong","bast-muted","Belum ada foto"));
         }
-        const cameraInput=document.createElement("input");cameraInput.type="file";cameraInput.accept="image/*";cameraInput.setAttribute("capture","environment");cameraInput.style.display="none";
-        const galleryInput=document.createElement("input");galleryInput.type="file";galleryInput.accept="image/*";galleryInput.style.display="none";
-        const choose=make("button","bast-scan-action",valid?"GANTI / AMBIL FOTO":"AMBIL FOTO");choose.type="button";
-        const upload=make("button","secondary bast-scan-action","UPLOAD DARI GALERI");upload.type="button";
-        function processBastPhoto(file,picker){
-          if(!file)return;
+        const picker=document.createElement("input");picker.type="file";picker.accept="image/*";picker.setAttribute("capture","environment");picker.style.display="none";
+        const choose=make("button","bast-scan-action",valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO");choose.type="button";
+        choose.onclick=function(){picker.click();};
+        picker.onchange=function(){
+          const file=picker.files&&picker.files[0];if(!file)return;
           if(!/^image\//i.test(file.type)){showToast("Pilih file foto yang valid.");picker.value="";return;}
-          if(file.size>10*1024*1024){showToast("Ukuran file maksimal 10 MB.");picker.value="";return;}
-          choose.disabled=true;upload.disabled=true;choose.textContent="MEMPROSES FOTO...";
+          if(file.size>15*1024*1024){showToast("Ukuran foto sebelum diproses maksimal 15 MB.");picker.value="";return;}
+          choose.disabled=true;choose.textContent="MEMPROSES FOTO...";
           const reader=new FileReader();
           reader.onload=function(ev){
             const source=new Image();
@@ -4856,23 +4855,19 @@ function previewProfilePhoto(input) {
               const compressed=canvas.toDataURL("image/jpeg",0.82);
               choose.textContent="MENGUNGGAH FOTO...";
               google.script.run.withSuccessHandler(function(res){
-                choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI / AMBIL FOTO":"AMBIL FOTO";picker.value="";
+                choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";picker.value="";
                 if(res&&res.success){showToast(res.message||("SCAN FOTO "+slot+" berhasil disimpan."));searchCustomMenu("BAST_FOR_CUSTOMER");}
                 else showToast(res&&res.message?res.message:"Gagal menyimpan foto.");
-              }).withFailureHandler(function(err){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI / AMBIL FOTO":"AMBIL FOTO";picker.value="";showToast("Gagal upload foto: "+(err&&err.message?err.message:err));})
+              }).withFailureHandler(function(err){choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";picker.value="";showToast("Gagal upload foto: "+(err&&err.message?err.message:err));})
                 .saveBastCustomerScanPhoto(currentToken,get(v,"Key Reservasi"),slot,compressed,file.name);
             };
-            source.onerror=function(){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI / AMBIL FOTO":"AMBIL FOTO";showToast("Foto tidak dapat dibaca.");};
+            source.onerror=function(){choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";showToast("Foto tidak dapat dibaca.");};
             source.src=ev.target.result;
           };
-          reader.onerror=function(){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI / AMBIL FOTO":"AMBIL FOTO";showToast("Gagal membaca file foto.");};
+          reader.onerror=function(){choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";showToast("Gagal membaca file foto.");};
           reader.readAsDataURL(file);
-        }
-        cameraInput.onchange=function(){processBastPhoto(cameraInput.files&&cameraInput.files[0],cameraInput);};
-        galleryInput.onchange=function(){processBastPhoto(galleryInput.files&&galleryInput.files[0],galleryInput);};
-        choose.onclick=function(){cameraInput.click();};
-        upload.onclick=function(){galleryInput.click();};
-        wrap.appendChild(cameraInput);wrap.appendChild(galleryInput);wrap.appendChild(choose);wrap.appendChild(upload);scanSection.appendChild(wrap);
+        };
+        wrap.appendChild(picker);wrap.appendChild(choose);scanSection.appendChild(wrap);
       });
       if(!scanCount)scanSection.appendChild(make("p","bast-muted","Lima kolom DOCUMENT SCAN belum tersedia."));
       const saveSection=section("PENYIMPANAN DATA","Periksa kembali informasi dan dokumentasi sebelum menyimpan.");
