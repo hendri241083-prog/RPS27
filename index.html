@@ -2441,6 +2441,90 @@ body {
   }
 }
 
+
+
+/* =====================================================
+   RPS27 SUBMENU: HEADER BANNER TETAP + KONTEN SCROLL
+   Menggunakan gambar banner yang sama dari Dashboard.
+   ===================================================== */
+#rpsSubpageFixedHeader { display:none; }
+@media screen and (max-width: 767px) {
+  #dashboardPage.dashboard-subpage {
+    display:block !important;
+    position:relative !important;
+    width:100% !important;
+    height:100vh !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  #rpsSubpageFixedHeader {
+    display:block !important;
+    position:fixed !important;
+    top:0 !important;
+    left:0 !important;
+    right:0 !important;
+    z-index:10000 !important;
+    height:calc(104px + env(safe-area-inset-top, 0px)) !important;
+    padding:calc(7px + env(safe-area-inset-top, 0px)) 12px 7px !important;
+    box-sizing:border-box !important;
+    background:#f7f9fc !important;
+    box-shadow:0 3px 13px rgba(15,35,60,.14) !important;
+  }
+  #rpsSubpageFixedHeader .rps-promo-banner {
+    display:block !important;
+    width:100% !important;
+    height:90px !important;
+    min-height:0 !important;
+    max-height:90px !important;
+    margin:0 auto !important;
+    border-radius:13px !important;
+    overflow:hidden !important;
+    aspect-ratio:auto !important;
+  }
+  #rpsSubpageFixedHeader .rps-banner-slides,
+  #rpsSubpageFixedHeader .rps-banner-slide {
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    object-fit:cover !important;
+    object-position:center !important;
+  }
+  #dashboardPage.dashboard-subpage > #requestListPanel,
+  #dashboardPage.dashboard-subpage > #requestSupplyPanel,
+  #dashboardPage.dashboard-subpage > #stockPanel,
+  #dashboardPage.dashboard-subpage > #trackingPanel,
+  #dashboardPage.dashboard-subpage > #reportPanel,
+  #dashboardPage.dashboard-subpage > #profilePanel,
+  #dashboardPage.dashboard-subpage > #messageInboxPanel,
+  #dashboardPage.dashboard-subpage > #copMonitoringPanel,
+  #dashboardPage.dashboard-subpage > .card:not(.hidden) {
+    display:block !important;
+    position:relative !important;
+    width:100% !important;
+    height:calc(100dvh - 104px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    min-height:0 !important;
+    max-height:calc(100dvh - 104px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    margin:calc(104px + env(safe-area-inset-top, 0px)) 0 0 !important;
+    padding:14px 15px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing:border-box !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-y:contain !important;
+    touch-action:pan-y !important;
+    border-radius:0 !important;
+  }
+  #dashboardPage.dashboard-subpage > #requestSupplyPanel {
+    padding-top:14px !important;
+    padding-bottom:calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .rps-bottom-nav { z-index:10001 !important; }
+}
+
 </style>
   <script src="./bridge.js"></script>
 </head>
@@ -3891,6 +3975,24 @@ body {
     });
   }
 
+  function ensureRpsSubpageHeader() {
+    const dashboard = document.getElementById("dashboardPage");
+    if (!dashboard || document.getElementById("rpsSubpageFixedHeader")) return;
+
+    const sourceBanner = dashboard.querySelector(".rps-home-hero .rps-promo-banner");
+    if (!sourceBanner) return;
+
+    const header = document.createElement("div");
+    header.id = "rpsSubpageFixedHeader";
+    header.setAttribute("aria-label", "Header RPS27");
+    const banner = sourceBanner.cloneNode(true);
+    banner.removeAttribute("id");
+    banner.querySelectorAll("[id]").forEach(function(node){ node.removeAttribute("id"); });
+    banner.querySelectorAll("img").forEach(function(img){ img.loading = "eager"; });
+    header.appendChild(banner);
+    dashboard.insertBefore(header, dashboard.firstChild);
+  }
+
   function openDataPanel(panelId) {
     const dashboard=document.getElementById("dashboardPage");
     const alreadyOnSubpage=dashboard.classList.contains("dashboard-subpage");
@@ -3908,6 +4010,7 @@ body {
     hideAllDashboardPanels();
 
     document.getElementById(panelId).classList.remove("hidden");
+    ensureRpsSubpageHeader();
     dashboard.classList.add("dashboard-subpage");
 
     const navMap={
