@@ -4860,7 +4860,7 @@ function previewProfilePhoto(input) {
                 if(res&&res.success){showToast(res.message||("SCAN FOTO "+slot+" berhasil disimpan."));searchCustomMenu("BAST_FOR_CUSTOMER");}
                 else showToast(res&&res.message?res.message:"Gagal menyimpan foto.");
               }).withFailureHandler(function(err){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";picker.value="";showToast("Gagal upload foto: "+(err&&err.message?err.message:err));})
-                .uploadBastCustomerScanPhotoChunks(currentToken,get(v,"Key Reservasi"),slot,compressed,file.name);
+                .saveBastCustomerScanPhoto(currentToken,get(v,"Key Reservasi"),slot,compressed,file.name);
             };
             source.onerror=function(){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";showToast("Foto tidak dapat dibaca.");};
             source.src=ev.target.result;
