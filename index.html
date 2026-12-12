@@ -1977,7 +1977,7 @@ body {
 .request-supply-hint{margin:0 0 13px;color:#7b8794;font-size:11px;line-height:1.5}
 .request-supply-fields{display:grid;grid-template-columns:1fr;gap:1px}
 .request-supply-fields label{margin-top:12px}
-.request-supply-fields input,.request-supply-fields textarea{border-radius:11px;border:1px solid #dbe4ed;background:#fbfdff}
+.request-supply-fields input,.request-supply-fields select,.request-supply-fields textarea{border-radius:11px;border:1px solid #dbe4ed;background:#fbfdff}
 .request-supply-submit{width:100%;margin-top:18px;padding:14px;border-radius:12px;background:linear-gradient(100deg,#073b68,#0a6598);color:#fff;box-shadow:0 5px 12px rgba(7,59,104,.18);letter-spacing:.3px}
 
 /* MENU PESAN DAN TABEL PROSES COP */
@@ -2671,11 +2671,15 @@ body {
           <label>No Reservasi *</label>
           <input type="text" id="reqNoReservasi" placeholder="Masukkan nomor reservasi" autocomplete="off">
           <label>Request Supply *</label>
-          <input type="text" id="reqSupply" placeholder="Masukkan kebutuhan request supply" autocomplete="off">
+          <select id="reqSupply">
+            <option value="">Memuat pilihan Request Supply...</option>
+          </select>
           <label>Unit *</label>
           <input type="text" id="reqUnit" placeholder="Masukkan unit" autocomplete="off">
           <label>Pengiriman Reguler</label>
-          <input type="text" id="reqPengirimanReguler" placeholder="Isi informasi pengiriman reguler" autocomplete="off">
+          <select id="reqPengirimanReguler">
+            <option value="">Memuat pilihan Pengiriman Reguler...</option>
+          </select>
           <label>Keterangan Tambahan</label>
           <textarea id="reqKeterangan" placeholder="Masukkan keterangan tambahan jika ada"></textarea>
         </div>
@@ -4257,6 +4261,50 @@ function previewProfilePhoto(input) {
     if(!rpsCanAccessMenu("REQUEST_SUPPLY")){showToast("Role Anda tidak memiliki akses Request Supply.","error");return;}
     openDataPanel("requestSupplyPanel");
     clearMessage("requestSupplyMessage");
+    loadRequestSupplyDropdownOptions();
+  }
+
+  function loadRequestSupplyDropdownOptions() {
+    const requestSupplySelect=document.getElementById("reqSupply");
+    const pengirimanSelect=document.getElementById("reqPengirimanReguler");
+
+    requestSupplySelect.innerHTML='<option value="">Memuat pilihan Request Supply...</option>';
+    pengirimanSelect.innerHTML='<option value="">Memuat pilihan Pengiriman Reguler...</option>';
+
+    google.script.run
+      .withSuccessHandler(function(result){
+        if(!result||!result.success){
+          requestSupplySelect.innerHTML='<option value="">Pilihan tidak tersedia</option>';
+          pengirimanSelect.innerHTML='<option value="">Pilihan tidak tersedia</option>';
+          showMessage("requestSupplyMessage",result&&result.message?result.message:"Gagal memuat pilihan dropdown.",false);
+          return;
+        }
+
+        const data=result.data||{};
+        fillRequestSupplySelect(requestSupplySelect,data.requestSupply||[],"Pilih Request Supply");
+        fillRequestSupplySelect(pengirimanSelect,data.pengirimanReguler||[],"Pilih Pengiriman Reguler");
+      })
+      .withFailureHandler(function(err){
+        requestSupplySelect.innerHTML='<option value="">Gagal memuat pilihan</option>';
+        pengirimanSelect.innerHTML='<option value="">Gagal memuat pilihan</option>';
+        showMessage("requestSupplyMessage","Gagal memuat pilihan dropdown: "+(err&&err.message?err.message:err),false);
+      })
+      .getRequestSupplyDropdownOptions(currentToken);
+  }
+
+  function fillRequestSupplySelect(selectElement,values,placeholder) {
+    selectElement.innerHTML="";
+    const firstOption=document.createElement("option");
+    firstOption.value="";
+    firstOption.textContent=placeholder;
+    selectElement.appendChild(firstOption);
+
+    values.forEach(function(value){
+      const option=document.createElement("option");
+      option.value=value;
+      option.textContent=value;
+      selectElement.appendChild(option);
+    });
   }
 
   /* REQUEST SUPPLY */
