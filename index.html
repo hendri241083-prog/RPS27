@@ -2955,6 +2955,11 @@ body {
   let seenNotificationIds = Object.create(null);
   let pendingRpsSmsQueue = [];
   let rpsAudioContext = null;
+  let adminAutoRefreshTimer = null;
+  let adminPendingLoading = false;
+  let adminSectionLoading = false;
+  let adminPendingInitialized = false;
+  let adminPendingIds = Object.create(null);
 
   const USER_SECTIONS = [
     "TRACK PC","BIG DIGGER","WHEEL","SSE","SM","TYRE","RECOM"
@@ -3280,6 +3285,59 @@ body {
     }
   }
 
+  // Nada khusus Admin Approval: tiga bunyi pendek bernada tegas.
+  // Suara notifikasi RPS umum tetap menggunakan playRpsNotificationSound().
+  function playAdminApprovalSound() {
+    try {
+      unlockRpsNotificationAudio();
+      if(!rpsAudioContext)return;
+      const ctx=rpsAudioContext;
+      const playTone=function(){
+        try {
+          const start=ctx.currentTime+0.02;
+          [[660,0,0.16],[880,0.17,0.16],[1175,0.34,0.28]].forEach(function(note){
+            const oscillator=ctx.createOscillator();
+            const gain=ctx.createGain();
+            oscillator.type="triangle";
+            oscillator.frequency.setValueAtTime(note[0],start+note[1]);
+            gain.gain.setValueAtTime(0.0001,start+note[1]);
+            gain.gain.exponentialRampToValueAtTime(0.095,start+note[1]+0.018);
+            gain.gain.exponentialRampToValueAtTime(0.0001,start+note[1]+note[2]);
+            oscillator.connect(gain);
+            gain.connect(ctx.destination);
+            oscillator.start(start+note[1]);
+            oscillator.stop(start+note[1]+note[2]+0.02);
+          });
+        } catch(err) {
+          console.warn("Audio Admin Approval tidak tersedia:",err);
+        }
+      };
+      if(ctx.state==="suspended"){
+        ctx.resume().then(playTone).catch(function(err){
+          console.warn("Audio Admin Approval belum diizinkan browser:",err);
+        });
+      } else playTone();
+    } catch(err) {
+      console.warn("Audio Admin Approval tidak tersedia:",err);
+    }
+  }
+
+  function showAdminApprovalPopup(user) {
+    const overlay=document.getElementById("rpsSmsOverlay");
+    if(!overlay)return;
+    activeRpsSmsItem=null;
+    document.getElementById("rpsSmsTitle").textContent="PERMINTAAN APPROVAL AKUN BARU";
+    document.getElementById("rpsSmsMessage").textContent=
+      "Ada permintaan pendaftaran akun baru yang menunggu persetujuan Admin.\n\n"+
+      "Nama: "+(user.nama||"-")+"\n"+
+      "NRP: "+(user.nrp||"-")+"\n"+
+      "Role: "+(user.role||"-")+"\n\n"+
+      "Silakan buka Admin Approval untuk meninjau permintaan ini.";
+    document.getElementById("rpsSmsTime").textContent="Permintaan akun baru terdeteksi";
+    overlay.classList.remove("hidden");
+    playAdminApprovalSound();
+  }
+
   function renderRpsNotifications(items) {
     const list=document.getElementById("rpsNotificationList");
     if(!list)return;
@@ -3520,6 +3578,8 @@ body {
     loadDashboard();
     loadMyMonitoring();
     startRpsNotificationPolling();
+    if(isAdmin)startAdminPanelAutoRefresh();
+    else if(adminAutoRefreshTimer){clearInterval(adminAutoRefreshTimer);adminAutoRefreshTimer=null;}
 
     if(isAdmin){
       loadPending();
@@ -4350,35 +4410,57 @@ function previewProfilePhoto(input) {
   }
 
   /* ADMIN - PENDING */
-  function loadPending() {
+  function loadPending(isAutoRefresh) {
     const list=document.getElementById("pendingList");
-    if(!list)return;
+    if(!list || adminPendingLoading)return;
 
     if(!currentToken){
       list.textContent="Sesi login tidak ditemukan. Silakan login kembali.";
       return;
     }
 
-    list.textContent="Memuat daftar akun...";
+    adminPendingLoading=true;
+    if(!isAutoRefresh)list.textContent="Memuat daftar akun...";
 
     google.script.run
       .withSuccessHandler(function(result){
+        adminPendingLoading=false;
         if(!result||result.success!==true){
-          list.textContent=result&&result.message
+          if(!isAutoRefresh)list.textContent=result&&result.message
             ?result.message
             :"Server mengembalikan respons kosong atau tidak valid.";
           return;
         }
 
         const users=Array.isArray(result.data)?result.data:[];
+        const currentIds=Object.create(null);
+        users.forEach(function(user){
+          const key=String(user.userId||user.nrp||user.nama||"").trim();
+          if(key)currentIds[key]=true;
+        });
+
+        // Abaikan data awal sebagai baseline; bunyi hanya untuk request yang benar-benar baru.
+        if(adminPendingInitialized && isAutoRefresh){
+          const newlyArrived=users.filter(function(user){
+            const key=String(user.userId||user.nrp||user.nama||"").trim();
+            return key && !adminPendingIds[key];
+          });
+          if(newlyArrived.length){
+            showAdminApprovalPopup(newlyArrived[0]);
+            if(newlyArrived.length>1){
+              showToast(newlyArrived.length+" permintaan akun baru masuk. Buka Admin Approval untuk melihat semuanya.","info",6000);
+            }
+          }
+        }
+        adminPendingIds=currentIds;
+        adminPendingInitialized=true;
 
         if(!users.length){
-          list.textContent=result.message||"Tidak ada akun yang menunggu persetujuan.";
+          list.innerHTML='<div class="loading">'+(result.message||"Tidak ada akun yang menunggu persetujuan.")+'</div>';
           return;
         }
 
         list.innerHTML="";
-
         users.forEach(function(user){
           const item=document.createElement("div");
           item.className="user-row";
@@ -4388,10 +4470,10 @@ function previewProfilePhoto(input) {
 
           const detail=document.createElement("small");
           detail.textContent=
-            "NRP: "+(user.nrp||"-")+
-            " | HP: "+(user.nomorHp||"-")+
-            " | Role: "+(user.role||"-")+
-            (user.section?" | Section: "+user.section:"")+
+            "NRP: "+(user.nrp||"-")+ 
+            " | HP: "+(user.nomorHp||"-")+ 
+            " | Role: "+(user.role||"-")+ 
+            (user.section?" | Section: "+user.section:"")+ 
             " | Status: "+(user.status||"PENDING");
 
           const actions=document.createElement("div");
@@ -4399,16 +4481,12 @@ function previewProfilePhoto(input) {
 
           const approve=document.createElement("button");
           approve.textContent="SETUJUI";
-          approve.onclick=function(){
-            updateAccount(user.userId,"ACTIVE");
-          };
+          approve.onclick=function(){updateAccount(user.userId,"ACTIVE");};
 
           const reject=document.createElement("button");
           reject.textContent="TOLAK";
           reject.className="danger";
-          reject.onclick=function(){
-            updateAccount(user.userId,"REJECTED");
-          };
+          reject.onclick=function(){updateAccount(user.userId,"REJECTED");};
 
           actions.appendChild(approve);
           actions.appendChild(reject);
@@ -4419,7 +4497,8 @@ function previewProfilePhoto(input) {
         });
       })
       .withFailureHandler(function(err){
-        list.textContent="Gagal memuat data: "+(err&&err.message?err.message:String(err));
+        adminPendingLoading=false;
+        if(!isAutoRefresh)list.textContent="Gagal memuat data: "+(err&&err.message?err.message:String(err));
         console.error(err);
       })
       .adminPending(currentToken);
@@ -4460,18 +4539,22 @@ function previewProfilePhoto(input) {
   }
 
   /* ADMIN - SECTION */
-  function loadSectionUsers() {
+  function loadSectionUsers(isAutoRefresh) {
     const list=document.getElementById("sectionUserList");
+    if(!list || adminSectionLoading)return;
+    if(isAutoRefresh && list.contains(document.activeElement))return;
 
     if(!currentUser||String(currentUser.role||"").toUpperCase()!=="ADMIN"){
       list.textContent="Akses hanya untuk ADMIN.";
       return;
     }
 
-    list.textContent="Memuat daftar USER-PAMA...";
+    adminSectionLoading=true;
+    if(!isAutoRefresh)list.textContent="Memuat daftar USER-PAMA...";
 
     google.script.run
       .withSuccessHandler(function(result){
+        adminSectionLoading=false;
         if(!result||!result.success){
           list.textContent=result&&result.message
             ?result.message
@@ -4482,7 +4565,7 @@ function previewProfilePhoto(input) {
         const users=result.data||[];
 
         if(!users.length){
-          list.textContent="Belum ada akun USER-PAMA.";
+          list.innerHTML='<div class="loading">Belum ada akun USER-PAMA.</div>';
           return;
         }
 
@@ -4525,11 +4608,37 @@ function previewProfilePhoto(input) {
         });
       })
       .withFailureHandler(function(err){
-        list.textContent="Gagal memuat daftar USER-PAMA.";
+        adminSectionLoading=false;
+        if(!isAutoRefresh)list.textContent="Gagal memuat daftar USER-PAMA.";
         serverError(err);
       })
       .adminListUsers(currentToken);
   }
+
+  // Polling hanya aktif ketika panel Admin sedang dibuka oleh akun ADMIN.
+  function startAdminPanelAutoRefresh() {
+    if(adminAutoRefreshTimer)clearInterval(adminAutoRefreshTimer);
+    adminAutoRefreshTimer=setInterval(function(){
+      const panel=document.getElementById("adminPanel");
+      const dashboard=document.getElementById("dashboardPage");
+      if(!currentUser || String(currentUser.role||"").toUpperCase()!=="ADMIN")return;
+      if(!panel || panel.classList.contains("hidden"))return;
+      if(!dashboard || dashboard.classList.contains("hidden"))return;
+      if(document.visibilityState==="hidden")return;
+      loadPending(true);
+      loadSectionUsers(true);
+    },5000);
+  }
+
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState!=="visible")return;
+    const panel=document.getElementById("adminPanel");
+    if(panel && !panel.classList.contains("hidden") && currentUser &&
+       String(currentUser.role||"").toUpperCase()==="ADMIN"){
+      loadPending(true);
+      loadSectionUsers(true);
+    }
+  });
 
   function saveUserSection(userId,select) {
     const section=select.value;
@@ -4655,7 +4764,7 @@ function previewProfilePhoto(input) {
       .bast-edit-grid,.bast-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
       .bast-edit-field,.bast-readonly-field{display:flex;flex-direction:column;gap:5px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px;min-width:0}
       .bast-edit-field span,.bast-readonly-field span{font-size:10px;font-weight:800;letter-spacing:.05em;color:#64748b}
-      .bast-edit-field input{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;font-size:13px;background:#fff;color:#0f172a;box-sizing:border-box}
+      .bast-edit-field input,.bast-edit-field select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;font-size:13px;background:#fff;color:#0f172a;box-sizing:border-box}
       .bast-readonly-field strong{font-size:13px;color:#334155;overflow-wrap:anywhere}.bast-save-btn{border:0;border-radius:9px;background:#1769aa;color:white;font-weight:800;padding:11px 16px;margin:4px 0 8px;cursor:pointer;width:100%}
       .bast-muted{font-size:11px;color:#64748b}.bast-scan-item{border:1px dashed #cbd5e1;border-radius:9px;padding:9px;margin:8px 0;display:flex;flex-direction:column;gap:7px}.bast-scan-item small{font-weight:800;color:#64748b;font-size:10px}
       .bast-scan-item .document-image{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in;border-radius:7px}
@@ -4681,16 +4790,29 @@ function previewProfilePhoto(input) {
       if(get(v,"Status Doc"))body.appendChild(make("small","bast-muted","Status dokumen: "+get(v,"Status Doc")));
       body=stage("PERSIAPAN BAST CUSTOMER","Lengkapi informasi petugas dan status proses.");
       const form=make("div","bast-edit-grid");
-      function addInput(label,value,id,placeholder){const wrap=make("label","bast-edit-field");wrap.appendChild(make("span","",label));const input=document.createElement("input");input.type="text";input.id=id;input.value=value||"";input.placeholder=placeholder||"Isi "+label;wrap.appendChild(input);form.appendChild(wrap);return input;}
+      function addReadonly(label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));form.appendChild(wrap);return wrap;}
       const safeId="bast_"+rowNo+"_"+Date.now();
-      const pdc=addInput("PDC NAME",get(v,"PDC Name"),safeId+"_pdc","Masukkan nama PDC");
+      const pdcName=currentUser&&currentUser.nama?String(currentUser.nama).trim():"";
+      addReadonly("PDC NAME",pdcName||"Nama akun tidak tersedia");
       const dateView=make("div","bast-readonly-field");dateView.appendChild(make("span","","DATE"));dateView.appendChild(make("strong","",get(v,"Date")||"Otomatis saat simpan"));form.appendChild(dateView);
       const timeView=make("div","bast-readonly-field");timeView.appendChild(make("span","","TIME"));timeView.appendChild(make("strong","",get(v,"Time")||"Otomatis saat simpan"));form.appendChild(timeView);
-      const status2=addInput("STATUS 2",get(v,"Status 2"),safeId+"_status2","Masukkan Status 2");
-      const status1=make("div","bast-readonly-field");status1.appendChild(make("span","","STATUS 1"));status1.appendChild(make("strong","",get(v,"Status 1")||"-"));form.appendChild(status1);
+      const statusWrap=make("label","bast-edit-field");statusWrap.appendChild(make("span","","STATUS 2"));
+      const status2=document.createElement("select");status2.id=safeId+"_status2";
+      const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Pilih Status 2";status2.appendChild(placeholder);
+      const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
+      statusOptions.forEach(function(option){const opt=document.createElement("option");opt.value=String(option);opt.textContent=String(option);status2.appendChild(opt);});
+      const currentStatus2=get(v,"Status 2");
+      if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){const oldOpt=document.createElement("option");oldOpt.value=currentStatus2;oldOpt.textContent=currentStatus2;status2.appendChild(oldOpt);}
+      status2.value=currentStatus2||"";statusWrap.appendChild(status2);form.appendChild(statusWrap);
+      addReadonly("STATUS 1",get(v,"Status 1")||"-");
       body.appendChild(form);
       const save=make("button","bast-save-btn","SIMPAN DATA BAST");save.type="button";
-      save.onclick=function(){save.disabled=true;save.textContent="MENYIMPAN...";google.script.run.withSuccessHandler(function(res){save.disabled=false;save.textContent="SIMPAN DATA BAST";if(res&&res.success){showToast(res.message||"Data berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}else{showToast(res&&res.message?res.message:"Gagal menyimpan data.");}}).withFailureHandler(function(err){save.disabled=false;save.textContent="SIMPAN DATA BAST";showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));}).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),pdc.value,status2.value);};
+      save.onclick=function(){
+        if(!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
+        if(!status2.value){showToast("Pilih STATUS 2 terlebih dahulu.");status2.focus();return;}
+        save.disabled=true;save.textContent="MENYIMPAN...";
+        google.script.run.withSuccessHandler(function(res){save.disabled=false;save.textContent="SIMPAN DATA BAST";if(res&&res.success){showToast(res.message||"Data berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}else{showToast(res&&res.message?res.message:"Gagal menyimpan data.");}}).withFailureHandler(function(err){save.disabled=false;save.textContent="SIMPAN DATA BAST";showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));}).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),"",status2.value);
+      };
       body.appendChild(save);
       body=stage("PENERIMAAN CUSTOMER","Informasi penerimaan dari customer.");
       const receipt=make("div","bast-receipt-grid");[["DITERIMA",get(v,"Diterima")],["STATUS",get(v,"Status Supply")],["TANGGAL",get(v,"Tanggal")]].forEach(function(item){const x=make("div","bast-readonly-field");x.appendChild(make("span","",item[0]));x.appendChild(make("strong","",item[1]||"-"));receipt.appendChild(x);});body.appendChild(receipt);
