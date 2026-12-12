@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
                         if (cameraIntent.resolveActivity(getPackageManager()) != null) {
                             pendingCameraPhotoFile = new File(getCacheDir(),
                                     "bast_camera_" + System.currentTimeMillis() + ".jpg");
-                            pendingCameraUri = FileProvider.getUriForFile(this,
+                            pendingCameraUri = FileProvider.getUriForFile(MainActivity.this,
                                     getPackageName() + ".fileprovider", pendingCameraPhotoFile);
                             pendingCameraCapture = true;
                             cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
