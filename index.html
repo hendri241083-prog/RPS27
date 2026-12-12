@@ -3543,6 +3543,8 @@ body {
     const role=String(currentUser.role||"").toUpperCase().replace(/[-_]+/g," ").trim();
     const key=String(menuKey||"").toUpperCase();
     if(role==="ADMIN")return true;
+    // Pembatasan eksplisit: menu berikut tidak boleh tampil pada role WHS.
+    if(role==="WHS UT" && ["REQUEST_SUPPLY","PROSES_COP","REPORTING_SUPPLY","CEK_STOCK"].indexOf(key)>=0)return false;
     if(key==="PESAN")return true;
     if(key==="PROSES_COP")return role==="COP";
     if(role==="USER PAMA")return ["REQUEST_SUPPLY","CEK_STOCK","TRACKING_PROSES","REPORTING_SUPPLY_WHS","PESAN","MONITORING_REQUEST"].indexOf(key)>=0;
