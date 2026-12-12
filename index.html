@@ -4934,11 +4934,22 @@ function previewProfilePhoto(input) {
         const slot=scanCount,url=String(links[i]||"").trim(),val=String(v[i]||"").trim();
         const valid=url||(/^https?:\/\//i.test(val)?val:"");
         const wrap=make("div","bast-scan-item");wrap.appendChild(make("small","","SCAN FOTO "+slot));
-        if(valid&&/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?$/i.test(valid)){
-          const im=document.createElement("img");im.className="document-image";im.src=getDocumentImageUrl(valid);im.alt="SCAN FOTO "+slot;im.loading="lazy";
-          im.onclick=function(){openImagePreview(getDocumentImageUrl(valid),"SCAN FOTO "+slot,false);};wrap.appendChild(im);
-          const view=make("button","secondary bast-scan-action","LIHAT FOTO");view.type="button";view.onclick=function(){openImagePreview(getDocumentImageUrl(valid),"SCAN FOTO "+slot,false);};wrap.appendChild(view);
-        }else if(valid&&/\.pdf(?:[?#].*)?$/i.test(valid)){
+        const isPdfLink=!!(valid&&/\.pdf(?:[?#].*)?$/i.test(valid));
+        // Foto baru disimpan sebagai URL Google Drive .../file/d/FILE_ID/view,
+        // sehingga URL tidak berakhiran .jpg. Kenali ID Drive sebagai foto juga.
+        const driveFileId=valid?getGoogleDriveFileId(valid):"";
+        const isImageLink=!!(valid&&!isPdfLink&&(/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?$/i.test(valid)||driveFileId));
+        if(isImageLink){
+          const imageUrl=getDocumentImageUrl(valid);
+          const im=document.createElement("img");im.className="document-image";im.src=imageUrl;im.alt="SCAN FOTO "+slot;im.loading="lazy";
+          im.onerror=function(){
+            im.style.display="none";
+            if(!wrap.querySelector(".bast-photo-error"))wrap.appendChild(make("small","bast-muted bast-photo-error","Foto tersimpan, tetapi pratinjau Drive tidak dapat dimuat. Buka file melalui tautan di bawah."));
+          };
+          im.onclick=function(){openImagePreview(imageUrl,"SCAN FOTO "+slot,false);};wrap.appendChild(im);
+          const view=make("button","secondary bast-scan-action","LIHAT FOTO");view.type="button";view.onclick=function(){openImagePreview(imageUrl,"SCAN FOTO "+slot,false);};wrap.appendChild(view);
+          if(driveFileId){const driveLink=make("a","view-document","BUKA FILE DRIVE");driveLink.href=getDocumentPreviewUrl(valid);driveLink.target="_blank";driveLink.rel="noopener noreferrer";wrap.appendChild(driveLink);}
+        }else if(valid&&isPdfLink){
           const a=make("a","view-document","BUKA DOKUMEN LAMA");a.href=getDocumentPreviewUrl(valid);a.target="_blank";a.rel="noopener noreferrer";wrap.appendChild(a);
         }else{
           wrap.appendChild(make("strong","bast-muted","Belum ada foto"));
