@@ -3217,6 +3217,10 @@ body {
         document.getElementById("loginPassword").value="";
 
         renderDashboard();
+        // Konfirmasi kepada pengguna bahwa akun sudah aktif dan login berhasil.
+        if(typeof showToast === "function"){
+          showToast("Akun Anda sudah aktif. Login berhasil.");
+        }
       })
       .withFailureHandler(function(err){
         setBusy("loginButton",false,"LOGIN");
