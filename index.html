@@ -3676,7 +3676,7 @@ body {
   let copOptions=[];
   let copEnumOptions={};
   let copFilteredRows=[];
-  function normalizeCopHeader(value){return String(value||"").replace(/[_-]+/g," ").replace(/\\s+/g," ").trim().toUpperCase();}
+  function normalizeCopHeader(value){return String(value||"").replace(/[\u00A0\u202F]/g," ").replace(/[_-]+/g," ").replace(/\s+/g," ").trim().toUpperCase();}
   function openCopMonitoring(){
     if(!rpsCanAccessMenu("PROSES_COP")){showToast("Proses COP hanya dapat diakses ADMIN dan COP.","error");return;}
     openDataPanel("copMonitoringPanel");
@@ -3760,7 +3760,8 @@ body {
       (row.values||[]).forEach(function(value,index){
         const header=copMonitoringHeaders[index]||"";
         const key=normalizeCopHeader(header);
-        const editable=!!copEditableHeaderMap[key];
+        const compactKey=key.replace(/[^A-Z0-9]/g,"");
+        const editable=!!copEditableHeaderMap[key] || compactKey==="RSVPRINTTOUT";
         if(editable){
           if(["COP","RSV PRINT TO UT","KET"].indexOf(key)>=0){
             const enumKey=key==="RSV PRINT TO UT"?"RSV Print TO UT":(key==="KET"?"Ket":"COP");
