@@ -2,7 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
-dependencies {\n    implementation 'androidx.core:core:1.13.1'\n}\n\nandroid {
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+}
+
+android {
     namespace 'com.utpartsmobile.rps27'
     compileSdk 35
 

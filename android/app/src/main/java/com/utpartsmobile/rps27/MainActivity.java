@@ -3,8 +3,11 @@ package com.utpartsmobile.rps27;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
-import android.content.Intent;\nimport android.content.SharedPreferences;
-import android.net.Uri;\nimport android.provider.MediaStore;\nimport androidx.core.content.FileProvider;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.provider.MediaStore;
+import androidx.core.content.FileProvider;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -17,7 +20,9 @@ import android.webkit.WebViewClient;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
-import java.io.InputStream;\nimport java.io.File;\nimport java.io.InputStreamReader;
+import java.io.InputStream;
+import java.io.File;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
@@ -25,7 +30,10 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private ValueCallback<Uri[]> fileCallback;\n    private boolean pendingCameraCapture = false;\n    private Uri pendingCameraUri;\n    private File pendingCameraPhotoFile;
+    private ValueCallback<Uri[]> fileCallback;
+    private boolean pendingCameraCapture = false;
+    private Uri pendingCameraUri;
+    private File pendingCameraPhotoFile;
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final String LIVE_URL = "https://hendri241083-prog.github.io/RPS27/";
     private static final String VERSION_URL = LIVE_URL + "version.json";
@@ -161,7 +169,9 @@ public class MainActivity extends Activity {
                         if (isFinishing() || isDestroyed()) return;
                         new AlertDialog.Builder(MainActivity.this)
                                 .setTitle("UT PARTS MOBILE diperbarui")
-                                .setMessage("Versi terbaru aplikasi sudah dimuat.\n\nVersi: " + latestVersion)
+                                .setMessage("Versi terbaru aplikasi sudah dimuat.
+
+Versi: " + latestVersion)
                                 .setPositiveButton("Muat ulang", (dialog, which) -> {
                                     if (webView != null) {
                                         webView.loadUrl(LIVE_URL + "?v=" + System.currentTimeMillis());
