@@ -3,9 +3,8 @@ package com.utpartsmobile.rps27;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
-import android.content.Intent;\nimport android.graphics.Bitmap;
-import android.content.SharedPreferences;
-import android.net.Uri;\nimport android.provider.MediaStore;
+import android.content.Intent;\nimport android.content.SharedPreferences;
+import android.net.Uri;\nimport android.provider.MediaStore;\nimport androidx.core.content.FileProvider;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -18,8 +17,7 @@ import android.webkit.WebViewClient;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
-import java.io.InputStream;\nimport java.io.File;\nimport java.io.FileOutputStream;
-import java.io.InputStreamReader;
+import java.io.InputStream;\nimport java.io.File;\nimport java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
@@ -27,7 +25,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private ValueCallback<Uri[]> fileCallback;\n    private boolean pendingCameraCapture = false;
+    private ValueCallback<Uri[]> fileCallback;\n    private boolean pendingCameraCapture = false;\n    private Uri pendingCameraUri;\n    private File pendingCameraPhotoFile;
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final String LIVE_URL = "https://hendri241083-prog.github.io/RPS27/";
     private static final String VERSION_URL = LIVE_URL + "version.json";
@@ -92,7 +90,14 @@ public class MainActivity extends Activity {
                     if (params.isCaptureEnabled()) {
                         Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                         if (cameraIntent.resolveActivity(getPackageManager()) != null) {
+                            pendingCameraPhotoFile = new File(getCacheDir(),
+                                    "bast_camera_" + System.currentTimeMillis() + ".jpg");
+                            pendingCameraUri = FileProvider.getUriForFile(this,
+                                    getPackageName() + ".fileprovider", pendingCameraPhotoFile);
                             pendingCameraCapture = true;
+                            cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
+                            cameraIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                             cameraIntent.putExtra("android.intent.extras.CAMERA_FACING", 0);
                             cameraIntent.putExtra("android.intent.extras.LENS_FACING_BACK", 1);
                             cameraIntent.putExtra("android.intent.extra.USE_FRONT_CAMERA", false);
@@ -181,24 +186,16 @@ public class MainActivity extends Activity {
             if (pendingCameraCapture) {
                 pendingCameraCapture = false;
                 Uri[] results = null;
-                if (resultCode == RESULT_OK && data != null) {
-                    Uri returnedUri = data.getData();
-                    if (returnedUri != null) {
-                        results = new Uri[]{returnedUri};
-                    } else if (data.getExtras() != null) {
-                        Object image = data.getExtras().get("data");
-                        if (image instanceof Bitmap) {
-                            File photo = new File(getCacheDir(), "bast_camera_" + System.currentTimeMillis() + ".jpg");
-                            try (FileOutputStream output = new FileOutputStream(photo)) {
-                                ((Bitmap) image).compress(Bitmap.CompressFormat.JPEG, 92, output);
-                                results = new Uri[]{Uri.fromFile(photo)};
-                            } catch (Exception ignored) {
-                                results = null;
-                            }
-                        }
-                    }
+                if (resultCode == RESULT_OK && pendingCameraUri != null
+                        && pendingCameraPhotoFile != null && pendingCameraPhotoFile.exists()
+                        && pendingCameraPhotoFile.length() > 0) {
+                    results = new Uri[]{pendingCameraUri};
+                } else if (pendingCameraPhotoFile != null) {
+                    pendingCameraPhotoFile.delete();
                 }
                 fileCallback.onReceiveValue(results);
+                pendingCameraUri = null;
+                pendingCameraPhotoFile = null;
             } else {
                 Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
                 fileCallback.onReceiveValue(results);
