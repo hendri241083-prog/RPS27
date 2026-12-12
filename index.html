@@ -4844,7 +4844,9 @@ function previewProfilePhoto(input) {
     const container=document.getElementById(containerId);
     container.innerHTML="";
     if(!result||!result.success){
-      const err=document.createElement("div");err.className="data-empty";err.textContent=result&&result.message?result.message:"Gagal mengambil data.";container.appendChild(err);return;
+      const err=document.createElement("div");err.className="data-empty";
+      err.textContent=result&&result.message?result.message:"Gagal mengambil data.";
+      container.appendChild(err);return;
     }
     if(!document.getElementById("bastTrackStyles")){
       const st=document.createElement("style");st.id="bastTrackStyles";st.textContent=`
@@ -4858,23 +4860,29 @@ function previewProfilePhoto(input) {
       .bast-form-section{border:1px solid #dbe3ee;border-radius:12px;padding:13px;background:#fff}
       .bast-form-section h3{font-size:13px;font-weight:800;letter-spacing:.04em;color:#173b67;margin:0 0 5px}
       .bast-form-section>p{font-size:12px;color:#64748b;margin:0 0 10px}
-      .bast-edit-grid,.bast-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+      .bast-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
       .bast-edit-field,.bast-readonly-field{display:flex;flex-direction:column;gap:5px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px;min-width:0}
       .bast-edit-field span,.bast-readonly-field span{font-size:10px;font-weight:800;letter-spacing:.05em;color:#64748b}
-      .bast-edit-field input,.bast-edit-field select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;font-size:13px;background:#fff;color:#0f172a;box-sizing:border-box}
-      .bast-readonly-field strong{font-size:13px;color:#334155;overflow-wrap:anywhere}.bast-save-btn{border:0;border-radius:9px;background:#1769aa;color:white;font-weight:800;padding:11px 16px;margin:4px 0 8px;cursor:pointer;width:100%}
-      .bast-muted{font-size:11px;color:#64748b}.bast-scan-item{border:1px dashed #cbd5e1;border-radius:9px;padding:9px;margin:8px 0;display:flex;flex-direction:column;gap:7px}.bast-scan-item small{font-weight:800;color:#64748b;font-size:10px}
-      .bast-scan-item .document-image{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in;border-radius:7px}.bast-scan-action{border:0;border-radius:8px;background:#073B68;color:#fff;font-size:11px;font-weight:800;padding:11px 12px;width:100%;cursor:pointer}.bast-scan-action:disabled{opacity:.6;cursor:wait}
-      @media(max-width:480px){.bast-reservation-summary{grid-template-columns:1fr 1fr}.bast-edit-grid,.bast-receipt-grid{grid-template-columns:1fr 1fr}}
+      .bast-edit-field select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;font-size:13px;background:#fff;color:#0f172a;box-sizing:border-box}
+      .bast-readonly-field strong{font-size:13px;color:#334155;overflow-wrap:anywhere}
+      .bast-save-btn{border:0;border-radius:9px;background:#1769aa;color:white;font-weight:800;padding:13px 16px;margin:4px 0 8px;cursor:pointer;width:100%}
+      .bast-muted{font-size:11px;color:#64748b}
+      .bast-scan-item{border:1px dashed #cbd5e1;border-radius:9px;padding:9px;margin:8px 0;display:flex;flex-direction:column;gap:7px}
+      .bast-scan-item small{font-weight:800;color:#64748b;font-size:10px}
+      .bast-scan-item .document-image{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in;border-radius:7px}
+      .bast-scan-action{border:0;border-radius:8px;background:#073B68;color:#fff;font-size:11px;font-weight:800;padding:11px 12px;width:100%;cursor:pointer}
+      .bast-scan-action:disabled,.bast-save-btn:disabled{opacity:.6;cursor:wait}
+      .bast-saved-note{padding:11px;border-radius:9px;background:#eaf7ef;color:#166534;font-size:12px;font-weight:700;margin-bottom:10px}
+      @media(max-width:480px){.bast-reservation-summary{grid-template-columns:1fr 1fr}.bast-edit-grid{grid-template-columns:1fr 1fr}}
       `;document.head.appendChild(st);
     }
-    const data=result.data||{}, headers=data.headers||[], rows=data.rows||[];
+    const data=result.data||{},headers=data.headers||[],rows=data.rows||[];
     if(!rows.length){const empty=document.createElement("div");empty.className="data-empty";empty.textContent=result.message||"Data tidak ditemukan.";container.appendChild(empty);return;}
     const idx=function(name,occ){let seen=0;for(let i=0;i<headers.length;i++){if(String(headers[i]||"").trim().toUpperCase()===name.toUpperCase()){if(seen===(occ||0))return i;seen++;}}return -1;};
     const get=function(values,name,occ){const i=idx(name,occ);return i<0?"":String(values[i]==null?"":values[i]).trim();};
     const make=function(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
     rows.forEach(function(row,rowNo){
-      const v=row.values||[], links=row.links||[];
+      const v=row.values||[],links=row.links||[];
       const card=make("section","bast-track-card");
       card.appendChild(make("div","bast-track-heading","BAST FOR CUSTOMER · TRACKING PENGIRIMAN"));
       const summary=make("div","bast-reservation-summary");
@@ -4884,46 +4892,48 @@ function previewProfilePhoto(input) {
       const body=make("div","bast-form-body");
       function section(title,desc){const box=make("section","bast-form-section");box.appendChild(make("h3","",title));if(desc)box.appendChild(make("p","",desc));body.appendChild(box);return box;}
       const docInfo=section("INFORMASI DOKUMEN","Informasi dokumen penerimaan dan status dokumen.");
-      docInfo.appendChild(make("div","bast-readonly-field"));
-      docInfo.lastChild.appendChild(make("span","","DOC DITERIMA"));
-      docInfo.lastChild.appendChild(make("strong","",get(v,"DOC diterima")||"Menunggu informasi dokumen"));
+      const docField=make("div","bast-readonly-field");docField.appendChild(make("span","","DOC DITERIMA"));docField.appendChild(make("strong","",get(v,"DOC diterima")||"Menunggu informasi dokumen"));docInfo.appendChild(docField);
       if(get(v,"Status Doc"))docInfo.appendChild(make("small","bast-muted","Status dokumen: "+get(v,"Status Doc")));
-      const formSection=section("FORM BAST CUSTOMER","Lengkapi informasi petugas dan status proses.");
-      const form=make("div","bast-edit-grid");
-      function addReadonly(label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));form.appendChild(wrap);return wrap;}
-      const safeId="bast_"+rowNo+"_"+Date.now();
-      const pdcName=currentUser&&currentUser.nama?String(currentUser.nama).trim():"";
-      addReadonly("PDC NAME",pdcName||"Nama akun tidak tersedia");
-      const dateView=make("div","bast-readonly-field");dateView.appendChild(make("span","","DATE"));dateView.appendChild(make("strong","",get(v,"Date")||"Otomatis saat simpan"));form.appendChild(dateView);
-      const timeView=make("div","bast-readonly-field");timeView.appendChild(make("span","","TIME"));timeView.appendChild(make("strong","",get(v,"Time")||"Otomatis saat simpan"));form.appendChild(timeView);
-      const statusWrap=make("label","bast-edit-field");statusWrap.appendChild(make("span","","STATUS 2"));
-      const status2=document.createElement("select");status2.id=safeId+"_status2";
-      const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Pilih Status 2";status2.appendChild(placeholder);
-      const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
-      statusOptions.forEach(function(option){const opt=document.createElement("option");opt.value=String(option);opt.textContent=String(option);status2.appendChild(opt);});
-      const currentStatus2=get(v,"Status 2");
-      if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){const oldOpt=document.createElement("option");oldOpt.value=currentStatus2;oldOpt.textContent=currentStatus2;status2.appendChild(oldOpt);}
-      status2.value=currentStatus2||"";statusWrap.appendChild(status2);form.appendChild(statusWrap);
-      addReadonly("STATUS 1",get(v,"Status 1")||"-");
-      formSection.appendChild(form);
-      const save=make("button","bast-save-btn","SIMPAN DATA BAST");save.type="button";
-      save.onclick=function(){
-        if(!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
-        if(!status2.value){showToast("Pilih STATUS 2 terlebih dahulu.");status2.focus();return;}
-        save.disabled=true;save.textContent="MENYIMPAN...";
-        google.script.run.withSuccessHandler(function(res){save.disabled=false;save.textContent="SIMPAN DATA BAST";if(res&&res.success){showToast(res.message||"Data berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}else{showToast(res&&res.message?res.message:"Gagal menyimpan data.");}}).withFailureHandler(function(err){save.disabled=false;save.textContent="SIMPAN DATA BAST";showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));}).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),"",status2.value);
+
+      const savedValues={
+        pdc:get(v,"PDC Name"),date:get(v,"Date"),time:get(v,"Time"),status:get(v,"Status 2")
       };
-      const scanSection=section("DOKUMENTASI PENGIRIMAN","Unggah atau ganti foto dokumentasi BAST Customer.");
+      const isSaved=!!(savedValues.pdc||savedValues.date||savedValues.time||savedValues.status);
+      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data sudah disimpan oleh tim WHS. Informasi ditampilkan sebagai baca-saja.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
+      const form=make("div","bast-edit-grid");
+      function addReadonly(target,label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));target.appendChild(wrap);}
+      const pdcName=currentUser&&currentUser.nama?String(currentUser.nama).trim():"";
+      if(isSaved){
+        addReadonly(form,"PDC NAME",savedValues.pdc);
+        addReadonly(form,"DATE",savedValues.date);
+        addReadonly(form,"TIME",savedValues.time);
+        addReadonly(form,"STATUS 2",savedValues.status);
+      }else{
+        addReadonly(form,"PDC NAME",pdcName||"Nama akun tidak tersedia");
+        addReadonly(form,"DATE","Otomatis saat simpan");
+        addReadonly(form,"TIME","Otomatis saat simpan");
+        const statusWrap=make("label","bast-edit-field");statusWrap.appendChild(make("span","","STATUS 2"));
+        const status2=document.createElement("select");status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
+        const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Pilih Status 2";status2.appendChild(placeholder);
+        const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
+        statusOptions.forEach(function(option){const opt=document.createElement("option");opt.value=String(option);opt.textContent=String(option);status2.appendChild(opt);});
+        const currentStatus2=get(v,"Status 2");
+        if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){const oldOpt=document.createElement("option");oldOpt.value=currentStatus2;oldOpt.textContent=currentStatus2;status2.appendChild(oldOpt);}
+        status2.value=currentStatus2||"";statusWrap.appendChild(status2);form.appendChild(statusWrap);
+      }
+      addReadonly(form,"STATUS 1",get(v,"Status 1")||"-");
+      formSection.appendChild(form);
+      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ UPDATE WHS SUDAH TERSIMPAN — DATA TIDAK DAPAT DIUBAH LAGI."));
+
+      const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi yang sudah tersimpan.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
+      const pendingPhotos=[];
       let scanCount=0;
       headers.forEach(function(h,i){
         if(String(h||"").trim().toUpperCase()!=="DOCUMENT SCAN")return;
         scanCount++;
-        const slot=scanCount;
-        const url=String(links[i]||"").trim();
-        const val=String(v[i]||"").trim();
+        const slot=scanCount,url=String(links[i]||"").trim(),val=String(v[i]||"").trim();
         const valid=url||(/^https?:\/\//i.test(val)?val:"");
-        const wrap=make("div","bast-scan-item");
-        wrap.appendChild(make("small","","SCAN FOTO "+slot));
+        const wrap=make("div","bast-scan-item");wrap.appendChild(make("small","","SCAN FOTO "+slot));
         if(valid&&/\.(jpg|jpeg|png|gif|webp|bmp)(?:[?#].*)?$/i.test(valid)){
           const im=document.createElement("img");im.className="document-image";im.src=getDocumentImageUrl(valid);im.alt="SCAN FOTO "+slot;im.loading="lazy";
           im.onclick=function(){openImagePreview(getDocumentImageUrl(valid),"SCAN FOTO "+slot,false);};wrap.appendChild(im);
@@ -4933,64 +4943,68 @@ function previewProfilePhoto(input) {
         }else{
           wrap.appendChild(make("strong","bast-muted","Belum ada foto"));
         }
-        const cameraPicker=document.createElement("input");cameraPicker.type="file";cameraPicker.accept="image/*";cameraPicker.setAttribute("capture","environment");cameraPicker.style.display="none";
-        const galleryPicker=document.createElement("input");galleryPicker.type="file";galleryPicker.accept="image/*";galleryPicker.style.display="none";
-        const choose=make("button","bast-scan-action",valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO");choose.type="button";
-        const upload=make("button","bast-scan-action","UPLOAD DARI GALERI");upload.type="button";
-        let pendingBastPhoto=null;
-        let pendingBastPhotoName="";
-        let pendingPreview=null;
-        const savePhoto=make("button","bast-scan-action","SIMPAN FOTO");savePhoto.type="button";savePhoto.style.display="none";
-        function processBastScanPhoto(file,picker){
-          if(!file)return;
-          if(!/^image\//i.test(file.type)){showToast("Pilih file foto yang valid.");picker.value="";return;}
-          if(file.size>10*1024*1024){showToast("Ukuran file maksimal 10 MB.");picker.value="";return;}
-          choose.disabled=true;upload.disabled=true;choose.textContent="MEMPROSES FOTO...";
-          const reader=new FileReader();
-          reader.onload=function(ev){
-            const source=new Image();
-            source.onload=function(){
-              const maxSide=1600;const scale=Math.min(1,maxSide/Math.max(source.width,source.height));
-              const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
-              const ctx=canvas.getContext("2d");ctx.drawImage(source,0,0,canvas.width,canvas.height);
-              pendingBastPhoto=canvas.toDataURL("image/jpeg",0.82);
-              pendingBastPhotoName=file.name||("SCAN_FOTO_"+slot+".jpg");
-              choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";
-              picker.value="";
-              if(pendingPreview&&pendingPreview.parentNode)pendingPreview.parentNode.removeChild(pendingPreview);
-              pendingPreview=document.createElement("img");pendingPreview.className="document-image";pendingPreview.src=pendingBastPhoto;pendingPreview.alt="Preview foto yang belum disimpan";
-              pendingPreview.style.marginTop="10px";
-              wrap.appendChild(pendingPreview);
-              savePhoto.style.display="inline-flex";
-              savePhoto.disabled=false;
-              savePhoto.textContent="SIMPAN FOTO";
-              showToast("Foto siap disimpan. Periksa preview, lalu tekan SIMPAN FOTO.");
+
+        if(!isSaved){
+          const cameraPicker=document.createElement("input");cameraPicker.type="file";cameraPicker.accept="image/*";cameraPicker.setAttribute("capture","environment");cameraPicker.style.display="none";
+          const galleryPicker=document.createElement("input");galleryPicker.type="file";galleryPicker.accept="image/*";galleryPicker.style.display="none";
+          const choose=make("button","bast-scan-action",valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO");choose.type="button";
+          const upload=make("button","bast-scan-action","PILIH DARI GALERI");upload.type="button";
+          let preview=null;
+          function processPhoto(file,picker){
+            if(!file)return;
+            if(!/^image\//i.test(file.type)){showToast("Pilih file foto yang valid.");picker.value="";return;}
+            if(file.size>10*1024*1024){showToast("Ukuran file maksimal 10 MB.");picker.value="";return;}
+            choose.disabled=true;upload.disabled=true;choose.textContent="MEMPROSES FOTO...";
+            const reader=new FileReader();
+            reader.onload=function(ev){
+              const source=new Image();
+              source.onload=function(){
+                const maxSide=1600,scale=Math.min(1,maxSide/Math.max(source.width,source.height));
+                const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+                const ctx=canvas.getContext("2d");ctx.drawImage(source,0,0,canvas.width,canvas.height);
+                const dataUrl=canvas.toDataURL("image/jpeg",0.82);
+                const old=pendingPhotos.findIndex(function(item){return item.slot===slot;});
+                const photo={slot:slot,dataUrl:dataUrl,originalName:file.name||("SCAN_FOTO_"+slot+".jpg")};
+                if(old>=0)pendingPhotos[old]=photo;else pendingPhotos.push(photo);
+                choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";picker.value="";
+                if(preview&&preview.parentNode)preview.parentNode.removeChild(preview);
+                preview=document.createElement("img");preview.className="document-image";preview.src=dataUrl;preview.alt="Pratinjau foto belum disimpan";preview.style.marginTop="8px";wrap.appendChild(preview);
+                showToast("Foto "+slot+" siap. Tekan SIMPAN di bagian bawah untuk menyimpan seluruh data.");
+              };
+              source.onerror=function(){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";showToast("Foto tidak dapat dibaca.");};
+              source.src=ev.target.result;
             };
-            source.onerror=function(){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";showToast("Foto tidak dapat dibaca.");};
-            source.src=ev.target.result;
-          };
-          reader.onerror=function(){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";showToast("Gagal membaca file foto.");};
-          reader.readAsDataURL(file);
+            reader.onerror=function(){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";showToast("Gagal membaca file foto.");};
+            reader.readAsDataURL(file);
+          }
+          cameraPicker.onchange=function(){processPhoto(cameraPicker.files&&cameraPicker.files[0],cameraPicker);};
+          galleryPicker.onchange=function(){processPhoto(galleryPicker.files&&galleryPicker.files[0],galleryPicker);};
+          choose.onclick=function(){cameraPicker.click();};upload.onclick=function(){galleryPicker.click();};
+          wrap.appendChild(cameraPicker);wrap.appendChild(galleryPicker);wrap.appendChild(choose);wrap.appendChild(upload);
         }
-        savePhoto.onclick=function(){
-          if(!pendingBastPhoto){showToast("Pilih atau ambil foto terlebih dahulu.");return;}
-          savePhoto.disabled=true;choose.disabled=true;upload.disabled=true;savePhoto.textContent="MENGUNGGAH FOTO...";
-          google.script.run.withSuccessHandler(function(res){
-            choose.disabled=false;upload.disabled=false;savePhoto.disabled=false;savePhoto.textContent="SIMPAN FOTO";
-            if(res&&res.success){pendingBastPhoto=null;pendingBastPhotoName="";showToast(res.message||("SCAN FOTO "+slot+" berhasil disimpan."));searchCustomMenu("BAST_FOR_CUSTOMER");}
-            else showToast(res&&res.message?res.message:"Gagal menyimpan foto.");
-          }).withFailureHandler(function(err){choose.disabled=false;upload.disabled=false;savePhoto.disabled=false;savePhoto.textContent="SIMPAN FOTO";showToast("Gagal upload foto: "+(err&&err.message?err.message:err));})
-            .uploadBastCustomerScanPhotoChunks(currentToken,get(v,"Key Reservasi"),slot,pendingBastPhoto,pendingBastPhotoName);
-        };
-        cameraPicker.onchange=function(){processBastScanPhoto(cameraPicker.files&&cameraPicker.files[0],cameraPicker);};
-        galleryPicker.onchange=function(){processBastScanPhoto(galleryPicker.files&&galleryPicker.files[0],galleryPicker);};
-        choose.onclick=function(){cameraPicker.click();};
-        upload.onclick=function(){galleryPicker.click();};
-        wrap.appendChild(cameraPicker);wrap.appendChild(galleryPicker);wrap.appendChild(choose);wrap.appendChild(upload);wrap.appendChild(savePhoto);scanSection.appendChild(wrap);
+        scanSection.appendChild(wrap);
       });
       if(!scanCount)scanSection.appendChild(make("p","bast-muted","Lima kolom DOCUMENT SCAN belum tersedia."));
-      const saveSection=section("PENYIMPANAN DATA","Periksa kembali informasi dan dokumentasi sebelum menyimpan.");
-      saveSection.appendChild(save);
+
+      if(!isSaved){
+        const saveSection=section("PENYIMPANAN DATA","Data petugas, status, dan foto pilihan akan disimpan dalam satu proses.");
+        const save=make("button","bast-save-btn","SIMPAN");save.type="button";
+        save.onclick=function(){
+          if(!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
+          const statusSelect=form.querySelector("select");
+          if(!statusSelect||!statusSelect.value){showToast("Pilih STATUS 2 terlebih dahulu.");if(statusSelect)statusSelect.focus();return;}
+          save.disabled=true;save.textContent="MENYIMPAN DATA DAN FOTO...";
+          google.script.run.withSuccessHandler(function(res){
+            save.disabled=false;save.textContent="SIMPAN";
+            if(res&&res.success){showToast(res.message||"Data dan foto berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}
+            else showToast(res&&res.message?res.message:"Gagal menyimpan data BAST.");
+          }).withFailureHandler(function(err){
+            save.disabled=false;save.textContent="SIMPAN";
+            showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));
+          }).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),"",statusSelect.value,pendingPhotos);
+        };
+        saveSection.appendChild(save);
+      }
       card.appendChild(body);container.appendChild(card);
     });
   }
