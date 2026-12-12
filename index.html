@@ -4758,9 +4758,10 @@ function previewProfilePhoto(input) {
       .bast-key-box{grid-column:1/-1;background:#173b67;color:white;padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:4px}
       .bast-key-box small,.bast-summary-item small{font-size:10px;opacity:.8;letter-spacing:.06em}.bast-key-box strong{font-size:21px}
       .bast-summary-item{display:flex;flex-direction:column;gap:4px}.bast-summary-item strong{font-size:13px;color:#1e293b}
-      .bast-timeline{position:relative;padding-left:22px}.bast-stage{position:relative;border-left:2px solid #cbd5e1;padding:0 0 20px 18px}.bast-stage:last-child{border-left-color:transparent;padding-bottom:0}
-      .bast-stage-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#1d70b7;left:-7px;top:3px;border:2px solid #fff;box-shadow:0 0 0 2px #bfdbfe}
-      .bast-stage-body h3{font-size:14px;margin:0 0 6px;color:#173b67}.bast-stage-body p{font-size:12px;color:#64748b;margin:0 0 10px}
+      .bast-form-body{display:flex;flex-direction:column;gap:14px}
+      .bast-form-section{border:1px solid #dbe3ee;border-radius:12px;padding:13px;background:#fff}
+      .bast-form-section h3{font-size:13px;font-weight:800;letter-spacing:.04em;color:#173b67;margin:0 0 5px}
+      .bast-form-section>p{font-size:12px;color:#64748b;margin:0 0 10px}
       .bast-edit-grid,.bast-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
       .bast-edit-field,.bast-readonly-field{display:flex;flex-direction:column;gap:5px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px;min-width:0}
       .bast-edit-field span,.bast-readonly-field span{font-size:10px;font-weight:800;letter-spacing:.05em;color:#64748b}
@@ -4784,11 +4785,14 @@ function previewProfilePhoto(input) {
       const keyBox=make("div","bast-key-box");keyBox.appendChild(make("small","","KEY RESERVASI / RSV"));keyBox.appendChild(make("strong","",get(v,"Key Reservasi")||"-"));summary.appendChild(keyBox);
       [["REQUEST DATE",get(v,"Request Date")],["UNIT",get(v,"Unit")],["STATUS RSV",get(v,"STATUS RSV")]].forEach(function(item){const x=make("div","bast-summary-item");x.appendChild(make("small","",item[0]));x.appendChild(make("strong","",item[1]||"-"));summary.appendChild(x);});
       card.appendChild(summary);
-      const timeline=make("div","bast-timeline");
-      function stage(title,desc){const s=make("div","bast-stage");s.appendChild(make("div","bast-stage-dot",""));const body=make("div","bast-stage-body");body.appendChild(make("h3","",title));if(desc)body.appendChild(make("p","",desc));s.appendChild(body);timeline.appendChild(s);return body;}
-      let body=stage("DOC DITERIMA",get(v,"DOC diterima")||"Menunggu informasi dokumen");
-      if(get(v,"Status Doc"))body.appendChild(make("small","bast-muted","Status dokumen: "+get(v,"Status Doc")));
-      body=stage("PERSIAPAN BAST CUSTOMER","Lengkapi informasi petugas dan status proses.");
+      const body=make("div","bast-form-body");
+      function section(title,desc){const box=make("section","bast-form-section");box.appendChild(make("h3","",title));if(desc)box.appendChild(make("p","",desc));body.appendChild(box);return box;}
+      const docInfo=section("INFORMASI DOKUMEN","Informasi dokumen penerimaan dan status dokumen.");
+      docInfo.appendChild(make("div","bast-readonly-field"));
+      docInfo.lastChild.appendChild(make("span","","DOC DITERIMA"));
+      docInfo.lastChild.appendChild(make("strong","",get(v,"DOC diterima")||"Menunggu informasi dokumen"));
+      if(get(v,"Status Doc"))docInfo.appendChild(make("small","bast-muted","Status dokumen: "+get(v,"Status Doc")));
+      const formSection=section("FORM BAST CUSTOMER","Lengkapi informasi petugas dan status proses.");
       const form=make("div","bast-edit-grid");
       function addReadonly(label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));form.appendChild(wrap);return wrap;}
       const safeId="bast_"+rowNo+"_"+Date.now();
@@ -4805,7 +4809,7 @@ function previewProfilePhoto(input) {
       if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){const oldOpt=document.createElement("option");oldOpt.value=currentStatus2;oldOpt.textContent=currentStatus2;status2.appendChild(oldOpt);}
       status2.value=currentStatus2||"";statusWrap.appendChild(status2);form.appendChild(statusWrap);
       addReadonly("STATUS 1",get(v,"Status 1")||"-");
-      body.appendChild(form);
+      formSection.appendChild(form);
       const save=make("button","bast-save-btn","SIMPAN DATA BAST");save.type="button";
       save.onclick=function(){
         if(!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
@@ -4813,10 +4817,7 @@ function previewProfilePhoto(input) {
         save.disabled=true;save.textContent="MENYIMPAN...";
         google.script.run.withSuccessHandler(function(res){save.disabled=false;save.textContent="SIMPAN DATA BAST";if(res&&res.success){showToast(res.message||"Data berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}else{showToast(res&&res.message?res.message:"Gagal menyimpan data.");}}).withFailureHandler(function(err){save.disabled=false;save.textContent="SIMPAN DATA BAST";showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));}).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),"",status2.value);
       };
-      body.appendChild(save);
-      body=stage("PENERIMAAN CUSTOMER","Informasi penerimaan dari customer.");
-      const receipt=make("div","bast-receipt-grid");[["DITERIMA",get(v,"Diterima")],["STATUS",get(v,"Status Supply")],["TANGGAL",get(v,"Tanggal")]].forEach(function(item){const x=make("div","bast-readonly-field");x.appendChild(make("span","",item[0]));x.appendChild(make("strong","",item[1]||"-"));receipt.appendChild(x);});body.appendChild(receipt);
-      body=stage("DOKUMENTASI PENGIRIMAN","Dokumen pendukung proses BAST Customer.");
+      const scanSection=section("DOKUMENTASI PENGIRIMAN","Unggah atau ganti foto dokumentasi BAST Customer.");
       let scanCount=0;
       headers.forEach(function(h,i){
         if(String(h||"").trim().toUpperCase()!=="DOCUMENT SCAN")return;
@@ -4866,10 +4867,12 @@ function previewProfilePhoto(input) {
           reader.onerror=function(){choose.disabled=false;choose.textContent=valid?"GANTI FOTO":"+ AMBIL FOTO / UPLOAD FOTO";showToast("Gagal membaca file foto.");};
           reader.readAsDataURL(file);
         };
-        wrap.appendChild(picker);wrap.appendChild(choose);body.appendChild(wrap);
+        wrap.appendChild(picker);wrap.appendChild(choose);scanSection.appendChild(wrap);
       });
-      if(!scanCount)body.appendChild(make("p","bast-muted","Lima kolom DOCUMENT SCAN belum tersedia."));
-      card.appendChild(timeline);container.appendChild(card);
+      if(!scanCount)scanSection.appendChild(make("p","bast-muted","Lima kolom DOCUMENT SCAN belum tersedia."));
+      const saveSection=section("PENYIMPANAN DATA","Periksa kembali informasi dan dokumentasi sebelum menyimpan.");
+      saveSection.appendChild(save);
+      card.appendChild(body);container.appendChild(card);
     });
   }
 
