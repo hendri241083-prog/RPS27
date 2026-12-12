@@ -3401,7 +3401,12 @@ body {
     const smsOverlay=document.getElementById("rpsSmsOverlay");
     if(smsOverlay)smsOverlay.classList.add("hidden");
     activeRpsSmsItem=null;
-    refreshMonitoringLive(true);
+    // Ambil notifikasi yang sudah tersimpan lebih dulu. Sinkronisasi penuh
+    // ke sheet MONITORING dijalankan setelah tampilan awal sempat terbuka.
+    loadRpsNotifications(true);
+    setTimeout(function(){
+      if (currentToken && currentUser) refreshMonitoringLive(true);
+    }, 5000);
     notificationTimer=setInterval(function(){refreshMonitoringLive(false);},30000);
   }
 
@@ -3485,7 +3490,6 @@ body {
     if(!currentUser)return;
 
     renderUserProfile();
-    loadDashboardProfilePhoto();
     applyRpsRoleMenuAccess();
 
     const isAdmin=String(currentUser.role||"").toUpperCase()==="ADMIN";
@@ -3498,10 +3502,17 @@ body {
     document.getElementById("profilePanel").classList.add("hidden");
 
     showPage("dashboardPage");
-    loadRpsBannerFromDrive();
+
+    // Dahulukan data utama dashboard. Gambar/banner Drive dimuat belakangan
+    // agar tidak berebut waktu eksekusi dengan data monitoring dan dashboard.
     loadDashboard();
     loadMyMonitoring();
     startRpsNotificationPolling();
+    setTimeout(function(){
+      if (!currentToken) return;
+      loadDashboardProfilePhoto();
+      loadRpsBannerFromDrive();
+    }, 1200);
 
     if(isAdmin){
       loadPending();
