@@ -2990,13 +2990,7 @@ body {
 </div>
 
 <script>
-  // Token disimpan permanen di localStorage agar sesi tetap tersedia
-  // setelah aplikasi/tab ditutup. Migrasikan token lama dari sessionStorage.
-  let currentToken = localStorage.getItem("ut_token") || sessionStorage.getItem("ut_token") || "";
-  if (currentToken) {
-    try { localStorage.setItem("ut_token", currentToken); } catch (e) {}
-    try { sessionStorage.removeItem("ut_token"); } catch (e) {}
-  }
+  let currentToken = sessionStorage.getItem("ut_token") || "";
   let currentUser = null;
   let monitoringData = [];
   let monitoringSummary = {total:0,proses:0,status:0,ket:0};
@@ -3219,15 +3213,10 @@ body {
         currentToken=result.data.token;
         currentUser=result.data.user;
 
-        localStorage.setItem("ut_token",currentToken);
-        sessionStorage.removeItem("ut_token");
+        sessionStorage.setItem("ut_token",currentToken);
         document.getElementById("loginPassword").value="";
 
         renderDashboard();
-        // Konfirmasi kepada pengguna bahwa akun sudah aktif dan login berhasil.
-        if(typeof showToast === "function"){
-          showToast("Akun Anda sudah aktif. Login berhasil.");
-        }
       })
       .withFailureHandler(function(err){
         setBusy("loginButton",false,"LOGIN");
@@ -4936,10 +4925,9 @@ function previewProfilePhoto(input) {
       formSection.appendChild(form);
       if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ UPDATE WHS SUDAH TERSIMPAN — DATA TIDAK DAPAT DIUBAH LAGI."));
 
-      const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto yang sudah tersimpan terkunci. Slot yang masih kosong tetap dapat dilengkapi.":"Pilih atau ambil foto. Foto disimpan bersama data melalui tombol SIMPAN.");
+      const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi yang sudah tersimpan.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
       const pendingPhotos=[];
       let scanCount=0;
-      let hasEmptyPhotoSlot=false;
       headers.forEach(function(h,i){
         if(String(h||"").trim().toUpperCase()!=="DOCUMENT SCAN")return;
         scanCount++;
@@ -4967,11 +4955,7 @@ function previewProfilePhoto(input) {
           wrap.appendChild(make("strong","bast-muted","Belum ada foto"));
         }
 
-        // Foto yang sudah ada selalu terkunci. Slot kosong tetap bisa diisi,
-        // termasuk setelah data utama BAST tersimpan.
-        const canUploadThisSlot=!valid;
-        if(canUploadThisSlot){
-          hasEmptyPhotoSlot=true;
+        if(!isSaved){
           const cameraPicker=document.createElement("input");cameraPicker.type="file";cameraPicker.accept="image/*";cameraPicker.setAttribute("capture","environment");cameraPicker.style.display="none";
           const galleryPicker=document.createElement("input");galleryPicker.type="file";galleryPicker.accept="image/*";galleryPicker.style.display="none";
           const choose=make("button","bast-scan-action",valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO");choose.type="button";
@@ -4996,7 +4980,7 @@ function previewProfilePhoto(input) {
                 choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";picker.value="";
                 if(preview&&preview.parentNode)preview.parentNode.removeChild(preview);
                 preview=document.createElement("img");preview.className="document-image";preview.src=dataUrl;preview.alt="Pratinjau foto belum disimpan";preview.style.marginTop="8px";wrap.appendChild(preview);
-                showToast("Foto "+slot+" siap. Tekan tombol simpan di bawah untuk menyimpan foto.");
+                showToast("Foto "+slot+" siap. Tekan SIMPAN di bagian bawah untuk menyimpan seluruh data.");
               };
               source.onerror=function(){choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";showToast("Foto tidak dapat dibaca.");};
               source.src=ev.target.result;
@@ -5013,23 +4997,22 @@ function previewProfilePhoto(input) {
       });
       if(!scanCount)scanSection.appendChild(make("p","bast-muted","Lima kolom DOCUMENT SCAN belum tersedia."));
 
-      if(!isSaved || hasEmptyPhotoSlot){
-        const saveSection=section("PENYIMPANAN DATA",isSaved?"Lengkapi hanya slot foto yang masih kosong. Data utama dan foto yang sudah tersimpan tidak dapat diubah.":"Data petugas, status, dan foto pilihan akan disimpan dalam satu proses.");
-        const save=make("button","bast-save-btn",isSaved?"SIMPAN FOTO YANG KOSONG":"SIMPAN");save.type="button";
+      if(!isSaved){
+        const saveSection=section("PENYIMPANAN DATA","Data petugas, status, dan foto pilihan akan disimpan dalam satu proses.");
+        const save=make("button","bast-save-btn","SIMPAN");save.type="button";
         save.onclick=function(){
-          if(!isSaved&&!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
+          if(!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
           const statusSelect=form.querySelector("select");
-          if(!isSaved&&(!statusSelect||!statusSelect.value)){showToast("Pilih STATUS 2 terlebih dahulu.");if(statusSelect)statusSelect.focus();return;}
-          if(!pendingPhotos.length){showToast("Pilih minimal satu foto pada slot yang masih kosong.");return;}
-          save.disabled=true;save.textContent="MENYIMPAN FOTO...";
+          if(!statusSelect||!statusSelect.value){showToast("Pilih STATUS 2 terlebih dahulu.");if(statusSelect)statusSelect.focus();return;}
+          save.disabled=true;save.textContent="MENYIMPAN DATA DAN FOTO...";
           google.script.run.withSuccessHandler(function(res){
-            save.disabled=false;save.textContent=isSaved?"SIMPAN FOTO YANG KOSONG":"SIMPAN";
+            save.disabled=false;save.textContent="SIMPAN";
             if(res&&res.success){showToast(res.message||"Data dan foto berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}
             else showToast(res&&res.message?res.message:"Gagal menyimpan data BAST.");
           }).withFailureHandler(function(err){
-            save.disabled=false;save.textContent=isSaved?"SIMPAN FOTO YANG KOSONG":"SIMPAN";
+            save.disabled=false;save.textContent="SIMPAN";
             showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));
-          }).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),"",isSaved?savedValues.status:statusSelect.value,pendingPhotos);
+          }).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),"",statusSelect.value,pendingPhotos);
         };
         saveSection.appendChild(save);
       }
@@ -5423,7 +5406,6 @@ function previewProfilePhoto(input) {
             }
             stopRpsNotificationPolling();
 
-            localStorage.removeItem("ut_token");
             sessionStorage.removeItem("ut_token");
 
             currentToken="";
@@ -5466,23 +5448,13 @@ function previewProfilePhoto(input) {
           currentUser=result.data;
           renderDashboard();
         } else {
-          localStorage.removeItem("ut_token");
           sessionStorage.removeItem("ut_token");
           currentToken="";
           showPage("loginPage");
-          showMessage("loginMessage","Sesi login sudah berakhir. Silakan login kembali.",false);
         }
       })
-      .withFailureHandler(function(err){
-        // Jangan hapus token saat server/koneksi sedang bermasalah.
-        // Pengguna dapat mencoba lagi tanpa harus login ulang.
+      .withFailureHandler(function(){
         showPage("loginPage");
-        showMessage(
-          "loginMessage",
-          "Tidak dapat memeriksa sesi karena koneksi/server bermasalah. Token tetap disimpan. Periksa koneksi lalu muat ulang aplikasi. " +
-            (err && err.message ? err.message : ""),
-          false
-        );
       })
       .getMyProfile(currentToken);
   }
