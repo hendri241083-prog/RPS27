@@ -5004,58 +5004,15 @@ function previewProfilePhoto(input) {
           if(!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
           const statusSelect=form.querySelector("select");
           if(!statusSelect||!statusSelect.value){showToast("Pilih STATUS 2 terlebih dahulu.");if(statusSelect)statusSelect.focus();return;}
-          save.disabled=true;
-          const keyReservasi=get(v,"Key Reservasi");
-          const photosToUpload=pendingPhotos.slice();
-          let photoIndex=0;
-
-          function resetSaveButton(){
-            save.disabled=false;
-            save.textContent="SIMPAN";
-          }
-          function failSave(message){
-            resetSaveButton();
-            showToast(message||"Gagal menyimpan data BAST.");
-          }
-          function saveMetadata(){
-            save.textContent="MENYIMPAN DATA BAST...";
-            google.script.run.withSuccessHandler(function(res){
-              resetSaveButton();
-              if(res&&res.success){
-                showToast(res.message||"Data dan foto berhasil disimpan.");
-                searchCustomMenu("BAST_FOR_CUSTOMER");
-              }else{
-                showToast(res&&res.message?res.message:"Foto terunggah, tetapi data BAST gagal disimpan.");
-              }
-            }).withFailureHandler(function(err){
-              failSave("Foto terunggah, tetapi data BAST gagal disimpan: "+(err&&err.message?err.message:err));
-            }).saveBastCustomerData(currentToken,keyReservasi,"",statusSelect.value,[]);
-          }
-          function uploadNextPhoto(){
-            if(photoIndex>=photosToUpload.length){
-              saveMetadata();
-              return;
-            }
-            const photo=photosToUpload[photoIndex];
-            save.textContent="UPLOAD FOTO "+(photoIndex+1)+"/"+photosToUpload.length+"...";
-            google.script.run.withSuccessHandler(function(res){
-              if(!res||!res.success){
-                failSave(res&&res.message?res.message:"Upload foto "+photo.slot+" gagal.");
-                return;
-              }
-              photoIndex++;
-              uploadNextPhoto();
-            }).withFailureHandler(function(err){
-              failSave("Upload foto "+photo.slot+" gagal: "+(err&&err.message?err.message:err));
-            }).uploadBastCustomerScanPhotoChunks(currentToken,keyReservasi,photo.slot,photo.dataUrl,photo.originalName);
-          }
-
-          if(photosToUpload.length){
-            save.textContent="MENYIAPKAN UPLOAD FOTO...";
-            uploadNextPhoto();
-          }else{
-            saveMetadata();
-          }
+          save.disabled=true;save.textContent="MENYIMPAN DATA DAN FOTO...";
+          google.script.run.withSuccessHandler(function(res){
+            save.disabled=false;save.textContent="SIMPAN";
+            if(res&&res.success){showToast(res.message||"Data dan foto berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}
+            else showToast(res&&res.message?res.message:"Gagal menyimpan data BAST.");
+          }).withFailureHandler(function(err){
+            save.disabled=false;save.textContent="SIMPAN";
+            showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));
+          }).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),"",statusSelect.value,pendingPhotos);
         };
         saveSection.appendChild(save);
       }
