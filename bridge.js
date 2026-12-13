@@ -97,7 +97,35 @@
                 keyReservasi: keyReservasi, scanSlot: scanSlot,
                 totalChunks: totalChunks, originalName: originalName
               });
-              createRunner(successHandler, failureHandler).getBastPhotoUploadStatus(token, uploadId);
+
+              // POST memakai no-cors: hasil final dibaca melalui endpoint status.
+              // Beri waktu GAS menyelesaikan proses Drive, lalu polling sampai selesai.
+              const checkStatus = function (attempt) {
+                createRunner(function (result) {
+                  if (result && result.success) {
+                    if (successHandler) successHandler(result);
+                    return;
+                  }
+                  const message = String(result && result.message || "");
+                  const stillProcessing = /belum selesai diproses/i.test(message);
+                  if (stillProcessing && attempt < 40) {
+                    setTimeout(function () { checkStatus(attempt + 1); }, 1200);
+                    return;
+                  }
+                  const error = new Error(message || "Upload foto gagal diproses.");
+                  if (failureHandler) failureHandler(error);
+                  else console.error(error);
+                }, function (error) {
+                  if (attempt < 40) {
+                    setTimeout(function () { checkStatus(attempt + 1); }, 1200);
+                  } else if (failureHandler) {
+                    failureHandler(error);
+                  } else {
+                    console.error(error);
+                  }
+                }).getBastPhotoUploadStatus(token, uploadId);
+              };
+              setTimeout(function () { checkStatus(0); }, 1200);
             })().catch(function (error) {
               if (failureHandler) failureHandler(error);
               else console.error(error);
