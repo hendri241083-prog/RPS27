@@ -5000,20 +5000,121 @@ function previewProfilePhoto(input) {
       if(!isSaved){
         const saveSection=section("PENYIMPANAN DATA","Data petugas, status, dan foto pilihan akan disimpan dalam satu proses.");
         const save=make("button","bast-save-btn","SIMPAN");save.type="button";
-        save.onclick=function(){
-          if(!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
-          const statusSelect=form.querySelector("select");
-          if(!statusSelect||!statusSelect.value){showToast("Pilih STATUS 2 terlebih dahulu.");if(statusSelect)statusSelect.focus();return;}
-          save.disabled=true;save.textContent="MENYIMPAN DATA DAN FOTO...";
-          google.script.run.withSuccessHandler(function(res){
-            save.disabled=false;save.textContent="SIMPAN";
-            if(res&&res.success){showToast(res.message||"Data dan foto berhasil disimpan.");searchCustomMenu("BAST_FOR_CUSTOMER");}
-            else showToast(res&&res.message?res.message:"Gagal menyimpan data BAST.");
-          }).withFailureHandler(function(err){
-            save.disabled=false;save.textContent="SIMPAN";
-            showToast("Gagal menyimpan: "+(err&&err.message?err.message:err));
-          }).saveBastCustomerData(currentToken,get(v,"Key Reservasi"),"",statusSelect.value,pendingPhotos);
-        };
+        
+save.onclick = function () {
+  if (!pdcName) {
+    showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");
+    return;
+  }
+
+  const statusSelect = form.querySelector("select");
+
+  if (!statusSelect || !statusSelect.value) {
+    showToast("Pilih STATUS 2 terlebih dahulu.");
+    if (statusSelect) statusSelect.focus();
+    return;
+  }
+
+  const keyReservasi = String(get(v, "Key Reservasi") || "").trim();
+
+  if (!keyReservasi) {
+    showToast("Key Reservasi tidak ditemukan.");
+    return;
+  }
+
+  // Urutkan foto berdasarkan nomor SCAN.
+  const photos = pendingPhotos.slice().sort(function (a, b) {
+    return Number(a.slot) - Number(b.slot);
+  });
+
+  save.disabled = true;
+
+  function gagalSimpan(message) {
+    save.disabled = false;
+    save.textContent = "SIMPAN";
+    showToast(message);
+  }
+
+  // Simpan data BAST setelah seluruh foto berhasil diunggah.
+  function simpanDataBast() {
+    save.textContent = "MENYIMPAN DATA BAST...";
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        save.disabled = false;
+        save.textContent = "SIMPAN";
+
+        if (res && res.success) {
+          showToast(res.message || "Data BAST dan seluruh foto berhasil disimpan.");
+          searchCustomMenu("BAST_FOR_CUSTOMER");
+        } else {
+          showToast(res && res.message
+            ? res.message
+            : "Gagal menyimpan data BAST.");
+        }
+      })
+      .withFailureHandler(function (err) {
+        gagalSimpan("Gagal menyimpan data BAST: " +
+          (err && err.message ? err.message : err));
+      })
+      .saveBastCustomerData(
+        currentToken,
+        keyReservasi,
+        "",
+        statusSelect.value,
+        []
+      );
+  }
+
+  // Upload foto satu per satu secara otomatis.
+  function uploadFotoBerikutnya(index) {
+    if (index >= photos.length) {
+      simpanDataBast();
+      return;
+    }
+
+    const photo = photos[index];
+
+    save.textContent =
+      "UPLOAD FOTO SCAN " + photo.slot +
+      " (" + (index + 1) + "/" + photos.length + ")...";
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.success) {
+          gagalSimpan(
+            res && res.message
+              ? res.message
+              : "Upload foto SCAN " + photo.slot + " gagal."
+          );
+          return;
+        }
+
+        // Lanjut ke foto berikutnya setelah foto ini selesai.
+        uploadFotoBerikutnya(index + 1);
+      })
+      .withFailureHandler(function (err) {
+        gagalSimpan(
+          "Upload foto SCAN " + photo.slot + " gagal: " +
+          (err && err.message ? err.message : err)
+        );
+      })
+      .uploadBastCustomerScanPhotoChunks(
+        currentToken,
+        keyReservasi,
+        photo.slot,
+        photo.dataUrl,
+        photo.originalName
+      );
+  }
+
+  if (photos.length > 0) {
+    uploadFotoBerikutnya(0);
+  } else {
+    simpanDataBast();
+  }
+};
+
         saveSection.appendChild(save);
       }
       card.appendChild(body);container.appendChild(card);
