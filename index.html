@@ -2435,233 +2435,6 @@ body {
     }
   }
 </style>
-
-<!-- RPS27 BLACK PREMIUM / GOLD EDITION
-     Theme-only override. Existing HTML, JavaScript, IDs and event handlers are preserved. -->
-<style id="rps27-black-premium-theme">
-:root {
-  --yellow:#D7B56D !important;
-  --yellow-deep:#A9823B !important;
-  --blue:#D7B56D !important;
-  --ink:#F2E9D8 !important;
-  --rps-bg:#090A0C;
-  --rps-panel:#141619;
-  --rps-panel-2:#1B1E22;
-  --rps-border:rgba(215,181,109,.24);
-  --rps-gold:#D7B56D;
-  --rps-gold-light:#F4DDA7;
-  --rps-text:#F4F1EA;
-  --rps-muted:#A7A29A;
-}
-html,body {
-  background:var(--rps-bg) !important;
-  color:var(--rps-text) !important;
-}
-body { background:radial-gradient(ellipse at 50% -15%,#292319 0%,#101114 42%,#08090B 100%) !important; }
-.app { background:transparent !important; color:var(--rps-text) !important; }
-.content { color:var(--rps-text); }
-
-/* Login, registration and general panels */
-.card,#loginPage,#registerPage,#waitingPage,
-.dashboard-menu,.monitoring-card,
-#requestListPanel,#requestSupplyPanel,#stockPanel,#trackingPanel,#reportPanel,#profilePanel,
-#mainMenuPanel,.rps-notification-panel,.rps-sms-card,
-.rps-modal,.modal-content,.popup-content,.dialog-content {
-  background:linear-gradient(155deg,#1B1D21 0%,#111316 58%,#0D0F11 100%) !important;
-  color:var(--rps-text) !important;
-  border:1px solid var(--rps-border) !important;
-  box-shadow:0 12px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.035) !important;
-}
-.card { border-radius:18px; }
-h1,h2,h3,h4,.dashboard-menu h2,.monitoring-title strong,
-.rps-brand-lockup strong,.rps-account-mini strong { color:var(--rps-gold-light) !important; }
-p,.sub,.rps-brand-lockup small,.rps-account-mini small,
-.menu-copy small,.rps-notification-item p,.rps-notification-empty { color:var(--rps-muted) !important; }
-label { color:#D8CBAF !important; }
-
-/* Premium fixed header and identity */
-.rps-topbar {
-  background:linear-gradient(110deg,#090A0C 0%,#1C1A16 52%,#090A0C 100%) !important;
-  border-bottom:1px solid rgba(215,181,109,.42) !important;
-  box-shadow:0 7px 24px rgba(0,0,0,.58),0 1px 0 rgba(255,255,255,.035) inset !important;
-}
-.rps-brand-lockup { color:var(--rps-gold-light) !important; }
-.rps-logo-mark {
-  color:#17130B !important;
-  background:linear-gradient(145deg,#F8E5B5 0%,#D7B56D 42%,#8E6B30 100%) !important;
-  border:1px solid #F2D99D !important;
-  box-shadow:0 4px 15px rgba(215,181,109,.28),inset 0 1px 2px rgba(255,255,255,.65) !important;
-}
-.rps-account-mini,.rps-account-role { color:var(--rps-gold-light) !important; }
-.rps-account-role { background:linear-gradient(135deg,#A9823B,#E5C77F) !important; color:#17130B !important; }
-.rps-top-actions span,.rps-notification-button {
-  background:linear-gradient(145deg,#29251D,#111214) !important;
-  color:var(--rps-gold-light) !important;
-  border:1px solid rgba(215,181,109,.35) !important;
-}
-.rps-dashboard-avatar { border-color:var(--rps-gold) !important; box-shadow:0 0 0 2px rgba(215,181,109,.14),0 4px 12px #000 !important; }
-
-/* Hero and promotional banner */
-.rps-home-hero {
-  background:linear-gradient(145deg,#171717 0%,#252018 48%,#101113 100%) !important;
-  border:1px solid rgba(215,181,109,.22) !important;
-  box-shadow:0 10px 28px rgba(0,0,0,.4) !important;
-}
-.rps-promo-banner {
-  background:linear-gradient(115deg,#171717 0%,#302719 48%,#111214 100%) !important;
-  border:1px solid rgba(215,181,109,.45) !important;
-  box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08) !important;
-}
-.rps-promo-copy strong,.rps-promo-kicker { color:var(--rps-gold-light) !important; }
-.rps-promo-copy small { color:#E0D7C5 !important; }
-.rps-banner-tag { background:linear-gradient(135deg,#F4DDA7,#B78D45) !important; color:#17130B !important; }
-.rps-banner-shade { background:linear-gradient(90deg,rgba(8,9,11,.9) 0%,rgba(8,9,11,.64) 43%,rgba(8,9,11,.12) 100%) !important; }
-.rps-banner-dot.active { background:var(--rps-gold-light) !important; }
-
-/* Menu tiles: black glass with raised gold icon medallions */
-.dashboard-menu { background:linear-gradient(160deg,#181A1D,#0E1012) !important; }
-.menu-item {
-  background:linear-gradient(145deg,#24272B 0%,#17191C 58%,#101113 100%) !important;
-  border:1px solid rgba(215,181,109,.27) !important;
-  color:var(--rps-text) !important;
-  box-shadow:0 4px 0 #08090A,0 9px 18px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.07) !important;
-}
-.menu-item::before { background:radial-gradient(circle,rgba(215,181,109,.18),rgba(215,181,109,0)) !important; }
-.menu-item strong,.menu-copy strong { color:#F1E7D2 !important; }
-.menu-icon,.menu-item:nth-child(2) .menu-icon,.menu-item:nth-child(3) .menu-icon,.menu-item:nth-child(4) .menu-icon {
-  color:#211A0D !important;
-  background:linear-gradient(145deg,#F7E6B9 0%,#D7B56D 45%,#8F6C32 100%) !important;
-  border:1px solid rgba(255,239,196,.9) !important;
-  box-shadow:inset 3px 3px 7px rgba(255,255,255,.65),inset -4px -5px 9px rgba(91,60,13,.3),0 7px 15px rgba(0,0,0,.5),0 0 13px rgba(215,181,109,.12) !important;
-}
-.menu-arrow { color:var(--rps-gold) !important; }
-.menu-item.clickable:active { box-shadow:0 1px 0 #08090A,0 3px 8px rgba(0,0,0,.4) !important; }
-
-/* Monitoring retains operational meaning; frame receives premium treatment */
-.monitoring-card {
-  background:linear-gradient(135deg,#242018 0%,#17191C 55%,#0D0F11 100%) !important;
-  border:1px solid rgba(215,181,109,.4) !important;
-}
-.monitoring-title small { color:var(--rps-gold-light) !important; }
-.monitoring-slide { background:rgba(255,255,255,.055) !important; border-color:rgba(215,181,109,.2) !important; }
-.status-number { color:var(--rps-gold-light) !important; }
-.monitoring-dot.active { background:var(--rps-gold) !important; }
-
-/* Forms and controls */
-input,select,textarea {
-  background:#0D0F12 !important;
-  color:#F4F1EA !important;
-  border:1px solid rgba(215,181,109,.28) !important;
-  box-shadow:inset 0 2px 5px rgba(0,0,0,.35) !important;
-}
-input::placeholder,textarea::placeholder { color:#77736B !important; }
-input:focus,select:focus,textarea:focus { border-color:var(--rps-gold) !important; box-shadow:0 0 0 3px rgba(215,181,109,.13) !important; }
-button,.main-btn,.rps-sms-ok {
-  background:linear-gradient(135deg,#F1D99E 0%,#D0AA5E 48%,#9B7536 100%) !important;
-  color:#17130B !important;
-  border:1px solid rgba(255,239,196,.45) !important;
-  box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.4) !important;
-}
-button.secondary,.secondary { background:linear-gradient(145deg,#30343A,#1A1D21) !important; color:#E8D7B5 !important; border:1px solid rgba(215,181,109,.25) !important; }
-button.danger,.danger { background:linear-gradient(145deg,#762D30,#481C20) !important; color:#FFE5E5 !important; border-color:rgba(255,120,120,.3) !important; }
-.link { color:var(--rps-gold-light) !important; }
-
-/* Tables, search, navigation and notification surfaces */
-table,thead,tbody,tr,th,td { border-color:rgba(215,181,109,.18) !important; }
-th { background:#28231A !important; color:#F0D99F !important; }
-td { color:#E7E2D8 !important; }
-.rps-search-wrap { background:#111316 !important; border-color:rgba(215,181,109,.3) !important; box-shadow:inset 0 1px 5px rgba(0,0,0,.4) !important; }
-.rps-search-wrap span { color:var(--rps-gold) !important; }
-.rps-search-wrap input { background:transparent !important; }
-.rps-bottom-nav {
-  background:linear-gradient(100deg,#090A0C,#1D1A14,#090A0C) !important;
-  border-top:1px solid rgba(215,181,109,.42) !important;
-  box-shadow:0 -7px 22px rgba(0,0,0,.55) !important;
-}
-.rps-bottom-nav button { background:transparent !important; color:#A7A29A !important; box-shadow:none !important; border:0 !important; }
-.rps-bottom-nav button.active,.rps-bottom-nav button.active span { color:var(--rps-gold-light) !important; }
-.rps-notification-panel { background:#141619 !important; }
-.rps-notification-heading,.rps-notification-footer { background:#202126 !important; color:var(--rps-gold-light) !important; border-color:var(--rps-border) !important; }
-.rps-notification-heading button { background:transparent !important; color:var(--rps-gold-light) !important; box-shadow:none !important; }
-.rps-notification-item { border-color:rgba(215,181,109,.13) !important; }
-.rps-notification-item.unread { background:#282319 !important; border-left-color:var(--rps-gold) !important; }
-.rps-notification-item strong { color:#F1E7D2 !important; }
-.rps-notification-footer button { background:linear-gradient(135deg,#F1D99E,#A9823B) !important; color:#17130B !important; }
-.rps-sms-card { background:#141619 !important; color:var(--rps-text) !important; }
-.rps-sms-top { background:linear-gradient(120deg,#292319,#111316) !important; color:var(--rps-gold-light) !important; }
-.rps-sms-body p { color:#E4DED2 !important; }
-.rps-sms-footer { background:#1C1E22 !important; border-color:var(--rps-border) !important; }
-
-/* Keep semantic feedback/status colors legible and unchanged */
-.success { background:#123323 !important; color:#A7F3C5 !important; }
-.error { background:#421D22 !important; color:#FFC1C7 !important; }
-.badge,.status-badge,[class*="status-"] { text-shadow:none; }
-
-/* Reduce excessive movement and respect device accessibility preferences */
-.menu-item,.menu-icon,.rps-promo-banner,.card,.rps-topbar,.rps-bottom-nav { transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .18s ease !important; }
-@media (prefers-reduced-motion:reduce) {
-  *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
-}
-</style>
-
-<style id="rps27-ios-inspired-theme">
-/* RPS27 — iOS-inspired clean glass theme (visual layer only) */
-:root{
-  --ios-bg:#F2F2F7 !important;
-  --ios-card:rgba(255,255,255,.88);
-  --ios-blue:#007AFF;
-  --ios-text:#1C1C1E;
-  --ios-muted:#8E8E93;
-  --ios-line:rgba(60,60,67,.12);
-  --ios-shadow:0 8px 26px rgba(31,41,55,.075);
-  --yellow:#007AFF !important;
-  --yellow-deep:#0066D6 !important;
-  --blue:#007AFF !important;
-  --ink:#1C1C1E !important;
-}
-html,body{background:var(--ios-bg)!important;color:var(--ios-text)!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Arial,sans-serif!important}
-body{background:linear-gradient(180deg,#E8F1FF 0,#F2F2F7 280px,#F2F2F7 100%)!important}
-.app{background:transparent!important;color:var(--ios-text)!important}
-.rps-topbar{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(22px) saturate(180%)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;border-bottom:1px solid rgba(255,255,255,.7)!important;box-shadow:0 4px 18px rgba(31,41,55,.06)!important}
-.rps-brand-lockup{color:#1C1C1E!important}
-.rps-logo-mark{background:linear-gradient(145deg,#1687FF,#0063D9)!important;color:#fff!important;border-radius:13px!important;box-shadow:0 5px 12px rgba(0,122,255,.24)!important}
-.rps-brand-lockup strong{color:#1C1C1E!important;letter-spacing:-.25px}
-.rps-brand-lockup small{color:#8E8E93!important}
-.rps-top-actions span,.rps-notification-button{background:rgba(0,122,255,.09)!important;color:#007AFF!important;border:1px solid rgba(0,122,255,.08)!important}
-.rps-home-hero{background:linear-gradient(135deg,#E7F1FF,#F7FAFF)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:0 0 26px 26px!important;box-shadow:0 8px 24px rgba(0,80,170,.07)!important;color:#1C1C1E!important}
-.rps-home-hero h1,.rps-home-hero h2,.rps-home-hero strong,.rps-home-hero p{color:#1C1C1E!important}
-.card,.menu-item,.monitoring-card,.request-supply-hero,.stock-search-card,.confirm-card,.message-detail-card,.profile-edit-card{background:var(--ios-card)!important;color:var(--ios-text)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:20px!important;box-shadow:var(--ios-shadow)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
-.dashboard-menu{gap:12px!important}
-.menu-item{border-radius:19px!important;padding:14px!important;transition:transform .18s ease,box-shadow .18s ease!important}
-.menu-item:active{transform:scale(.975)!important}
-.menu-icon{background:linear-gradient(145deg,#EAF3FF,#DCEBFF)!important;color:#007AFF!important;border-radius:15px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important}
-.menu-copy,.menu-copy strong,.menu-copy span{color:#1C1C1E!important}
-.menu-arrow{color:#8E8E93!important}
-input,select,textarea{background:rgba(255,255,255,.92)!important;color:#1C1C1E!important;border:1px solid var(--ios-line)!important;border-radius:13px!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.025)!important}
-input:focus,select:focus,textarea:focus{border-color:#007AFF!important;box-shadow:0 0 0 3px rgba(0,122,255,.12)!important}
-label{color:#3A3A3C!important}
-button,.main-btn{background:linear-gradient(180deg,#1687FF,#007AFF)!important;color:#fff!important;border-radius:14px!important;box-shadow:0 5px 12px rgba(0,122,255,.18)!important}
-button.secondary,.secondary{background:#E5E5EA!important;color:#007AFF!important;box-shadow:none!important}
-button.danger,.danger{background:#FFE5E5!important;color:#D70015!important;box-shadow:none!important}
-.rps-bottom-nav{background:rgba(255,255,255,.86)!important;backdrop-filter:blur(22px) saturate(180%)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;border-top:1px solid rgba(60,60,67,.12)!important;box-shadow:0 -5px 20px rgba(31,41,55,.045)!important}
-.rps-bottom-nav *{color:#007AFF}
-.dashboard-footer{color:#8E8E93!important}
-.rps-account-mini{color:#1C1C1E!important}
-.rps-account-role{background:#E5F1FF!important;color:#007AFF!important}
-.rps-dashboard-avatar{border:2px solid #fff!important;box-shadow:0 3px 10px rgba(0,0,0,.12)!important}
-.rps-promo-banner{border-radius:20px!important;overflow:hidden!important;box-shadow:var(--ios-shadow)!important}
-.rps-menu-badge{background:#FF3B30!important;color:#fff!important}
-.message{border-radius:14px!important}
-@media(prefers-reduced-motion:reduce){.menu-item{transition:none!important}}
-</style>
-
-<style id="rps-ios-menu-icons">
-.menu-icon.ios-app-icon{width:54px!important;height:54px!important;min-width:54px;border:0!important;border-radius:14px!important;background:linear-gradient(145deg,#fff 0%,color-mix(in srgb,var(--ios-icon-color) 13%,#fff) 100%)!important;box-shadow:0 2px 7px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.95)!important;display:grid!important;place-items:center!important;text-shadow:none!important;overflow:hidden}
-.menu-icon.ios-app-icon::before{content:none!important}
-.menu-icon.ios-app-icon svg{width:29px;height:29px;fill:none;stroke:var(--ios-icon-color);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
-.menu-item{gap:13px}
-@media(max-width:480px){.menu-icon.ios-app-icon{width:50px!important;height:50px!important;min-width:50px}.menu-icon.ios-app-icon svg{width:27px;height:27px}}
-</style>
 </head>
 
 <body>
@@ -3093,34 +2866,37 @@ button.danger,.danger{background:#FFE5E5!important;color:#D70015!important;box-s
 
         <div class="menu">
           <div class="menu-item clickable" data-menu-search="request supply request pengajuan" data-rps-menu="REQUEST_SUPPLY" onclick="openRequestSupply()">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#34C759"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/> <path d="M5 2.8h14A2.2 2.2 0 0 1 21.2 5v14a2.2 2.2 0 0 1-2.2 2.2H5A2.2 2.2 0 0 1 2.8 19V5A2.2 2.2 0 0 1 5 2.8Z"/></svg></div><small>Pengajuan sparepart</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">▤</div><div class="menu-copy"><strong>Request Supply</strong><small>Pengajuan sparepart</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="cek stock stok" data-rps-menu="CEK_STOCK" onclick="openStock()">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#007AFF"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 8.5 4.6v9.2L12 21.2l-8.5-4.6V7.4L12 2.8Z"/><path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2v8.5"/></svg></div><small>Cek ketersediaan</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">▣</div><div class="menu-copy"><strong>Cek Stock</strong><small>Cek ketersediaan</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="tracking proses" data-rps-menu="TRACKING_PROSES" onclick="openTracking()">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#FF9500"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.8 5.5h11.5v11H2.8zM14.3 9h4l3 3.2v4.3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><small>Pantau proses supply</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">🚚</div><div class="menu-copy"><strong>Tracking Proses</strong><small>Pantau proses supply</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="reporting supply" data-rps-menu="REPORTING_SUPPLY" onclick="openReportSupply()">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#5856D6"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></div><small>Laporan proses supply</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">▦</div><div class="menu-copy"><strong>Reporting Supply</strong><small>Laporan proses supply</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="doc bast posting" data-rps-menu="DOC_BAST_POSTING" onclick="openCustomDataPanel('DOC_BAST_POSTING')">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#007AFF"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 2.8h8l4 4V21H6z"/><path d="M14 2.8V7h4M9 12h6M9 16h6"/></svg></div><small>Pencarian Key RSV</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">▥</div><div class="menu-copy"><strong>DOC BAST Posting</strong><small>Pencarian Key RSV</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="arsip scan doc" data-rps-menu="ARSIP_SCAN_DOC" onclick="openCustomDataPanel('ARSIP_SCAN_DOC')">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#AF52DE"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v4H3zM5 10v10h14V10M9 14h6"/></svg></div><small>Pencarian NOMOR RSV</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">⌁</div><div class="menu-copy"><strong>Arsip Scan Doc</strong><small>Pencarian NOMOR RSV</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="doc scan whs" data-rps-menu="DOC_SCAN_WHS" onclick="openCustomDataPanel('DOC_SCAN_WHS')">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#00A3A3"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3M7 12h10"/></svg></div><small>Lima kolom DOCUMENT SCAN</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">▧</div><div class="menu-copy"><strong>Doc SCAN WHS</strong><small>Lima kolom DOCUMENT SCAN</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="bast for customer" data-rps-menu="BAST_FOR_CUSTOMER" onclick="openCustomDataPanel('BAST_FOR_CUSTOMER')">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#FF2D55"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></div><small>Data BAST berdasarkan Key Reservasi</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">♙</div><div class="menu-copy"><strong>BAST for Customer</strong><small>Data BAST berdasarkan Key Reservasi</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="reporting supply whs" data-rps-menu="REPORTING_SUPPLY_WHS" onclick="openCustomDataPanel('REPORTING_SUPPLY_WHS')">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#5856D6"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V12M10 20V4M16 20v-9M22 20H2"/></svg></div><small>Data Recotan WHS New</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">▦</div><div class="menu-copy"><strong>Reporting Supply WHS</strong><small>Data Recotan WHS New</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="pesan inbox pesan masuk" data-rps-menu="PESAN" onclick="openMessageInbox()">
-            <div class="menu-icon ios-app-icon" style="--ios-icon-color:#34C759"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4H5a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-3"/><rect x="8" y="2.5" width="6" height="4" rx="1.2"/><path d="m7.5 13 2.5 2.5 5-5"/></svg></div><small>Tabel Monitoring Proses</small></div><span class="menu-arrow">›</span>
+            <div class="menu-icon">✉</div><div class="menu-copy"><strong>Pesan <span id="messageInboxBadge" class="rps-menu-badge hidden">0</span></strong><small>Semua pesan masuk</small></div><span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item clickable" data-menu-search="proses cop tabel monitoring" data-rps-menu="PROSES_COP" onclick="openCopMonitoring()">
+            <div class="menu-icon">▤</div><div class="menu-copy"><strong>Proses COP</strong><small>Tabel Monitoring Proses</small></div><span class="menu-arrow">›</span>
           </div>
         </div>
       </div>
