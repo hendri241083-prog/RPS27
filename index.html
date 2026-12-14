@@ -4899,7 +4899,7 @@ function previewProfilePhoto(input) {
         pdc:get(v,"PDC Name"),date:get(v,"Date"),time:get(v,"Time"),status:get(v,"Status 2")
       };
       const isSaved=!!(savedValues.pdc||savedValues.date||savedValues.time||savedValues.status);
-      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data petugas dan waktu tetap terkunci. STATUS 2 dapat diperbarui sesuai kebutuhan.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
+      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data petugas, waktu, dan status tetap terkunci. Hanya foto dokumentasi yang dapat diganti.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
       const form=make("div","bast-edit-grid");
       function addReadonly(target,label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));target.appendChild(wrap);}
       const pdcName=currentUser&&currentUser.nama?String(currentUser.nama).trim():"";
@@ -4913,40 +4913,36 @@ function previewProfilePhoto(input) {
         addReadonly(form,"TIME","Otomatis saat simpan");
       }
 
-      // STATUS 2 tetap berupa pilihan pada data baru maupun data yang sudah tersimpan.
-      const statusWrap=make("label","bast-edit-field");
-      statusWrap.appendChild(make("span","","STATUS 2"));
-      const status2=document.createElement("select");
-      status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
-      status2.name="STATUS 2";
-      status2.dataset.field="STATUS 2";
-      const placeholder=document.createElement("option");
-      placeholder.value="";
-      placeholder.textContent="Pilih Status 2";
-      status2.appendChild(placeholder);
-      const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
-      statusOptions.forEach(function(option){
-        const opt=document.createElement("option");
-        opt.value=String(option);
-        opt.textContent=String(option);
-        status2.appendChild(opt);
-      });
-      const currentStatus2=get(v,"Status 2");
-      if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){
-        const oldOpt=document.createElement("option");
-        oldOpt.value=currentStatus2;
-        oldOpt.textContent=currentStatus2;
-        status2.appendChild(oldOpt);
+      if(isSaved){
+        addReadonly(form,"STATUS 2",savedValues.status||"-");
+      }else{
+        const statusWrap=make("label","bast-edit-field");
+        statusWrap.appendChild(make("span","","STATUS 2"));
+        const status2=document.createElement("select");
+        status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
+        status2.name="STATUS 2";
+        status2.dataset.field="STATUS 2";
+        const placeholder=document.createElement("option");
+        placeholder.value="";
+        placeholder.textContent="Pilih Status 2";
+        status2.appendChild(placeholder);
+        const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
+        statusOptions.forEach(function(option){
+          const opt=document.createElement("option");
+          opt.value=String(option);
+          opt.textContent=String(option);
+          status2.appendChild(opt);
+        });
+        status2.value="";
+        statusWrap.appendChild(status2);
+        form.appendChild(statusWrap);
       }
-      status2.value=currentStatus2||"";
-      statusWrap.appendChild(status2);
-      form.appendChild(statusWrap);
 
       addReadonly(form,"STATUS 1",get(v,"Status 1")||"-");
       formSection.appendChild(form);
-      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ DATA PETUGAS DAN WAKTU TETAP TERKUNCI — STATUS 2 DAPAT DIPERBARUI."));
+      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ DATA BAST TETAP TERKUNCI — HANYA FOTO DOKUMENTASI YANG DAPAT DIGANTI."));
 
-      const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi yang sudah tersimpan.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
+      const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi dapat diganti. Data BAST lainnya tidak akan diubah.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
       const pendingPhotos=[];
       let scanCount=0;
       headers.forEach(function(h,i){
@@ -4976,7 +4972,7 @@ function previewProfilePhoto(input) {
           wrap.appendChild(make("strong","bast-muted","Belum ada foto"));
         }
 
-        if(!isSaved){
+        {
           const cameraPicker=document.createElement("input");cameraPicker.type="file";cameraPicker.accept="image/*";cameraPicker.setAttribute("capture","environment");cameraPicker.style.display="none";
           const galleryPicker=document.createElement("input");galleryPicker.type="file";galleryPicker.accept="image/*";galleryPicker.style.display="none";
           const choose=make("button","bast-scan-action",valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO");choose.type="button";
@@ -5022,14 +5018,14 @@ function previewProfilePhoto(input) {
   const saveSection=section(
     "PENYIMPANAN DATA",
     isSaved
-      ? "Anda dapat memperbarui STATUS 2 dan mengganti foto BAST. Data lainnya tetap terkunci."
+      ? "Hanya foto yang dipilih ulang akan diperbarui. Data BAST lainnya tetap."
       : "Data petugas, status, dan foto pilihan akan disimpan dalam satu proses."
   );
 
   const save=make(
     "button",
     "bast-save-btn",
-    isSaved ? "EDIT UPDATE" : "SIMPAN"
+    isSaved ? "SIMPAN FOTO" : "SIMPAN"
   );
   save.type="button";
         
@@ -5040,12 +5036,11 @@ save.onclick = function () {
   }
 
   const statusSelect = form.querySelector('select[data-field="STATUS 2"]');
-
-if (!statusSelect || !statusSelect.value) {
-  showToast("Pilih STATUS 2 terlebih dahulu.");
-  if (statusSelect) statusSelect.focus();
-  return;
-}
+  if (!isSaved && (!statusSelect || !statusSelect.value)) {
+    showToast("Pilih STATUS 2 terlebih dahulu.");
+    if (statusSelect) statusSelect.focus();
+    return;
+  }
 
   const keyReservasi = String(get(v, "Key Reservasi") || "").trim();
 
@@ -5063,12 +5058,19 @@ if (!statusSelect || !statusSelect.value) {
 
   function gagalSimpan(message) {
     save.disabled = false;
-    save.textContent = "SIMPAN";
+    save.textContent = isSaved ? "SIMPAN FOTO" : "SIMPAN";
     showToast(message);
   }
 
   // Simpan data BAST setelah seluruh foto berhasil diunggah.
   function simpanDataBast() {
+    if (isSaved) {
+      save.disabled = false;
+      save.textContent = "EDIT FOTO";
+      showToast("Foto berhasil diperbarui. Data BAST lainnya tidak diubah.");
+      searchCustomMenu("BAST_FOR_CUSTOMER");
+      return;
+    }
     save.textContent = "MENYIMPAN DATA BAST...";
 
     google.script.run
@@ -5142,6 +5144,10 @@ if (!statusSelect || !statusSelect.value) {
 
   if (photos.length > 0) {
     uploadFotoBerikutnya(0);
+  } else if (isSaved) {
+    save.disabled = false;
+    save.textContent = "EDIT FOTO";
+    showToast("Pilih foto yang ingin diganti terlebih dahulu.");
   } else {
     simpanDataBast();
   }
