@@ -4899,7 +4899,7 @@ function previewProfilePhoto(input) {
         pdc:get(v,"PDC Name"),date:get(v,"Date"),time:get(v,"Time"),status:get(v,"Status 2")
       };
       const isSaved=!!(savedValues.pdc||savedValues.date||savedValues.time||savedValues.status);
-      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data sudah disimpan oleh tim WHS. Informasi ditampilkan sebagai baca-saja.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
+      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data petugas dan waktu tetap terkunci. STATUS 2 dapat diperbarui sesuai kebutuhan.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
       const form=make("div","bast-edit-grid");
       function addReadonly(target,label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));target.appendChild(wrap);}
       const pdcName=currentUser&&currentUser.nama?String(currentUser.nama).trim():"";
@@ -4907,23 +4907,44 @@ function previewProfilePhoto(input) {
         addReadonly(form,"PDC NAME",savedValues.pdc);
         addReadonly(form,"DATE",savedValues.date);
         addReadonly(form,"TIME",savedValues.time);
-        addReadonly(form,"STATUS 2",savedValues.status);
       }else{
         addReadonly(form,"PDC NAME",pdcName||"Nama akun tidak tersedia");
         addReadonly(form,"DATE","Otomatis saat simpan");
         addReadonly(form,"TIME","Otomatis saat simpan");
-        const statusWrap=make("label","bast-edit-field");statusWrap.appendChild(make("span","","STATUS 2"));
-        const status2=document.createElement("select");status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
-        const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Pilih Status 2";status2.appendChild(placeholder);
-        const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
-        statusOptions.forEach(function(option){const opt=document.createElement("option");opt.value=String(option);opt.textContent=String(option);status2.appendChild(opt);});
-        const currentStatus2=get(v,"Status 2");
-        if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){const oldOpt=document.createElement("option");oldOpt.value=currentStatus2;oldOpt.textContent=currentStatus2;status2.appendChild(oldOpt);}
-        status2.value=currentStatus2||"";statusWrap.appendChild(status2);form.appendChild(statusWrap);
       }
+
+      // STATUS 2 tetap berupa pilihan pada data baru maupun data yang sudah tersimpan.
+      const statusWrap=make("label","bast-edit-field");
+      statusWrap.appendChild(make("span","","STATUS 2"));
+      const status2=document.createElement("select");
+      status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
+      status2.name="STATUS 2";
+      status2.dataset.field="STATUS 2";
+      const placeholder=document.createElement("option");
+      placeholder.value="";
+      placeholder.textContent="Pilih Status 2";
+      status2.appendChild(placeholder);
+      const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
+      statusOptions.forEach(function(option){
+        const opt=document.createElement("option");
+        opt.value=String(option);
+        opt.textContent=String(option);
+        status2.appendChild(opt);
+      });
+      const currentStatus2=get(v,"Status 2");
+      if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){
+        const oldOpt=document.createElement("option");
+        oldOpt.value=currentStatus2;
+        oldOpt.textContent=currentStatus2;
+        status2.appendChild(oldOpt);
+      }
+      status2.value=currentStatus2||"";
+      statusWrap.appendChild(status2);
+      form.appendChild(statusWrap);
+
       addReadonly(form,"STATUS 1",get(v,"Status 1")||"-");
       formSection.appendChild(form);
-      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ UPDATE WHS SUDAH TERSIMPAN — DATA TIDAK DAPAT DIUBAH LAGI."));
+      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ DATA PETUGAS DAN WAKTU TETAP TERKUNCI — STATUS 2 DAPAT DIPERBARUI."));
 
       const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi yang sudah tersimpan.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
       const pendingPhotos=[];
@@ -5018,12 +5039,7 @@ save.onclick = function () {
     return;
   }
 
-  const statusSelect = Array.from(form.querySelectorAll("select"))
-  .find(function(el) {
-    return el.dataset.field === "STATUS 2" ||
-           el.name === "STATUS 2" ||
-           el.id === "status2";
-  });
+  const statusSelect = form.querySelector('select[data-field="STATUS 2"]');
 
 if (!statusSelect || !statusSelect.value) {
   showToast("Pilih STATUS 2 terlebih dahulu.");
