@@ -4997,9 +4997,20 @@ function previewProfilePhoto(input) {
       });
       if(!scanCount)scanSection.appendChild(make("p","bast-muted","Lima kolom DOCUMENT SCAN belum tersedia."));
 
-      if(!isSaved){
-        const saveSection=section("PENYIMPANAN DATA","Data petugas, status, dan foto pilihan akan disimpan dalam satu proses.");
-        const save=make("button","bast-save-btn","SIMPAN");save.type="button";
+      {
+  const saveSection=section(
+    "PENYIMPANAN DATA",
+    isSaved
+      ? "Anda dapat memperbarui STATUS 2 dan mengganti foto BAST. Data lainnya tetap terkunci."
+      : "Data petugas, status, dan foto pilihan akan disimpan dalam satu proses."
+  );
+
+  const save=make(
+    "button",
+    "bast-save-btn",
+    isSaved ? "EDIT UPDATE" : "SIMPAN"
+  );
+  save.type="button";
         
 save.onclick = function () {
   if (!pdcName) {
