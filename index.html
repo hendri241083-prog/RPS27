@@ -5018,13 +5018,18 @@ save.onclick = function () {
     return;
   }
 
-  const statusSelect = form.querySelector("select");
+  const statusSelect = Array.from(form.querySelectorAll("select"))
+  .find(function(el) {
+    return el.dataset.field === "STATUS 2" ||
+           el.name === "STATUS 2" ||
+           el.id === "status2";
+  });
 
-  if (!statusSelect || !statusSelect.value) {
-    showToast("Pilih STATUS 2 terlebih dahulu.");
-    if (statusSelect) statusSelect.focus();
-    return;
-  }
+if (!statusSelect || !statusSelect.value) {
+  showToast("Pilih STATUS 2 terlebih dahulu.");
+  if (statusSelect) statusSelect.focus();
+  return;
+}
 
   const keyReservasi = String(get(v, "Key Reservasi") || "").trim();
 
