@@ -2438,11 +2438,24 @@ function finalizeBastPhotoUpload_(data) {
 
     var folder = getBastPhotoTempFolder_();
     var chunks = new Array(total);
-    for (var i = 0; i < total; i++) {
-      var chunkName = uploadId + "_" + ("000" + i).slice(-3) + ".txt";
-      var chunkFiles = folder.getFilesByName(chunkName);
-      if (chunkFiles.hasNext()) chunks[i] = chunkFiles.next();
-      if (!chunks[i]) throw new Error("Potongan foto " + (i + 1) + " belum diterima. Silakan upload ulang.");
+
+    // POST no-cors dari browser tidak menunggu Apps Script selesai menulis file.
+    // Tunggu sebentar dan ulangi pencarian agar finalisasi tidak mendahului chunk terakhir.
+    var missing = [];
+    for (var attempt = 0; attempt < 12; attempt++) {
+      missing = [];
+      for (var i = 0; i < total; i++) {
+        if (chunks[i]) continue;
+        var chunkName = uploadId + "_" + ("000" + i).slice(-3) + ".txt";
+        var chunkFiles = folder.getFilesByName(chunkName);
+        if (chunkFiles.hasNext()) chunks[i] = chunkFiles.next();
+        else missing.push(i + 1);
+      }
+      if (!missing.length) break;
+      Utilities.sleep(750);
+    }
+    if (missing.length) {
+      throw new Error("Potongan foto belum lengkap (bagian " + missing.join(", ") + "). Silakan coba simpan foto kembali.");
     }
 
     var base64 = "";
@@ -2461,9 +2474,14 @@ function finalizeBastPhotoUpload_(data) {
     var safeKey = key.replace(/[^a-zA-Z0-9_-]/g, "_");
     var blob = Utilities.newBlob(bytes, "image/jpeg", "BAST_" + safeKey + "_SCAN_FOTO_" + slot + "_" + new Date().getTime() + ".jpg");
     var file = getBastScanFolder_().createFile(blob);
-    sh.getRange(found.getRow(), scanCols[slot - 1]).setValue(file.getUrl());
+    var targetCell = sh.getRange(found.getRow(), scanCols[slot - 1]);
+    targetCell.setValue(file.getUrl());
+    SpreadsheetApp.flush();
+    if (String(targetCell.getValue() || "") !== file.getUrl()) {
+      throw new Error("Foto sudah masuk Drive, tetapi pencatatan URL pada MONITORING gagal. Silakan ulangi simpan Slot " + slot + ".");
+    }
     try { logActivity(user.userId, "BAST CUSTOMER SCAN FOTO", "Upload/ganti SCAN FOTO " + slot + " untuk " + key); } catch (logErr) {}
-    var result = response(true, "SCAN FOTO " + slot + " berhasil disimpan.", {slot: slot, url: file.getUrl(), fileId: file.getId()});
+    var result = response(true, "Foto Slot " + slot + " berhasil disimpan ke Drive dan tercatat pada MONITORING.", {slot: slot, url: file.getUrl(), fileId: file.getId(), row: found.getRow()});
     cache.put(statusKey, JSON.stringify(result), 21600);
     chunks.forEach(function(cf) { try { cf.setTrashed(true); } catch (delErr) {} });
     return result;
