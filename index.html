@@ -2406,7 +2406,23 @@ body {
 .new-feed-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#8290A0;font-size:9px;margin-bottom:9px}
 .new-feed-tag{background:#FFF4C2;color:#795D00;border-radius:20px;padding:5px 8px;font-weight:900}
 .new-feed-item>strong{font-size:12px;color:#18344D}
+.new-feed-ad{border:1px solid #F1C45B;background:linear-gradient(135deg,#FFFDF5,#FFF7DF)}
+.new-feed-ad .new-feed-tag{background:#FCE7A6;color:#754B00}
 .new-feed-item p{font-size:12px;line-height:1.65;color:#526477;white-space:normal;overflow-wrap:anywhere;margin:7px 0 0}
+
+
+/* KARTU IKLAN DUMMY NEW FEED - visual banner dan selingan antar posting */
+.new-feed-ad{overflow:hidden;border:1px solid #edcf79!important;background:#fffdf6!important;padding:0!important}
+.new-feed-ad-visual{min-height:145px;padding:17px 16px 15px;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;background:radial-gradient(circle at 82% 30%,rgba(255,255,255,.9) 0 12%,transparent 13%),linear-gradient(120deg,#102e4d,#17649a 62%,#e7b83d);color:#fff;position:relative}
+.new-feed-ad-mark{font-size:9px;letter-spacing:1.1px;font-weight:900;color:#ffe69a;background:rgba(0,0,0,.2);padding:5px 8px;border-radius:20px}
+.new-feed-ad-emoji{position:absolute;right:22px;top:34px;font-size:54px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.2))}
+.new-feed-ad-visual strong{font-size:16px;letter-spacing:.5px;max-width:72%;margin-top:8px;color:#fff}
+.new-feed-ad-visual small{font-size:10px;color:#e6f2ff;max-width:72%}
+.new-feed-ad>.new-feed-meta,.new-feed-ad>strong,.new-feed-ad>p,.new-feed-ad>.new-feed-photo{margin-left:13px;margin-right:13px}
+.new-feed-ad>.new-feed-meta{margin-top:12px}
+.new-feed-ad>strong{display:block;margin-top:8px}
+.new-feed-ad>p{margin-bottom:12px}
+.new-feed-ad-foot{font-size:8px;letter-spacing:.45px;font-weight:800;color:#8a650d;background:#fff3ce;border-top:1px solid #f0dfad;padding:8px 12px}
 
 </style>
   <script src="./bridge.js"></script>
@@ -2458,6 +2474,44 @@ body {
   .new-feed-photo-preview img{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:10px}
   .new-feed-photo{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;margin-top:10px;background:#f3f4f6}
   .new-feed-demo{font-size:10px;font-weight:800;letter-spacing:.5px;color:#8a5a00;background:#fff2cc;border-radius:20px;padding:3px 8px;margin-left:6px}
+  /* =====================================================
+     FIX SCROLL PANEL PROFILE & NEW FEED - MOBILE
+     Panel menjadi area scroll mandiri; header dan bottom nav
+     tetap di tempat. Tidak mengubah fungsi form maupun data.
+     ===================================================== */
+  @media screen and (max-width:767px) {
+    #dashboardPage.dashboard-subpage > #profilePanel,
+    #dashboardPage.dashboard-subpage > #newFeedPanel {
+      display:block !important;
+      position:fixed !important;
+      top:0 !important;
+      left:0 !important;
+      right:0 !important;
+      width:100% !important;
+      height:calc(100dvh - 70px - var(--safe-bottom)) !important;
+      min-height:0 !important;
+      max-height:calc(100dvh - 70px - var(--safe-bottom)) !important;
+      margin:0 !important;
+      padding:calc(76px + var(--safe-top)) 15px calc(24px + var(--safe-bottom)) !important;
+      box-sizing:border-box !important;
+      overflow-x:hidden !important;
+      overflow-y:auto !important;
+      -webkit-overflow-scrolling:touch !important;
+      overscroll-behavior-y:contain !important;
+      touch-action:pan-y pinch-zoom !important;
+      scrollbar-width:thin;
+    }
+    #dashboardPage.dashboard-subpage > #profilePanel > *,
+    #dashboardPage.dashboard-subpage > #newFeedPanel > * {
+      max-width:100%;
+    }
+    #newFeedPanel .new-feed-compose,
+    #newFeedPanel .new-feed-list,
+    #profilePanel .profile-photo-wrap {
+      flex-shrink:0;
+    }
+  }
+
 </style>
 </head>
 
@@ -2862,6 +2916,7 @@ body {
             <option value="KENDALA">Kendala Operasional</option>
             <option value="DOKUMENTASI">Dokumentasi Aktivitas</option>
             <option value="APRESIASI">Apresiasi Tim</option>
+            <option value="IKLAN/PROMOSI">Iklan / Promosi</option>
           </select>
           <label for="newFeedMessage">Isi informasi</label>
           <textarea id="newFeedMessage" rows="4" maxlength="1500" placeholder="Tuliskan informasi atau perkembangan pekerjaan..."></textarea>
@@ -4042,11 +4097,28 @@ body {
       if(!result||!result.success){list.innerHTML='<div class="sub">'+escapeNotificationHtml(result&&result.message?result.message:"Gagal memuat New Feed.")+'</div>';return;}
       const rows=Array.isArray(result.data)?result.data:[];
       if(!rows.length){list.innerHTML='<div class="sub">Belum ada update. Jadilah yang pertama membagikan informasi.</div>';return;}
-      list.innerHTML=rows.map(function(item){
+      const organic=rows.filter(function(item){return String(item.category||"").toUpperCase()!=='IKLAN/PROMOSI';});
+      const ads=rows.filter(function(item){return String(item.category||"").toUpperCase()==='IKLAN/PROMOSI';});
+      function renderFeedItem(item){
+        const isAd=String(item.category||"").toUpperCase()==='IKLAN/PROMOSI';
         const photo=item.photoUrl?'<img class="new-feed-photo" src="'+escapeNotificationHtml(item.photoUrl)+'" alt="Foto New Feed" loading="lazy">':'';
-        const demo=item.isDemo?'<span class="new-feed-demo">SIMULASI</span>':'';
+        const demo=item.isDemo?'<span class="new-feed-demo">'+(isAd?'IKLAN DUMMY':'SIMULASI')+'</span>':'';
+        if(isAd){
+          const msg=String(item.message||"");
+          let visual='⚙️',headline='SOLUSI SPAREPART & MATERIAL',sub='Informasi produk dan kebutuhan operasional';
+          if(/safety|helm|sarung|sepatu/i.test(msg)){visual='🦺';headline='SAFETY EQUIPMENT';sub='Perlengkapan keselamatan kerja';}
+          else if(/perawatan|layanan/i.test(msg)){visual='🛠️';headline='WORKSHOP SERVICE';sub='Layanan perawatan dan pengecekan';}
+          else if(/tools|workshop/i.test(msg)){visual='🔧';headline='TOOLS & WORKSHOP';sub='Perlengkapan pendukung pekerjaan';}
+          else if(/warehouse|packing|inventaris/i.test(msg)){visual='📦';headline='WAREHOUSE SUPPLIES';sub='Perlengkapan penyimpanan dan inventaris';}
+          return '<article class="new-feed-item new-feed-ad"><div class="new-feed-ad-visual"><span class="new-feed-ad-mark">PROMOTED · IKLAN DUMMY</span><span class="new-feed-ad-emoji">'+visual+'</span><strong>'+headline+'</strong><small>'+sub+'</small></div><div class="new-feed-meta"><span class="new-feed-tag">IKLAN / PROMOSI</span>'+demo+'<span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.name||"RPS Promo Center")+'</strong><p>'+escapeNotificationHtml(msg).replace(/\n/g,"<br>")+'</p>'+photo+'<div class="new-feed-ad-foot">CONTOH KONTEN PROMOSI · BUKAN PENAWARAN RESMI</div></article>';
+        }
         return '<article class="new-feed-item"><div class="new-feed-meta"><span class="new-feed-tag">'+escapeNotificationHtml(item.category||"UPDATE")+'</span>'+demo+'<span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.name||"Pengguna RPS")+'</strong><p>'+escapeNotificationHtml(item.message||"").replace(/\n/g,"<br>")+'</p>'+photo+'</article>';
-      }).join("");
+      }
+      // Iklan dummy disisipkan setelah setiap dua postingan agar alur feed tampak hidup.
+      const mixed=[];let adIndex=0;
+      organic.forEach(function(item,index){mixed.push(renderFeedItem(item));if((index+1)%2===0&&adIndex<ads.length)mixed.push(renderFeedItem(ads[adIndex++]));});
+      while(adIndex<ads.length)mixed.push(renderFeedItem(ads[adIndex++]));
+      list.innerHTML=mixed.join("");
     }).withFailureHandler(function(err){list.innerHTML='<div class="sub">Gagal memuat New Feed: '+escapeNotificationHtml(err&&err.message?err.message:err)+'</div>';}).getNewFeed(currentToken);
   }
   function submitNewFeed() {
