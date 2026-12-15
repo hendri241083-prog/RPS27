@@ -925,7 +925,7 @@
       width:min(100%,480px);
       min-height:65px;
       display:grid;
-      grid-template-columns:repeat(4,1fr);
+      grid-template-columns:repeat(5,minmax(0,1fr));
       padding:7px 8px calc(7px + var(--safe-bottom));
       background:#fff;
       border-top:1px solid #E8EBEF;
@@ -971,7 +971,9 @@
     #dashboardPage.dashboard-subpage > #stockPanel,
     #dashboardPage.dashboard-subpage > #trackingPanel,
     #dashboardPage.dashboard-subpage > #reportPanel,
-    #dashboardPage.dashboard-subpage > #profilePanel {
+    #dashboardPage.dashboard-subpage > #newFeedPanel,
+    #dashboardPage.dashboard-subpage > #newFeedPanel,
+  #dashboardPage.dashboard-subpage > #profilePanel {
       display:block;
       width:100%;
       min-height:calc(100dvh - 70px - var(--safe-top));
@@ -1593,6 +1595,8 @@ html, body {
   #dashboardPage.dashboard-subpage > #stockPanel,
   #dashboardPage.dashboard-subpage > #trackingPanel,
   #dashboardPage.dashboard-subpage > #reportPanel,
+  #dashboardPage.dashboard-subpage > #newFeedPanel,
+    #dashboardPage.dashboard-subpage > #newFeedPanel,
   #dashboardPage.dashboard-subpage > #profilePanel {
     padding-left:26px;
     padding-right:26px;
@@ -1648,6 +1652,8 @@ html, body {
   #dashboardPage.dashboard-subpage > #stockPanel,
   #dashboardPage.dashboard-subpage > #trackingPanel,
   #dashboardPage.dashboard-subpage > #reportPanel,
+  #dashboardPage.dashboard-subpage > #newFeedPanel,
+    #dashboardPage.dashboard-subpage > #newFeedPanel,
   #dashboardPage.dashboard-subpage > #profilePanel {
     padding-left:34px;
     padding-right:34px;
@@ -2387,6 +2393,21 @@ body {
         flex-shrink:0;
       }
     }
+
+/* NEW FEED */
+.new-feed-compose{background:#F7FAFE;border:1px solid #E2EAF3;border-radius:14px;padding:14px;margin:16px 0 20px;display:flex;flex-direction:column;gap:8px}
+.new-feed-compose label{font-size:11px;font-weight:800;color:#294563;margin-top:3px}
+.new-feed-compose select,.new-feed-compose textarea{width:100%;box-sizing:border-box;border:1px solid #D8E2ED;border-radius:9px;padding:11px;font:inherit;font-size:13px;background:#fff;color:#18344D}
+.new-feed-compose textarea{resize:vertical;min-height:95px}
+.new-feed-compose button{background:#07549A;color:#fff;width:100%;margin-top:5px}
+.new-feed-list-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px;color:#18344D;font-size:12px}
+.new-feed-list-head button{padding:8px 10px;font-size:10px}
+.new-feed-item{background:#fff;border:1px solid #E3EAF2;border-radius:13px;padding:13px;margin-bottom:10px;box-shadow:0 3px 10px rgba(16,43,85,.04)}
+.new-feed-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#8290A0;font-size:9px;margin-bottom:9px}
+.new-feed-tag{background:#FFF4C2;color:#795D00;border-radius:20px;padding:5px 8px;font-weight:900}
+.new-feed-item>strong{font-size:12px;color:#18344D}
+.new-feed-item p{font-size:12px;line-height:1.65;color:#526477;white-space:normal;overflow-wrap:anywhere;margin:7px 0 0}
+
 </style>
   <script src="./bridge.js"></script>
 
@@ -2441,7 +2462,7 @@ body {
 <div class="app">
 
   <div class="header">
-    <div class="brand">Dibuat Oleh Hendri Susanto</div>
+    <div class="brand">UNITED TRACTORS</div>
     <h1 id="headerTitle">Welcome Back</h1>
     <p>Integrated Parts & Supply Management</p>
   </div>
@@ -2826,6 +2847,28 @@ body {
         <div id="reportingSupplyWhsResults"></div>
       </div>
 
+      <!-- NEW FEED -->
+      <div id="newFeedPanel" class="card hidden data-search-panel">
+        <h2>NEW FEED</h2>
+        <div class="sub">Pusat informasi, pengumuman, dan update aktivitas operasional RPS27.</div>
+        <div class="new-feed-compose">
+          <label for="newFeedCategory">Kategori informasi</label>
+          <select id="newFeedCategory">
+            <option value="UPDATE PEKERJAAN">Update Pekerjaan</option>
+            <option value="PENGUMUMAN">Pengumuman</option>
+            <option value="KENDALA">Kendala Operasional</option>
+            <option value="DOKUMENTASI">Dokumentasi Aktivitas</option>
+            <option value="APRESIASI">Apresiasi Tim</option>
+          </select>
+          <label for="newFeedMessage">Isi informasi</label>
+          <textarea id="newFeedMessage" rows="4" maxlength="1500" placeholder="Tuliskan informasi atau perkembangan pekerjaan..."></textarea>
+          <button type="button" id="newFeedSubmit" onclick="submitNewFeed()">POST UPDATE</button>
+          <div id="newFeedMessageStatus" class="sub" aria-live="polite"></div>
+        </div>
+        <div class="new-feed-list-head"><strong>UPDATE TERBARU</strong><button type="button" class="secondary" onclick="loadNewFeed()">↻ REFRESH</button></div>
+        <div id="newFeedList" class="new-feed-list"><div class="loading">Memuat informasi...</div></div>
+      </div>
+
       <!-- PROFIL -->
       <div id="profilePanel" class="card hidden profile-edit-card">
         <button class="back-btn" type="button" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
@@ -2941,18 +2984,14 @@ body {
         <div id="sectionUserList" class="loading">Memuat daftar USER-PAMA...</div>
       </div>
 
-     <div class="dashboard-footer">
-  Dibuat Oleh Hendri Susanto
-</div>
-
-<button class="danger logout-btn" onclick="logout()">
-  LOGOUT
-</button>
+      <div class="dashboard-footer">UNITED TRACTORS</div>
+      <button class="danger logout-btn" onclick="logout()">LOGOUT</button>
 
       <nav class="rps-bottom-nav" aria-label="Navigasi utama">
         <button type="button" class="active" onclick="backToDashboard()"><span>⌂</span><small>Home</small></button>
         <button type="button" onclick="openRequestSupply()"><span>▤</span><small>Request</small></button>
         <button type="button" onclick="openTracking()"><span>🚚</span><small>Tracking</small></button>
+        <button type="button" onclick="openNewFeed()"><span>▤</span><small>New Feed</small></button>
         <button type="button" onclick="openProfile()"><span>♙</span><small>Profile</small></button>
       </nav>
     </section>
@@ -3972,7 +4011,7 @@ body {
       "mainMenuPanel","adminPanel","requestListPanel","requestSupplyPanel",
       "stockPanel","trackingPanel","reportPanel",
       "docBastPostingPanel","arsipScanDocPanel","docScanWhsPanel",
-      "bastForCustomerPanel","reportingSupplyWhsPanel","profilePanel",
+      "bastForCustomerPanel","reportingSupplyWhsPanel","newFeedPanel","profilePanel",
       "messageInboxPanel","copMonitoringPanel"
     ].forEach(function(id){
       const el=document.getElementById(id);
@@ -4008,7 +4047,8 @@ body {
     const navMap={
       requestSupplyPanel:1,
       trackingPanel:2,
-      profilePanel:3
+      newFeedPanel:3,
+      profilePanel:4
     };
 
     setActiveNav(navMap[panelId]===undefined?-1:navMap[panelId]);
