@@ -206,26 +206,9 @@
 
             const data = parseResponse(result);
 
-            if (
-              data &&
-              typeof data === "object" &&
-              data.success === false
-            ) {
-              const error = new Error(
-                data.message ||
-                data.error ||
-                "Permintaan gagal."
-              );
-
-              if (failureHandler) {
-                failureHandler(error);
-              } else if (successHandler) {
-                successHandler(data);
-              }
-
-              return;
-            }
-
+            // Semua respons dari server, termasuk success:false,
+            // adalah respons aplikasi dan harus diteruskan ke successHandler.
+            // failureHandler hanya untuk gangguan jaringan, script, atau timeout.
             if (successHandler) {
               successHandler(data);
             }
