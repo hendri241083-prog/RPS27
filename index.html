@@ -4928,10 +4928,32 @@ function previewProfilePhoto(input) {
       if(get(v,"Status Doc"))docInfo.appendChild(make("small","bast-muted","Status dokumen: "+get(v,"Status Doc")));
 
       const savedValues={
-        pdc:get(v,"PDC Name"),date:get(v,"Date"),time:get(v,"Time"),status:get(v,"Status 2")
+        pdc:get(v,"PDC Name"),date:get(v,"Date"),time:get(v,"Time"),
+        status:get(v,"Status 2"),keterangan:get(v,"Keterangan")
       };
       const isSaved=!!(savedValues.pdc||savedValues.date||savedValues.time||savedValues.status);
-      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data petugas, waktu, dan status tetap terkunci. Hanya foto dokumentasi yang dapat diganti.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
+      const lockedKeterangan=[
+        "Loket 1 Close",
+        "Samping UT Close",
+        "Sent WorkShop Track Close",
+        "Sent WorkShop Digger Close",
+        "Sent Workshop SSE Close",
+        "Sent Workshop Wheel Close",
+        "PART Diambil Disamping UT (Besar/Berat) Close",
+        "Sent Ke Ruang Tere Close",
+        "Sent Work Shop Recom Close"
+      ];
+      const normalizeKeterangan=function(value){return String(value||"").trim().replace(/\\s+/g," ").toLowerCase();};
+      const isStatus2Locked=lockedKeterangan.some(function(value){
+        return normalizeKeterangan(value)===normalizeKeterangan(savedValues.keterangan);
+      });
+      const canEditStatus2=!isSaved||!isStatus2Locked;
+      const formSection=section("FORM BAST CUSTOMER",
+        isSaved
+          ? (canEditStatus2
+              ? "Keterangan bukan termasuk daftar Close. STATUS 2 masih dapat diedit; data petugas dan waktu tetap."
+              : "STATUS 2 terkunci karena Keterangan termasuk daftar Close. Foto dokumentasi tetap dapat diganti.")
+          : "Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
       const form=make("div","bast-edit-grid");
       function addReadonly(target,label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));target.appendChild(wrap);}
       const pdcName=currentUser&&currentUser.nama?String(currentUser.nama).trim():"";
@@ -4945,7 +4967,7 @@ function previewProfilePhoto(input) {
         addReadonly(form,"TIME","Otomatis saat simpan");
       }
 
-      if(isSaved){
+      if(!canEditStatus2){
         addReadonly(form,"STATUS 2",savedValues.status||"-");
       }else{
         const statusWrap=make("label","bast-edit-field");
@@ -4959,20 +4981,25 @@ function previewProfilePhoto(input) {
         placeholder.textContent="Pilih Status 2";
         status2.appendChild(placeholder);
         const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
+        if(isSaved&&savedValues.status&&statusOptions.map(String).indexOf(String(savedValues.status))===-1){
+          statusOptions.push(savedValues.status);
+        }
         statusOptions.forEach(function(option){
           const opt=document.createElement("option");
           opt.value=String(option);
           opt.textContent=String(option);
           status2.appendChild(opt);
         });
-        status2.value="";
+        status2.value=isSaved?String(savedValues.status||""):"";
         statusWrap.appendChild(status2);
         form.appendChild(statusWrap);
       }
 
       addReadonly(form,"STATUS 1",get(v,"Status 1")||"-");
       formSection.appendChild(form);
-      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ DATA BAST TETAP TERKUNCI — HANYA FOTO DOKUMENTASI YANG DAPAT DIGANTI."));
+      if(isSaved)formSection.appendChild(make("div","bast-saved-note",canEditStatus2
+        ? "✓ STATUS 2 DAPAT DIEDIT. PDC NAME, DATE, DAN TIME TETAP TERLINDUNGI."
+        : "✓ STATUS 2 TERKUNCI KARENA KETERANGAN CLOSE. FOTO DOKUMENTASI TETAP DAPAT DIGANTI."));
 
       const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi dapat diganti. Data BAST lainnya tidak akan diubah.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
       const pendingPhotos=[];
@@ -5050,14 +5077,16 @@ function previewProfilePhoto(input) {
   const saveSection=section(
     "PENYIMPANAN DATA",
     isSaved
-      ? "Hanya foto yang dipilih ulang akan diperbarui. Data BAST lainnya tetap."
+      ? (canEditStatus2
+          ? "Perubahan STATUS 2 dan foto yang dipilih akan disimpan. PDC Name, Date, dan Time tetap."
+          : "Hanya foto yang dipilih ulang akan diperbarui. STATUS 2 tetap terkunci.")
       : "Data petugas, status, dan foto pilihan akan disimpan dalam satu proses."
   );
 
   const save=make(
     "button",
     "bast-save-btn",
-    isSaved ? "SIMPAN FOTO" : "SIMPAN"
+    isSaved ? (canEditStatus2 ? "SIMPAN PERUBAHAN" : "SIMPAN FOTO") : "SIMPAN"
   );
   save.type="button";
         
@@ -5068,7 +5097,7 @@ save.onclick = function () {
   }
 
   const statusSelect = form.querySelector('select[data-field="STATUS 2"]');
-  if (!isSaved && (!statusSelect || !statusSelect.value)) {
+  if (canEditStatus2 && (!statusSelect || !statusSelect.value)) {
     showToast("Pilih STATUS 2 terlebih dahulu.");
     if (statusSelect) statusSelect.focus();
     return;
@@ -5090,16 +5119,16 @@ save.onclick = function () {
 
   function gagalSimpan(message) {
     save.disabled = false;
-    save.textContent = isSaved ? "SIMPAN FOTO" : "SIMPAN";
+    save.textContent = isSaved ? (canEditStatus2 ? "SIMPAN PERUBAHAN" : "SIMPAN FOTO") : "SIMPAN";
     showToast(message);
   }
 
   // Simpan data BAST setelah seluruh foto berhasil diunggah.
   function simpanDataBast() {
-    if (isSaved) {
+    if (isSaved && !canEditStatus2) {
       save.disabled = false;
       save.textContent = "EDIT FOTO";
-      showToast("Foto berhasil diperbarui. Data BAST lainnya tidak diubah.");
+      showToast("Foto berhasil diperbarui. STATUS 2 tetap terkunci.");
       searchCustomMenu("BAST_FOR_CUSTOMER");
       return;
     }
@@ -5108,7 +5137,7 @@ save.onclick = function () {
     google.script.run
       .withSuccessHandler(function (res) {
         save.disabled = false;
-        save.textContent = "SIMPAN";
+        save.textContent = isSaved ? "SIMPAN PERUBAHAN" : "SIMPAN";
 
         if (res && res.success) {
           showToast(res.message || "Data BAST dan seluruh foto berhasil disimpan.");
@@ -5176,7 +5205,7 @@ save.onclick = function () {
 
   if (photos.length > 0) {
     uploadFotoBerikutnya(0);
-  } else if (isSaved) {
+  } else if (isSaved && !canEditStatus2) {
     save.disabled = false;
     save.textContent = "EDIT FOTO";
     showToast("Pilih foto yang ingin diganti terlebih dahulu.");
