@@ -2409,7 +2409,7 @@ function receiveBastPhotoChunk_(data) {
   var chunk = String(data.chunk || "");
   if (!/^[a-zA-Z0-9_-]{12,80}$/.test(uploadId)) return response(false, "ID upload tidak valid.");
   if (!Number.isInteger(index) || !Number.isInteger(total) || total < 1 || total > 120 || index < 0 || index >= total) return response(false, "Urutan potongan foto tidak valid.");
-  if (!chunk || chunk.length > 360000 || !/^[A-Za-z0-9+/=]+$/.test(chunk)) return response(false, "Potongan foto tidak valid.");
+  if (!chunk || chunk.length > 850000 || !/^[A-Za-z0-9+/=]+$/.test(chunk)) return response(false, "Potongan foto tidak valid.");
   var folder = getBastPhotoTempFolder_();
   var name = uploadId + "_" + ("000" + index).slice(-3) + ".txt";
   var old = folder.getFilesByName(name);
@@ -2437,17 +2437,13 @@ function finalizeBastPhotoUpload_(data) {
     if (!Number.isInteger(total) || total < 1 || total > 120) throw new Error("Jumlah potongan foto tidak valid.");
 
     var folder = getBastPhotoTempFolder_();
-    var all = folder.getFiles();
     var chunks = new Array(total);
-    var prefix = uploadId + "_";
-    while (all.hasNext()) {
-      var f = all.next();
-      var nm = f.getName();
-      if (nm.indexOf(prefix) !== 0 || !/\.txt$/i.test(nm)) continue;
-      var idx = Number(nm.substring(prefix.length, nm.length - 4));
-      if (Number.isInteger(idx) && idx >= 0 && idx < total) chunks[idx] = f;
+    for (var i = 0; i < total; i++) {
+      var chunkName = uploadId + "_" + ("000" + i).slice(-3) + ".txt";
+      var chunkFiles = folder.getFilesByName(chunkName);
+      if (chunkFiles.hasNext()) chunks[i] = chunkFiles.next();
+      if (!chunks[i]) throw new Error("Potongan foto " + (i + 1) + " belum diterima. Silakan upload ulang.");
     }
-    for (var i = 0; i < total; i++) if (!chunks[i]) throw new Error("Potongan foto " + (i + 1) + " belum diterima. Silakan upload ulang.");
 
     var base64 = "";
     for (var j = 0; j < total; j++) base64 += chunks[j].getBlob().getDataAsString("UTF-8");
