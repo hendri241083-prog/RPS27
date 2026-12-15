@@ -74,7 +74,7 @@
               return;
             }
             const base64 = match[1];
-            const chunkSize = 320000;
+            const chunkSize = 800000;
             const totalChunks = Math.ceil(base64.length / chunkSize);
             const uploadId = "bast_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12);
             const sendPost = function (body) {
