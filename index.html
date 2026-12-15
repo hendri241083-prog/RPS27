@@ -4943,7 +4943,7 @@ function previewProfilePhoto(input) {
         "Sent Ke Ruang Tere Close",
         "Sent Work Shop Recom Close"
       ];
-      const normalizeKeterangan=function(value){return String(value||"").trim().replace(/\\s+/g," ").toLowerCase();};
+      const normalizeKeterangan=function(value){return String(value||"").trim().replace(/\s+/g," ").toLowerCase();};
       const isStatus2Locked=lockedKeterangan.some(function(value){
         return normalizeKeterangan(value)===normalizeKeterangan(savedValues.keterangan);
       });
