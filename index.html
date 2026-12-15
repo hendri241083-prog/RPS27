@@ -2990,7 +2990,38 @@ body {
 </div>
 
 <script>
-  let currentToken = sessionStorage.getItem("ut_token") || "";
+  let currentToken = localStorage.getItem("ut_token") || "";
+  let sessionExpiryTimer = null;
+
+  function clearLocalRpsSession() {
+    if (sessionExpiryTimer) {
+      clearTimeout(sessionExpiryTimer);
+      sessionExpiryTimer = null;
+    }
+    localStorage.removeItem("ut_token");
+    localStorage.removeItem("ut_token_expires");
+    currentToken = "";
+    currentUser = null;
+  }
+
+  function scheduleRpsAutoLogout(expiresAt) {
+    const expiry = Number(expiresAt) || 0;
+    if (sessionExpiryTimer) clearTimeout(sessionExpiryTimer);
+
+    if (!expiry || expiry <= Date.now()) {
+      clearLocalRpsSession();
+      showPage("loginPage");
+      showToast("Sesi login telah berakhir. Silakan login kembali.", "warning");
+      return;
+    }
+
+    localStorage.setItem("ut_token_expires", String(expiry));
+    sessionExpiryTimer = setTimeout(function () {
+      clearLocalRpsSession();
+      showPage("loginPage");
+      showToast("Sesi login 24 jam telah berakhir. Silakan login kembali.", "warning");
+    }, Math.min(expiry - Date.now(), 2147483000));
+  }
   let currentUser = null;
   let monitoringData = [];
   let monitoringSummary = {total:0,proses:0,status:0,ket:0};
@@ -3213,7 +3244,8 @@ body {
         currentToken=result.data.token;
         currentUser=result.data.user;
 
-        sessionStorage.setItem("ut_token",currentToken);
+        localStorage.setItem("ut_token",currentToken);
+        scheduleRpsAutoLogout(result.data.expiresAt);
         document.getElementById("loginPassword").value="";
 
         renderDashboard();
@@ -5545,7 +5577,7 @@ save.onclick = function () {
             }
             stopRpsNotificationPolling();
 
-            sessionStorage.removeItem("ut_token");
+            clearLocalRpsSession();
 
             currentToken="";
             currentUser=null;
@@ -5581,19 +5613,28 @@ save.onclick = function () {
       return;
     }
 
+    const savedExpiry = Number(localStorage.getItem("ut_token_expires") || 0);
+    if (savedExpiry && savedExpiry <= Date.now()) {
+      clearLocalRpsSession();
+      showPage("loginPage");
+      showToast("Sesi login 24 jam telah berakhir. Silakan login kembali.", "warning");
+      return;
+    }
+
     google.script.run
       .withSuccessHandler(function(result){
         if(result&&result.success){
           currentUser=result.data;
+          scheduleRpsAutoLogout(result.data.expiresAt);
           renderDashboard();
         } else {
-          sessionStorage.removeItem("ut_token");
-          currentToken="";
+          clearLocalRpsSession();
           showPage("loginPage");
         }
       })
       .withFailureHandler(function(){
         showPage("loginPage");
+        showToast("Tidak dapat memeriksa sesi. Periksa koneksi internet lalu muat ulang aplikasi.", "error");
       })
       .getMyProfile(currentToken);
   }
