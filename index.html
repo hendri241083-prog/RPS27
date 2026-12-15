@@ -2424,6 +2424,16 @@ body {
 .new-feed-ad>p{margin-bottom:12px}
 .new-feed-ad-foot{font-size:8px;letter-spacing:.45px;font-weight:800;color:#8a650d;background:#fff3ce;border-top:1px solid #f0dfad;padding:8px 12px}
 
+
+/* KARTU ORDER AKTIF DI NEW FEED */
+.new-feed-order{border-left:4px solid #1d8a62!important;background:linear-gradient(135deg,#fff,#f4fbf7)!important}
+.new-feed-order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.new-feed-order-grid>div{background:#f0f5f8;border-radius:9px;padding:9px;min-width:0}
+.new-feed-order-grid small{display:block;color:#7a8997;font-size:8px;font-weight:800;margin-bottom:5px}
+.new-feed-order-grid b{display:block;color:#18344d;font-size:10px;overflow-wrap:anywhere}
+.new-feed-order-status{margin-top:10px;padding:8px 10px;border-radius:8px;background:#e2f5eb;color:#176b49;font-size:10px;font-weight:900}
+.new-feed-live{background:#dff3e8;color:#176b49}
+
 </style>
   <script src="./bridge.js"></script>
 
@@ -4092,14 +4102,28 @@ body {
     const list=document.getElementById("newFeedList");
     if(!list)return;
     if(!currentToken){list.innerHTML='<div class="sub">Silakan login kembali untuk melihat New Feed.</div>';return;}
-    list.innerHTML='<div class="loading">Memuat informasi terbaru...</div>';
-    google.script.run.withSuccessHandler(function(result){
-      if(!result||!result.success){list.innerHTML='<div class="sub">'+escapeNotificationHtml(result&&result.message?result.message:"Gagal memuat New Feed.")+'</div>';return;}
-      const rows=Array.isArray(result.data)?result.data:[];
-      if(!rows.length){list.innerHTML='<div class="sub">Belum ada update. Jadilah yang pertama membagikan informasi.</div>';return;}
+    list.innerHTML='<div class="loading">Memuat update dan order aktif...</div>';
+
+    function renderFeed(rows, orders){
       const organic=rows.filter(function(item){return String(item.category||"").toUpperCase()!=='IKLAN/PROMOSI';});
       const ads=rows.filter(function(item){return String(item.category||"").toUpperCase()==='IKLAN/PROMOSI';});
+      const orderItems=(Array.isArray(orders)?orders:[]).map(function(o){return {
+        isOrder:true, category:"ORDER RPS27", name:"UPDATE ORDER RPS27", noOrder:o.noOrder||"-",
+        unit:o.unit||"-", supplyTo:o.supplyTo||"-", reqDate:o.reqDate||"", status:o.status||"PROSES",
+        statusGroup:o.statusGroup||"PROSES", dateText:o.updatedAt||o.createdAt||""
+      };});
+      // Sisipkan order aktif ke alur feed agar update order dan postingan berjalan bersama.
+      const stream=organic.slice();
+      orderItems.forEach(function(item){stream.push(item);});
+      stream.sort(function(a,b){
+        const da=Date.parse(a.dateText||"")||0, db=Date.parse(b.dateText||"")||0;
+        return db-da;
+      });
       function renderFeedItem(item){
+        if(item.isOrder){
+          const state=String(item.statusGroup||"").toUpperCase()==="MASUK"?"REQUEST MASUK":"DALAM PROSES";
+          return '<article class="new-feed-item new-feed-order"><div class="new-feed-meta"><span class="new-feed-tag">ORDER RPS27</span><span class="new-feed-demo new-feed-live">DATA ORDER</span><span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.noOrder)+'</strong><div class="new-feed-order-grid"><div><small>UNIT</small><b>'+escapeNotificationHtml(item.unit)+'</b></div><div><small>SUPPLY TO</small><b>'+escapeNotificationHtml(item.supplyTo)+'</b></div><div><small>TANGGAL</small><b>'+escapeNotificationHtml(item.reqDate||"-")+'</b></div></div><div class="new-feed-order-status">'+escapeNotificationHtml(state)+' · '+escapeNotificationHtml(item.status)+'</div></article>';
+        }
         const isAd=String(item.category||"").toUpperCase()==='IKLAN/PROMOSI';
         const photo=item.photoUrl?'<img class="new-feed-photo" src="'+escapeNotificationHtml(item.photoUrl)+'" alt="Foto New Feed" loading="lazy">':'';
         const demo=item.isDemo?'<span class="new-feed-demo">'+(isAd?'IKLAN DUMMY':'SIMULASI')+'</span>':'';
@@ -4114,11 +4138,21 @@ body {
         }
         return '<article class="new-feed-item"><div class="new-feed-meta"><span class="new-feed-tag">'+escapeNotificationHtml(item.category||"UPDATE")+'</span>'+demo+'<span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.name||"Pengguna RPS")+'</strong><p>'+escapeNotificationHtml(item.message||"").replace(/\n/g,"<br>")+'</p>'+photo+'</article>';
       }
-      // Iklan dummy disisipkan setelah setiap dua postingan agar alur feed tampak hidup.
       const mixed=[];let adIndex=0;
-      organic.forEach(function(item,index){mixed.push(renderFeedItem(item));if((index+1)%2===0&&adIndex<ads.length)mixed.push(renderFeedItem(ads[adIndex++]));});
+      stream.forEach(function(item,index){mixed.push(renderFeedItem(item));if((index+1)%2===0&&adIndex<ads.length)mixed.push(renderFeedItem(ads[adIndex++]));});
       while(adIndex<ads.length)mixed.push(renderFeedItem(ads[adIndex++]));
+      if(!mixed.length){list.innerHTML='<div class="sub">Belum ada update atau order aktif.</div>';return;}
       list.innerHTML=mixed.join("");
+    }
+
+    google.script.run.withSuccessHandler(function(feedResult){
+      if(!feedResult||!feedResult.success){list.innerHTML='<div class="sub">'+escapeNotificationHtml(feedResult&&feedResult.message?feedResult.message:"Gagal memuat New Feed.")+'</div>';return;}
+      const rows=Array.isArray(feedResult.data)?feedResult.data:[];
+      google.script.run.withSuccessHandler(function(orderResult){
+        const orders=orderResult&&orderResult.success&&Array.isArray(orderResult.data)?orderResult.data:[];
+        renderFeed(rows,orders);
+        if(orderResult&&!orderResult.success){const note=document.createElement("div");note.className="sub";note.textContent="Order belum dapat dimuat: "+(orderResult.message||"periksa koneksi");list.appendChild(note);}
+      }).withFailureHandler(function(err){renderFeed(rows,[]);const note=document.createElement("div");note.className="sub";note.textContent="Order belum dapat dimuat: "+(err&&err.message?err.message:err);list.appendChild(note);}).getNewFeedActiveOrders(currentToken);
     }).withFailureHandler(function(err){list.innerHTML='<div class="sub">Gagal memuat New Feed: '+escapeNotificationHtml(err&&err.message?err.message:err)+'</div>';}).getNewFeed(currentToken);
   }
   function submitNewFeed() {
