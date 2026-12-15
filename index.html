@@ -4986,10 +4986,11 @@ function previewProfilePhoto(input) {
             reader.onload=function(ev){
               const source=new Image();
               source.onload=function(){
-                const maxSide=1600,scale=Math.min(1,maxSide/Math.max(source.width,source.height));
+                // Kompresi foto sebelum upload agar payload lebih ringan.
+                const maxSide=1200,scale=Math.min(1,maxSide/Math.max(source.width,source.height));
                 const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
                 const ctx=canvas.getContext("2d");ctx.drawImage(source,0,0,canvas.width,canvas.height);
-                const dataUrl=canvas.toDataURL("image/jpeg",0.82);
+                const dataUrl=canvas.toDataURL("image/jpeg",0.72);
                 const old=pendingPhotos.findIndex(function(item){return item.slot===slot;});
                 const photo={slot:slot,dataUrl:dataUrl,originalName:file.name||("SCAN_FOTO_"+slot+".jpg")};
                 if(old>=0)pendingPhotos[old]=photo;else pendingPhotos.push(photo);
@@ -5025,31 +5026,26 @@ function previewProfilePhoto(input) {
           const originalLabel=isSaved?"SIMPAN FOTO YANG KOSONG":"SIMPAN";
           const keyReservasi=get(v,"Key Reservasi");
           const fail=function(message){save.disabled=false;save.textContent=originalLabel;showToast(message||"Upload foto gagal. Silakan coba kembali.");};
+          // Simpan satu foto langsung ke Drive melalui fungsi backend yang sudah tersedia.
+          // Ini menghindari puluhan panggilan dan file sementara untuk potongan Base64.
           const uploadOne=function(photo,done){
-            const match=String(photo.dataUrl||"").match(/^data:image\/[^;]+;base64,([A-Za-z0-9+/=]+)$/i);
-            if(!match){done("Foto slot "+photo.slot+" tidak valid.");return;}
-            const base64=match[1],chunkSize=300000,total=Math.ceil(base64.length/chunkSize);
-            if(!total||total>120){done("Foto slot "+photo.slot+" terlalu besar untuk diproses.");return;}
-            const uploadId="RPS"+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
-            let part=0;
-            const sendNext=function(){
-              if(part>=total){
-                save.textContent="MENYIMPAN FOTO "+photo.slot+" KE DRIVE...";
-                google.script.run.withSuccessHandler(function(result){
-                  if(result&&result.success)done("");else done(result&&result.message?result.message:"Gagal menyimpan foto slot "+photo.slot+".");
-                }).withFailureHandler(function(err){done("Gagal menyelesaikan foto slot "+photo.slot+": "+(err&&err.message?err.message:err));})
-                  .finalizeBastPhotoUpload(currentToken,uploadId,keyReservasi,photo.slot,total);
-                return;
-              }
-              save.textContent="UPLOAD FOTO "+photo.slot+" · "+(part+1)+"/"+total;
-              const chunk=base64.slice(part*chunkSize,(part+1)*chunkSize),currentPart=part;
-              google.script.run.withSuccessHandler(function(result){
-                if(!result||!result.success){done(result&&result.message?result.message:"Gagal mengirim potongan foto "+(currentPart+1)+".");return;}
-                part++;sendNext();
-              }).withFailureHandler(function(err){done("Koneksi upload foto "+photo.slot+" terputus: "+(err&&err.message?err.message:err));})
-                .receiveBastPhotoChunk(currentToken,uploadId,currentPart,total,chunk);
-            };
-            sendNext();
+            if(!photo||!photo.dataUrl){done("Foto slot tidak valid.");return;}
+            save.textContent="MENYIMPAN FOTO "+photo.slot+" KE DRIVE...";
+            google.script.run
+              .withSuccessHandler(function(result){
+                if(result&&result.success){done("");}
+                else{done(result&&result.message?result.message:"Gagal menyimpan foto slot "+photo.slot+".");}
+              })
+              .withFailureHandler(function(err){
+                done("Gagal menyimpan foto slot "+photo.slot+": "+(err&&err.message?err.message:err));
+              })
+              .saveBastCustomerScanPhoto(
+                currentToken,
+                keyReservasi,
+                photo.slot,
+                photo.dataUrl,
+                photo.originalName||("SCAN_FOTO_"+photo.slot+".jpg")
+              );
           };
           const uploadAll=function(position){
             if(position>=pendingPhotos.length){save.disabled=false;save.textContent=originalLabel;showToast("Foto BAST berhasil disimpan ke Google Drive.");searchCustomMenu("BAST_FOR_CUSTOMER");return;}
