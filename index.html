@@ -5039,7 +5039,7 @@ function previewProfilePhoto(input) {
               .withFailureHandler(function(err){
                 done("Gagal menyimpan foto slot "+photo.slot+": "+(err&&err.message?err.message:err));
               })
-              .saveBastCustomerScanPhoto(
+              .uploadBastCustomerScanPhotoChunks(
                 currentToken,
                 keyReservasi,
                 photo.slot,
