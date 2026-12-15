@@ -2455,6 +2455,9 @@ body {
       scroll-behavior: auto !important;
     }
   }
+  .new-feed-photo-preview img{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:10px}
+  .new-feed-photo{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;margin-top:10px;background:#f3f4f6}
+  .new-feed-demo{font-size:10px;font-weight:800;letter-spacing:.5px;color:#8a5a00;background:#fff2cc;border-radius:20px;padding:3px 8px;margin-left:6px}
 </style>
 </head>
 
@@ -2862,6 +2865,9 @@ body {
           </select>
           <label for="newFeedMessage">Isi informasi</label>
           <textarea id="newFeedMessage" rows="4" maxlength="1500" placeholder="Tuliskan informasi atau perkembangan pekerjaan..."></textarea>
+          <label for="newFeedPhoto">Upload foto (opsional, JPG/PNG/WEBP maks. 5 MB)</label>
+          <input id="newFeedPhoto" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewNewFeedPhoto(this)">
+          <div id="newFeedPhotoPreview" class="new-feed-photo-preview"></div>
           <button type="button" id="newFeedSubmit" onclick="submitNewFeed()">POST UPDATE</button>
           <div id="newFeedMessageStatus" class="sub" aria-live="polite"></div>
         </div>
@@ -4004,64 +4010,56 @@ body {
       .saveCopMonitoringRow(currentToken,rowNumber,changes);
   }
 
-  /* NEW FEED - NAVIGASI, MEMUAT, DAN MENYIMPAN UPDATE */
+  /* NEW FEED - NAVIGASI, FOTO, MEMUAT, DAN MENYIMPAN UPDATE */
+  let newFeedPhotoDataUrl="";
   function openNewFeed() {
     if(!currentToken){showToast("Sesi login tidak ditemukan. Silakan login kembali.","error");return;}
     openDataPanel("newFeedPanel");
     loadNewFeed();
   }
-
+  function previewNewFeedPhoto(input){
+    const preview=document.getElementById("newFeedPhotoPreview");
+    newFeedPhotoDataUrl="";
+    if(preview)preview.innerHTML="";
+    const file=input&&input.files&&input.files[0];
+    if(!file)return;
+    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){input.value="";showToast("Gunakan foto JPG, PNG, atau WEBP.","error");return;}
+    if(file.size>5*1024*1024){input.value="";showToast("Ukuran foto maksimal 5 MB.","error");return;}
+    const reader=new FileReader();
+    reader.onload=function(){
+      newFeedPhotoDataUrl=String(reader.result||"");
+      if(preview)preview.innerHTML='<img src="'+newFeedPhotoDataUrl+'" alt="Preview foto New Feed">';
+    };
+    reader.onerror=function(){input.value="";showToast("Foto gagal dibaca. Silakan pilih ulang.","error");};
+    reader.readAsDataURL(file);
+  }
   function loadNewFeed() {
     const list=document.getElementById("newFeedList");
     if(!list)return;
     if(!currentToken){list.innerHTML='<div class="sub">Silakan login kembali untuk melihat New Feed.</div>';return;}
     list.innerHTML='<div class="loading">Memuat informasi terbaru...</div>';
-    google.script.run
-      .withSuccessHandler(function(result){
-        if(!result||!result.success){
-          list.innerHTML='<div class="sub">'+escapeNotificationHtml(result&&result.message?result.message:"Gagal memuat New Feed.")+'</div>';
-          return;
-        }
-        const rows=Array.isArray(result.data)?result.data:[];
-        if(!rows.length){list.innerHTML='<div class="sub">Belum ada update. Jadilah yang pertama membagikan informasi.</div>';return;}
-        list.innerHTML=rows.map(function(item){
-          return '<article class="new-feed-item">'+
-            '<div class="new-feed-meta"><span class="new-feed-tag">'+escapeNotificationHtml(item.category||"UPDATE")+'</span><span>'+escapeNotificationHtml(item.dateText||"")+'</span></div>'+
-            '<strong>'+escapeNotificationHtml(item.name||"Pengguna RPS")+'</strong>'+
-            '<p>'+escapeNotificationHtml(item.message||"").replace(/\n/g,"<br>")+'</p>'+
-          '</article>';
-        }).join("");
-      })
-      .withFailureHandler(function(err){
-        list.innerHTML='<div class="sub">Gagal memuat New Feed: '+escapeNotificationHtml(err&&err.message?err.message:err)+'</div>';
-      })
-      .getNewFeed(currentToken);
+    google.script.run.withSuccessHandler(function(result){
+      if(!result||!result.success){list.innerHTML='<div class="sub">'+escapeNotificationHtml(result&&result.message?result.message:"Gagal memuat New Feed.")+'</div>';return;}
+      const rows=Array.isArray(result.data)?result.data:[];
+      if(!rows.length){list.innerHTML='<div class="sub">Belum ada update. Jadilah yang pertama membagikan informasi.</div>';return;}
+      list.innerHTML=rows.map(function(item){
+        const photo=item.photoUrl?'<img class="new-feed-photo" src="'+escapeNotificationHtml(item.photoUrl)+'" alt="Foto New Feed" loading="lazy">':'';
+        const demo=item.isDemo?'<span class="new-feed-demo">SIMULASI</span>':'';
+        return '<article class="new-feed-item"><div class="new-feed-meta"><span class="new-feed-tag">'+escapeNotificationHtml(item.category||"UPDATE")+'</span>'+demo+'<span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.name||"Pengguna RPS")+'</strong><p>'+escapeNotificationHtml(item.message||"").replace(/\n/g,"<br>")+'</p>'+photo+'</article>';
+      }).join("");
+    }).withFailureHandler(function(err){list.innerHTML='<div class="sub">Gagal memuat New Feed: '+escapeNotificationHtml(err&&err.message?err.message:err)+'</div>';}).getNewFeed(currentToken);
   }
-
   function submitNewFeed() {
-    const categoryEl=document.getElementById("newFeedCategory");
-    const messageEl=document.getElementById("newFeedMessage");
-    const button=document.getElementById("newFeedSubmit");
-    const status=document.getElementById("newFeedMessageStatus");
+    const categoryEl=document.getElementById("newFeedCategory"),messageEl=document.getElementById("newFeedMessage"),photoEl=document.getElementById("newFeedPhoto"),button=document.getElementById("newFeedSubmit"),status=document.getElementById("newFeedMessageStatus");
     if(!currentToken){if(status)status.textContent="Sesi login tidak ditemukan. Silakan login kembali.";return;}
     const message=messageEl?messageEl.value.trim():"";
-    if(!message){if(status)status.textContent="Isi informasi terlebih dahulu.";if(messageEl)messageEl.focus();return;}
-    if(button){button.disabled=true;button.textContent="MENGIRIM...";}
-    if(status)status.textContent="Menyimpan update...";
-    google.script.run
-      .withSuccessHandler(function(result){
-        if(button){button.disabled=false;button.textContent="POST UPDATE";}
-        if(result&&result.success){
-          if(messageEl)messageEl.value="";
-          if(status)status.textContent=result.message||"Update berhasil dipublikasikan.";
-          loadNewFeed();
-        }else if(status){status.textContent=result&&result.message?result.message:"Update gagal disimpan.";}
-      })
-      .withFailureHandler(function(err){
-        if(button){button.disabled=false;button.textContent="POST UPDATE";}
-        if(status)status.textContent="Gagal menyimpan: "+(err&&err.message?err.message:err);
-      })
-      .createNewFeed(currentToken,{category:categoryEl?categoryEl.value:"UPDATE PEKERJAAN",message:message});
+    if(!message&&!newFeedPhotoDataUrl){if(status)status.textContent="Isi informasi atau pilih foto terlebih dahulu.";if(messageEl)messageEl.focus();return;}
+    if(button){button.disabled=true;button.textContent="MENGIRIM...";}if(status)status.textContent="Menyimpan update dan foto...";
+    google.script.run.withSuccessHandler(function(result){
+      if(button){button.disabled=false;button.textContent="POST UPDATE";}
+      if(result&&result.success){if(messageEl)messageEl.value="";if(photoEl)photoEl.value="";newFeedPhotoDataUrl="";const preview=document.getElementById("newFeedPhotoPreview");if(preview)preview.innerHTML="";if(status)status.textContent=result.message||"Update berhasil dipublikasikan.";loadNewFeed();}
+      else if(status)status.textContent=result&&result.message?result.message:"Update gagal disimpan.";
+    }).withFailureHandler(function(err){if(button){button.disabled=false;button.textContent="POST UPDATE";}if(status)status.textContent="Gagal menyimpan: "+(err&&err.message?err.message:err);}).createNewFeed(currentToken,{category:categoryEl?categoryEl.value:"UPDATE PEKERJAAN",message:message,photoDataUrl:newFeedPhotoDataUrl});
   }
 
   /* NAVIGASI PANEL */
