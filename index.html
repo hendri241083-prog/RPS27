@@ -5040,18 +5040,21 @@ save.onclick = function () {
   }
 
   const statusSelect = form.querySelector('select[data-field="STATUS 2"]');
-  if (!statusSelect || !statusSelect.value) {
-    showToast("Pilih STATUS 2 terlebih dahulu.");
-    if (statusSelect) statusSelect.focus();
-    return;
-  }
+
+if (!statusSelect || !statusSelect.value) {
+  showToast("Pilih STATUS 2 terlebih dahulu.");
+  if (statusSelect) statusSelect.focus();
+  return;
+}
 
   const keyReservasi = String(get(v, "Key Reservasi") || "").trim();
+
   if (!keyReservasi) {
     showToast("Key Reservasi tidak ditemukan.");
     return;
   }
 
+  // Urutkan foto berdasarkan nomor SCAN.
   const photos = pendingPhotos.slice().sort(function (a, b) {
     return Number(a.slot) - Number(b.slot);
   });
@@ -5064,17 +5067,22 @@ save.onclick = function () {
     showToast(message);
   }
 
+  // Simpan data BAST setelah seluruh foto berhasil diunggah.
   function simpanDataBast() {
     save.textContent = "MENYIMPAN DATA BAST...";
+
     google.script.run
       .withSuccessHandler(function (res) {
         save.disabled = false;
         save.textContent = "SIMPAN";
+
         if (res && res.success) {
           showToast(res.message || "Data BAST dan seluruh foto berhasil disimpan.");
           searchCustomMenu("BAST_FOR_CUSTOMER");
         } else {
-          showToast(res && res.message ? res.message : "Gagal menyimpan data BAST.");
+          showToast(res && res.message
+            ? res.message
+            : "Gagal menyimpan data BAST.");
         }
       })
       .withFailureHandler(function (err) {
@@ -5086,37 +5094,12 @@ save.onclick = function () {
         keyReservasi,
         "",
         statusSelect.value,
-        []
+        photos
       );
   }
 
-  if (!photos.length) {
-    simpanDataBast();
-    return;
-  }
-
-  save.textContent = "MENGUNGGAH " + photos.length + " FOTO...";
-  Promise.all(photos.map(function (photo) {
-    return new Promise(function (resolve, reject) {
-      google.script.run
-        .withSuccessHandler(resolve)
-        .withFailureHandler(function (err) {
-          reject(new Error("Foto SCAN " + photo.slot + ": " +
-            (err && err.message ? err.message : err)));
-        })
-        .uploadBastCustomerScanPhotoChunks(
-          currentToken,
-          keyReservasi,
-          photo.slot,
-          photo.dataUrl
-        );
-    });
-  }))
-    .then(simpanDataBast)
-    .catch(function (err) {
-      gagalSimpan("Gagal upload foto: " +
-        (err && err.message ? err.message : err));
-    });
+  // Foto dikirim bersama data BAST dalam satu proses SIMPAN.
+  simpanDataBast();
 };
 
         saveSection.appendChild(save);
