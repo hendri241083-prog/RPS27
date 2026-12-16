@@ -2545,6 +2545,17 @@ function saveBastCustomerScanPhoto(token, keyReservasi, scanSlot, dataUrl, origi
   }
 }
 
+/**
+ * Kompatibilitas BAST:
+ * - Apps Script memanggil fungsi ini melalui google.script.run.
+ * - GitHub Pages memakai bridge.js yang menangani nama fungsi ini
+ *   dengan upload bertahap melalui doPost.
+ * Foto disimpan satu per satu agar tidak dikirim sebagai payload JSONP.
+ */
+function uploadBastCustomerScanPhotoChunks(token, keyReservasi, scanSlot, dataUrl, originalName) {
+  return saveBastCustomerScanPhoto(token, keyReservasi, scanSlot, dataUrl, originalName);
+}
+
 /** Endpoint satu-kali-kirim untuk foto BAST: menghindari pembuatan banyak file potongan di Drive. */
 function saveBastCustomerScanPhotoPost_(data) {
   var uploadId = String(data.uploadId || "");
