@@ -67,7 +67,7 @@
             const keyReservasi = String(args[1] || "");
             const scanSlot = Number(args[2]);
             const dataUrl = String(args[3] || "");
-            const match = dataUrl.match(/^data:image\\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
+            const match = dataUrl.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
 
             if (!match) {
               if (failureHandler) failureHandler(new Error("Format foto tidak valid."));
