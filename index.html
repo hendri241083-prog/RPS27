@@ -4899,7 +4899,7 @@ function previewProfilePhoto(input) {
         pdc:get(v,"PDC Name"),date:get(v,"Date"),time:get(v,"Time"),status:get(v,"Status 2")
       };
       const isSaved=!!(savedValues.pdc||savedValues.date||savedValues.time||savedValues.status);
-      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data sudah disimpan oleh tim WHS. Informasi ditampilkan sebagai baca-saja.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
+      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data petugas dan waktu tetap terkunci. STATUS 2 dapat diperbarui sesuai kebutuhan.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
       const form=make("div","bast-edit-grid");
       function addReadonly(target,label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));target.appendChild(wrap);}
       const pdcName=currentUser&&currentUser.nama?String(currentUser.nama).trim():"";
@@ -4907,23 +4907,44 @@ function previewProfilePhoto(input) {
         addReadonly(form,"PDC NAME",savedValues.pdc);
         addReadonly(form,"DATE",savedValues.date);
         addReadonly(form,"TIME",savedValues.time);
-        addReadonly(form,"STATUS 2",savedValues.status);
       }else{
         addReadonly(form,"PDC NAME",pdcName||"Nama akun tidak tersedia");
         addReadonly(form,"DATE","Otomatis saat simpan");
         addReadonly(form,"TIME","Otomatis saat simpan");
-        const statusWrap=make("label","bast-edit-field");statusWrap.appendChild(make("span","","STATUS 2"));
-        const status2=document.createElement("select");status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
-        const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Pilih Status 2";status2.appendChild(placeholder);
-        const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
-        statusOptions.forEach(function(option){const opt=document.createElement("option");opt.value=String(option);opt.textContent=String(option);status2.appendChild(opt);});
-        const currentStatus2=get(v,"Status 2");
-        if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){const oldOpt=document.createElement("option");oldOpt.value=currentStatus2;oldOpt.textContent=currentStatus2;status2.appendChild(oldOpt);}
-        status2.value=currentStatus2||"";statusWrap.appendChild(status2);form.appendChild(statusWrap);
       }
+
+      // STATUS 2 tetap berupa pilihan pada data baru maupun data yang sudah tersimpan.
+      const statusWrap=make("label","bast-edit-field");
+      statusWrap.appendChild(make("span","","STATUS 2"));
+      const status2=document.createElement("select");
+      status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
+      status2.name="STATUS 2";
+      status2.dataset.field="STATUS 2";
+      const placeholder=document.createElement("option");
+      placeholder.value="";
+      placeholder.textContent="Pilih Status 2";
+      status2.appendChild(placeholder);
+      const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
+      statusOptions.forEach(function(option){
+        const opt=document.createElement("option");
+        opt.value=String(option);
+        opt.textContent=String(option);
+        status2.appendChild(opt);
+      });
+      const currentStatus2=get(v,"Status 2");
+      if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){
+        const oldOpt=document.createElement("option");
+        oldOpt.value=currentStatus2;
+        oldOpt.textContent=currentStatus2;
+        status2.appendChild(oldOpt);
+      }
+      status2.value=currentStatus2||"";
+      statusWrap.appendChild(status2);
+      form.appendChild(statusWrap);
+
       addReadonly(form,"STATUS 1",get(v,"Status 1")||"-");
       formSection.appendChild(form);
-      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ UPDATE WHS SUDAH TERSIMPAN — DATA TIDAK DAPAT DIUBAH LAGI."));
+      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ DATA PETUGAS DAN WAKTU TETAP TERKUNCI — STATUS 2 DAPAT DIPERBARUI."));
 
       const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi yang sudah tersimpan.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
       const pendingPhotos=[];
@@ -4997,66 +5018,135 @@ function previewProfilePhoto(input) {
       });
       if(!scanCount)scanSection.appendChild(make("p","bast-muted","Lima kolom DOCUMENT SCAN belum tersedia."));
 
-      if(!isSaved){
-        const saveSection=section("PENYIMPANAN DATA","Data petugas, status, dan foto pilihan akan disimpan dalam satu proses.");
-        const save=make("button","bast-save-btn","SIMPAN");save.type="button";
-        save.onclick=function(){
-          if(!pdcName){showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");return;}
-          const statusSelect=form.querySelector("select");
-          if(!statusSelect||!statusSelect.value){showToast("Pilih STATUS 2 terlebih dahulu.");if(statusSelect)statusSelect.focus();return;}
-          save.disabled=true;
-          const keyReservasi=get(v,"Key Reservasi");
-          const photosToUpload=pendingPhotos.slice();
-          let photoIndex=0;
+      {
+  const saveSection=section(
+    "PENYIMPANAN DATA",
+    isSaved
+      ? "Anda dapat memperbarui STATUS 2 dan mengganti foto BAST. Data lainnya tetap terkunci."
+      : "Data petugas, status, dan foto pilihan akan disimpan dalam satu proses."
+  );
 
-          function resetSaveButton(){
-            save.disabled=false;
-            save.textContent="SIMPAN";
-          }
-          function failSave(message){
-            resetSaveButton();
-            showToast(message||"Gagal menyimpan data BAST.");
-          }
-          function saveMetadata(){
-            save.textContent="MENYIMPAN DATA BAST...";
-            google.script.run.withSuccessHandler(function(res){
-              resetSaveButton();
-              if(res&&res.success){
-                showToast(res.message||"Data dan foto berhasil disimpan.");
-                searchCustomMenu("BAST_FOR_CUSTOMER");
-              }else{
-                showToast(res&&res.message?res.message:"Foto terunggah, tetapi data BAST gagal disimpan.");
-              }
-            }).withFailureHandler(function(err){
-              failSave("Foto terunggah, tetapi data BAST gagal disimpan: "+(err&&err.message?err.message:err));
-            }).saveBastCustomerData(currentToken,keyReservasi,"",statusSelect.value,[]);
-          }
-          function uploadNextPhoto(){
-            if(photoIndex>=photosToUpload.length){
-              saveMetadata();
-              return;
-            }
-            const photo=photosToUpload[photoIndex];
-            save.textContent="UPLOAD FOTO "+(photoIndex+1)+"/"+photosToUpload.length+"...";
-            google.script.run.withSuccessHandler(function(res){
-              if(!res||!res.success){
-                failSave(res&&res.message?res.message:"Upload foto "+photo.slot+" gagal.");
-                return;
-              }
-              photoIndex++;
-              uploadNextPhoto();
-            }).withFailureHandler(function(err){
-              failSave("Upload foto "+photo.slot+" gagal: "+(err&&err.message?err.message:err));
-            }).uploadBastCustomerScanPhotoChunks(currentToken,keyReservasi,photo.slot,photo.dataUrl,photo.originalName);
-          }
+  const save=make(
+    "button",
+    "bast-save-btn",
+    isSaved ? "EDIT UPDATE" : "SIMPAN"
+  );
+  save.type="button";
+        
+save.onclick = function () {
+  if (!pdcName) {
+    showToast("Nama pengguna login tidak ditemukan. Silakan login kembali.");
+    return;
+  }
 
-          if(photosToUpload.length){
-            save.textContent="MENYIAPKAN UPLOAD FOTO...";
-            uploadNextPhoto();
-          }else{
-            saveMetadata();
-          }
-        };
+  const statusSelect = form.querySelector('select[data-field="STATUS 2"]');
+
+if (!statusSelect || !statusSelect.value) {
+  showToast("Pilih STATUS 2 terlebih dahulu.");
+  if (statusSelect) statusSelect.focus();
+  return;
+}
+
+  const keyReservasi = String(get(v, "Key Reservasi") || "").trim();
+
+  if (!keyReservasi) {
+    showToast("Key Reservasi tidak ditemukan.");
+    return;
+  }
+
+  // Urutkan foto berdasarkan nomor SCAN.
+  const photos = pendingPhotos.slice().sort(function (a, b) {
+    return Number(a.slot) - Number(b.slot);
+  });
+
+  save.disabled = true;
+
+  function gagalSimpan(message) {
+    save.disabled = false;
+    save.textContent = "SIMPAN";
+    showToast(message);
+  }
+
+  // Simpan data BAST setelah seluruh foto berhasil diunggah.
+  function simpanDataBast() {
+    save.textContent = "MENYIMPAN DATA BAST...";
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        save.disabled = false;
+        save.textContent = "SIMPAN";
+
+        if (res && res.success) {
+          showToast(res.message || "Data BAST dan seluruh foto berhasil disimpan.");
+          searchCustomMenu("BAST_FOR_CUSTOMER");
+        } else {
+          showToast(res && res.message
+            ? res.message
+            : "Gagal menyimpan data BAST.");
+        }
+      })
+      .withFailureHandler(function (err) {
+        gagalSimpan("Gagal menyimpan data BAST: " +
+          (err && err.message ? err.message : err));
+      })
+      .saveBastCustomerData(
+        currentToken,
+        keyReservasi,
+        "",
+        statusSelect.value,
+        []
+      );
+  }
+
+  // Upload foto satu per satu secara otomatis.
+  function uploadFotoBerikutnya(index) {
+    if (index >= photos.length) {
+      simpanDataBast();
+      return;
+    }
+
+    const photo = photos[index];
+
+    save.textContent =
+      "UPLOAD FOTO SCAN " + photo.slot +
+      " (" + (index + 1) + "/" + photos.length + ")...";
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.success) {
+          gagalSimpan(
+            res && res.message
+              ? res.message
+              : "Upload foto SCAN " + photo.slot + " gagal."
+          );
+          return;
+        }
+
+        // Lanjut ke foto berikutnya setelah foto ini selesai.
+        uploadFotoBerikutnya(index + 1);
+      })
+      .withFailureHandler(function (err) {
+        gagalSimpan(
+          "Upload foto SCAN " + photo.slot + " gagal: " +
+          (err && err.message ? err.message : err)
+        );
+      })
+      .uploadBastCustomerScanPhotoChunks(
+        currentToken,
+        keyReservasi,
+        photo.slot,
+        photo.dataUrl,
+        photo.originalName
+      );
+  }
+
+  if (photos.length > 0) {
+    uploadFotoBerikutnya(0);
+  } else {
+    simpanDataBast();
+  }
+};
+
         saveSection.appendChild(save);
       }
       card.appendChild(body);container.appendChild(card);
