@@ -5067,7 +5067,7 @@ if (!statusSelect || !statusSelect.value) {
     showToast(message);
   }
 
-  // Simpan data utama setelah seluruh foto berhasil diunggah bertahap.
+  // Simpan data BAST setelah seluruh foto berhasil diunggah.
   function simpanDataBast() {
     save.textContent = "MENYIMPAN DATA BAST...";
 
@@ -5080,7 +5080,7 @@ if (!statusSelect || !statusSelect.value) {
           showToast(res.message || "Data BAST dan seluruh foto berhasil disimpan.");
           searchCustomMenu("BAST_FOR_CUSTOMER");
         } else {
-          gagalSimpan(res && res.message
+          showToast(res && res.message
             ? res.message
             : "Gagal menyimpan data BAST.");
         }
@@ -5094,47 +5094,12 @@ if (!statusSelect || !statusSelect.value) {
         keyReservasi,
         "",
         statusSelect.value,
-        []
+        photos
       );
   }
 
-  // Upload foto satu per satu melalui endpoint bertahap agar tidak melewati JSONP.
-  function uploadFotoBerikutnya(index) {
-    if (index >= photos.length) {
-      simpanDataBast();
-      return;
-    }
-
-    const photo = photos[index];
-    save.textContent = "MENGUNGGAH FOTO " + photo.slot + " (" + (index + 1) + "/" + photos.length + ")...";
-
-    google.script.run
-      .withSuccessHandler(function (result) {
-        if (!result || !result.success) {
-          gagalSimpan(result && result.message
-            ? result.message
-            : "Gagal mengunggah SCAN FOTO " + photo.slot + ".");
-          return;
-        }
-        uploadFotoBerikutnya(index + 1);
-      })
-      .withFailureHandler(function (err) {
-        gagalSimpan("Gagal mengunggah SCAN FOTO " + photo.slot + ": " +
-          (err && err.message ? err.message : err));
-      })
-      .uploadBastCustomerScanPhotoChunks(
-        currentToken,
-        keyReservasi,
-        photo.slot,
-        photo.dataUrl
-      );
-  }
-
-  if (photos.length) {
-    uploadFotoBerikutnya(0);
-  } else {
-    simpanDataBast();
-  }
+  // Foto dikirim bersama data BAST dalam satu proses SIMPAN.
+  simpanDataBast();
 };
 
         saveSection.appendChild(save);
