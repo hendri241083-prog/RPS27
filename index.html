@@ -5067,7 +5067,7 @@ if (!statusSelect || !statusSelect.value) {
     showToast(message);
   }
 
-  // Simpan data utama tanpa Base64 foto agar permintaan JSONP tetap kecil.
+  // Simpan data BAST setelah seluruh foto berhasil diunggah.
   function simpanDataBast() {
     save.textContent = "MENYIMPAN DATA BAST...";
 
@@ -5094,47 +5094,12 @@ if (!statusSelect || !statusSelect.value) {
         keyReservasi,
         "",
         statusSelect.value,
-        []
+        photos
       );
   }
 
-  // Upload setiap foto melalui endpoint bertahap, bukan mengirim Base64 lewat JSONP.
-  function uploadFotoBertahap(index) {
-    if (index >= photos.length) {
-      simpanDataBast();
-      return;
-    }
-
-    const photo = photos[index];
-    save.textContent = "MENGUNGGAH FOTO " + photo.slot + " (" + (index + 1) + "/" + photos.length + ")...";
-
-    google.script.run
-      .withSuccessHandler(function (res) {
-        if (!res || !res.success) {
-          gagalSimpan(res && res.message ? res.message : "Upload SCAN FOTO " + photo.slot + " gagal.");
-          return;
-        }
-        uploadFotoBertahap(index + 1);
-      })
-      .withFailureHandler(function (err) {
-        gagalSimpan("Gagal upload SCAN FOTO " + photo.slot + ": " +
-          (err && err.message ? err.message : err));
-      })
-      .uploadBastCustomerScanPhotoChunks(
-        currentToken,
-        keyReservasi,
-        photo.slot,
-        photo.dataUrl,
-        photo.name || ("SCAN_FOTO_" + photo.slot)
-      );
-  }
-
-  // Foto tetap baru diunggah setelah tombol SIMPAN ditekan.
-  if (photos.length) {
-    uploadFotoBertahap(0);
-  } else {
-    simpanDataBast();
-  }
+  // Foto dikirim bersama data BAST dalam satu proses SIMPAN.
+  simpanDataBast();
 };
 
         saveSection.appendChild(save);
