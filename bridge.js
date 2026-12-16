@@ -67,51 +67,85 @@
             const keyReservasi = String(args[1] || "");
             const scanSlot = Number(args[2]);
             const dataUrl = String(args[3] || "");
-            const originalName = String(args[4] || "");
-            if (!/^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(dataUrl)) {
+            const match = dataUrl.match(/^data:image\\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
+
+            if (!match) {
               if (failureHandler) failureHandler(new Error("Format foto tidak valid."));
               return;
             }
-            const uploadId = "bast_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12);
-            const sendPost = function () {
+
+            const base64 = match[2];
+            const chunkSize = 600000;
+            const totalChunks = Math.ceil(base64.length / chunkSize);
+            if (!totalChunks || totalChunks > 120) {
+              if (failureHandler) failureHandler(new Error("Ukuran foto melebihi batas 10 MB."));
+              return;
+            }
+
+            const uploadId = "bast_" + Date.now().toString(36) + "_" +
+              Math.random().toString(36).slice(2, 12);
+
+            function postData(data) {
               return fetch(GAS_API_URL, {
-                method: "POST", mode: "no-cors", cache: "no-store",
+                method: "POST",
+                mode: "no-cors",
+                cache: "no-store",
                 headers: { "Content-Type": "text/plain;charset=UTF-8" },
-                body: JSON.stringify({
-                  action: "bast_photo_single", token: token, uploadId: uploadId,
-                  keyReservasi: keyReservasi, scanSlot: scanSlot,
-                  dataUrl: dataUrl, originalName: originalName
-                })
+                body: JSON.stringify(data)
               });
-            };
+            }
+
+            function cekHasilUpload(attempt) {
+              createRunner(function (result) {
+                if (result && result.success) {
+                  if (successHandler) successHandler(result);
+                  return;
+                }
+
+                const message = String(result && result.message || "");
+                const masihProses = /belum selesai diproses|belum tersedia|upload belum selesai/i.test(message);
+                if (masihProses && attempt < 60) {
+                  setTimeout(function () { cekHasilUpload(attempt + 1); }, 700);
+                  return;
+                }
+
+                const error = new Error(message || "Upload foto gagal diproses.");
+                if (failureHandler) failureHandler(error);
+                else console.error(error);
+              }, function (error) {
+                if (attempt < 60) {
+                  setTimeout(function () { cekHasilUpload(attempt + 1); }, 700);
+                } else if (failureHandler) {
+                  failureHandler(error);
+                } else {
+                  console.error(error);
+                }
+              }).getBastPhotoUploadStatus(token, uploadId);
+            }
+
             (async function () {
-              await sendPost();
-              const checkStatus = function (attempt) {
-                createRunner(function (result) {
-                  if (result && result.success) {
-                    if (successHandler) successHandler(result);
-                    return;
-                  }
-                  const message = String(result && result.message || "");
-                  const stillProcessing = /belum selesai diproses|belum tersedia/i.test(message);
-                  if (stillProcessing && attempt < 60) {
-                    setTimeout(function () { checkStatus(attempt + 1); }, 700);
-                    return;
-                  }
-                  const error = new Error(message || "Upload foto gagal diproses.");
-                  if (failureHandler) failureHandler(error);
-                  else console.error(error);
-                }, function (error) {
-                  if (attempt < 60) {
-                    setTimeout(function () { checkStatus(attempt + 1); }, 700);
-                  } else if (failureHandler) {
-                    failureHandler(error);
-                  } else {
-                    console.error(error);
-                  }
-                }).getBastPhotoUploadStatus(token, uploadId);
-              };
-              setTimeout(function () { checkStatus(0); }, 700);
+              for (let index = 0; index < totalChunks; index++) {
+                const chunk = base64.slice(index * chunkSize, (index + 1) * chunkSize);
+                await postData({
+                  action: "bast_photo_chunk",
+                  token: token,
+                  uploadId: uploadId,
+                  chunkIndex: index,
+                  totalChunks: totalChunks,
+                  chunk: chunk
+                });
+              }
+
+              await postData({
+                action: "bast_photo_finalize",
+                token: token,
+                uploadId: uploadId,
+                keyReservasi: keyReservasi,
+                scanSlot: scanSlot,
+                totalChunks: totalChunks
+              });
+
+              setTimeout(function () { cekHasilUpload(0); }, 700);
             })().catch(function (error) {
               if (failureHandler) failureHandler(error);
               else console.error(error);
