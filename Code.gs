@@ -2547,6 +2547,31 @@ function saveBastCustomerScanPhoto(token, keyReservasi, scanSlot, dataUrl, origi
   }
 }
 
+/** Endpoint satu-kali-kirim untuk foto BAST: menghindari pembuatan banyak file potongan di Drive. */
+function saveBastCustomerScanPhotoPost_(data) {
+  var uploadId = String(data.uploadId || "");
+  if (!/^[a-zA-Z0-9_-]{12,80}$/.test(uploadId)) {
+    return response(false, "ID upload foto tidak valid.");
+  }
+  var cache = CacheService.getScriptCache();
+  var statusKey = "BAST_PHOTO_STATUS_" + uploadId;
+  try {
+    var result = saveBastCustomerScanPhoto(
+      data.token,
+      data.keyReservasi,
+      data.scanSlot,
+      data.dataUrl,
+      data.originalName || ""
+    );
+    cache.put(statusKey, JSON.stringify(result), 21600);
+    return response(true, "Permintaan foto diterima dan diproses.");
+  } catch (err) {
+    var failed = response(false, err.message || String(err));
+    cache.put(statusKey, JSON.stringify(failed), 21600);
+    return failed;
+  }
+}
+
 /** Simpan BAST Customer beserta seluruh foto dalam satu aksi simpan. */
 function saveBastCustomerData(token, keyReservasi, unusedPdcName, status2, photos) {
   const lock = LockService.getScriptLock();
@@ -3063,6 +3088,10 @@ function doPost(e) {
 
       case "search_custom_menu":
         result = searchCustomMenuData(data.token, data.menuKey, data.keyword);
+        break;
+
+      case "bast_photo_single":
+        result = saveBastCustomerScanPhotoPost_(data);
         break;
 
       case "bast_photo_chunk":
