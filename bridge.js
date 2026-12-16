@@ -94,7 +94,7 @@
                   }
                   const message = String(result && result.message || "");
                   const stillProcessing = /belum selesai diproses|belum tersedia/i.test(message);
-                  if (stillProcessing && attempt < 30) {
+                  if (stillProcessing && attempt < 60) {
                     setTimeout(function () { checkStatus(attempt + 1); }, 700);
                     return;
                   }
