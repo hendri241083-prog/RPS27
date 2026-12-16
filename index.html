@@ -997,7 +997,8 @@
     }
 
     #dashboardPage.dashboard-subpage .data-search-panel > h2 {
-      position:relative;      z-index:0;
+      position:relative;
+      z-index:0;
       clear:both;
       margin-top:0;
       padding-top:2px;
@@ -1996,7 +1997,8 @@ body {
 .message-detail-card small{display:block;margin-top:10px;color:#8291a2;font-size:10px}
 .cop-table-wrap{width:100%;overflow:auto;border:1px solid #dce5ee;border-radius:12px;background:#fff}
 .cop-table{border-collapse:separate;border-spacing:0;min-width:1050px;width:max-content;font-size:10px;color:#243b53}
-.cop-table th,.cop-table td{padding:8px 9px;border-right:1px solid #e5ebf1;border-bottom:1px solid #e5ebf1;vertical-align:middle;max-width:190px;white-space:nowrap}.cop-table thead tr:first-child th{position:sticky;top:0;background:#073b68;color:#fff;text-align:center;font-weight:900;letter-spacing:.3px}
+.cop-table th,.cop-table td{padding:8px 9px;border-right:1px solid #e5ebf1;border-bottom:1px solid #e5ebf1;vertical-align:middle;max-width:190px;white-space:nowrap}
+.cop-table thead tr:first-child th{position:sticky;top:0;background:#073b68;color:#fff;text-align:center;font-weight:900;letter-spacing:.3px}
 .cop-table thead tr:nth-child(2) th{position:sticky;top:31px;background:#eaf2f9;color:#173b5c;font-weight:900}
 .cop-table tbody tr:nth-child(even){background:#f8fbfe}
 .cop-table td{overflow:hidden;text-overflow:ellipsis}
@@ -2995,7 +2997,8 @@ body {
   let monitoringIndex = 0;
   let monitoringTimer = null;
   let toastTimer = null;
-  let confirmCallback = null;  let selectedProfilePhoto = null;
+  let confirmCallback = null;
+  let selectedProfilePhoto = null;
   let notificationTimer = null;
   let notificationInitialized = false;
   let lastNotificationUnread = 0;
@@ -3994,7 +3997,8 @@ body {
     openDataPanel("profilePanel");
 
     if(typeof google!=="undefined"&&google.script&&google.script.run){
-      google.script.run        .withSuccessHandler(function(result){
+      google.script.run
+        .withSuccessHandler(function(result){
           if(!result)return;
 
           if(result.success&&result.data){
@@ -4993,7 +4997,8 @@ function previewProfilePhoto(input) {
                 const dataUrl=canvas.toDataURL("image/jpeg",0.82);
                 const old=pendingPhotos.findIndex(function(item){return item.slot===slot;});
                 const photo={slot:slot,dataUrl:dataUrl,originalName:file.name||("SCAN_FOTO_"+slot+".jpg")};
-                if(old>=0)pendingPhotos[old]=photo;else pendingPhotos.push(photo);                choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";picker.value="";
+                if(old>=0)pendingPhotos[old]=photo;else pendingPhotos.push(photo);
+                choose.disabled=false;upload.disabled=false;choose.textContent=valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO";picker.value="";
                 if(preview&&preview.parentNode)preview.parentNode.removeChild(preview);
                 preview=document.createElement("img");preview.className="document-image";preview.src=dataUrl;preview.alt="Pratinjau foto belum disimpan";preview.style.marginTop="8px";wrap.appendChild(preview);
                 showToast("Foto "+slot+" siap. Tekan SIMPAN di bagian bawah untuk menyimpan seluruh data.");
@@ -5089,57 +5094,12 @@ if (!statusSelect || !statusSelect.value) {
         keyReservasi,
         "",
         statusSelect.value,
-        []
+        photos
       );
   }
 
-  // Upload foto satu per satu secara otomatis.
-  function uploadFotoBerikutnya(index) {
-    if (index >= photos.length) {
-      simpanDataBast();
-      return;
-    }
-
-    const photo = photos[index];
-
-    save.textContent =
-      "UPLOAD FOTO SCAN " + photo.slot +
-      " (" + (index + 1) + "/" + photos.length + ")...";
-
-    google.script.run
-      .withSuccessHandler(function (res) {
-        if (!res || !res.success) {
-          gagalSimpan(
-            res && res.message
-              ? res.message
-              : "Upload foto SCAN " + photo.slot + " gagal."
-          );
-          return;
-        }
-
-        // Lanjut ke foto berikutnya setelah foto ini selesai.
-        uploadFotoBerikutnya(index + 1);
-      })
-      .withFailureHandler(function (err) {
-        gagalSimpan(
-          "Upload foto SCAN " + photo.slot + " gagal: " +
-          (err && err.message ? err.message : err)
-        );
-      })
-      .uploadBastCustomerScanPhotoChunks(
-        currentToken,
-        keyReservasi,
-        photo.slot,
-        photo.dataUrl,
-        photo.originalName
-      );
-  }
-
-  if (photos.length > 0) {
-    uploadFotoBerikutnya(0);
-  } else {
-    simpanDataBast();
-  }
+  // Foto dikirim bersama data BAST dalam satu proses SIMPAN.
+  simpanDataBast();
 };
 
         saveSection.appendChild(save);
