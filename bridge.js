@@ -68,38 +68,24 @@
             const scanSlot = Number(args[2]);
             const dataUrl = String(args[3] || "");
             const originalName = String(args[4] || "");
-            const match = dataUrl.match(/^data:image\/(?:jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
-            if (!match) {
+            if (!/^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(dataUrl)) {
               if (failureHandler) failureHandler(new Error("Format foto tidak valid."));
               return;
             }
-            const base64 = match[1];
-            const chunkSize = 800000;
-            const totalChunks = Math.ceil(base64.length / chunkSize);
             const uploadId = "bast_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12);
-            const sendPost = function (body) {
+            const sendPost = function () {
               return fetch(GAS_API_URL, {
                 method: "POST", mode: "no-cors", cache: "no-store",
                 headers: { "Content-Type": "text/plain;charset=UTF-8" },
-                body: JSON.stringify(body)
+                body: JSON.stringify({
+                  action: "bast_photo_single", token: token, uploadId: uploadId,
+                  keyReservasi: keyReservasi, scanSlot: scanSlot,
+                  dataUrl: dataUrl, originalName: originalName
+                })
               });
             };
             (async function () {
-              for (let i = 0; i < totalChunks; i++) {
-                await sendPost({
-                  action: "bast_photo_chunk", token: token, uploadId: uploadId,
-                  chunkIndex: i, totalChunks: totalChunks,
-                  chunk: base64.slice(i * chunkSize, (i + 1) * chunkSize)
-                });
-              }
-              await sendPost({
-                action: "bast_photo_finalize", token: token, uploadId: uploadId,
-                keyReservasi: keyReservasi, scanSlot: scanSlot,
-                totalChunks: totalChunks, originalName: originalName
-              });
-
-              // POST memakai no-cors: hasil final dibaca melalui endpoint status.
-              // Beri waktu GAS menyelesaikan proses Drive, lalu polling sampai selesai.
+              await sendPost();
               const checkStatus = function (attempt) {
                 createRunner(function (result) {
                   if (result && result.success) {
@@ -107,17 +93,17 @@
                     return;
                   }
                   const message = String(result && result.message || "");
-                  const stillProcessing = /belum selesai diproses/i.test(message);
-                  if (stillProcessing && attempt < 40) {
-                    setTimeout(function () { checkStatus(attempt + 1); }, 1200);
+                  const stillProcessing = /belum selesai diproses|belum tersedia/i.test(message);
+                  if (stillProcessing && attempt < 30) {
+                    setTimeout(function () { checkStatus(attempt + 1); }, 700);
                     return;
                   }
                   const error = new Error(message || "Upload foto gagal diproses.");
                   if (failureHandler) failureHandler(error);
                   else console.error(error);
                 }, function (error) {
-                  if (attempt < 40) {
-                    setTimeout(function () { checkStatus(attempt + 1); }, 1200);
+                  if (attempt < 30) {
+                    setTimeout(function () { checkStatus(attempt + 1); }, 700);
                   } else if (failureHandler) {
                     failureHandler(error);
                   } else {
@@ -125,7 +111,7 @@
                   }
                 }).getBastPhotoUploadStatus(token, uploadId);
               };
-              setTimeout(function () { checkStatus(0); }, 1200);
+              setTimeout(function () { checkStatus(0); }, 700);
             })().catch(function (error) {
               if (failureHandler) failureHandler(error);
               else console.error(error);
