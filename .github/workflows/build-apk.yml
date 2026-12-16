@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'android/**'
+      - 'index.html'
+      - 'bridge.js'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
