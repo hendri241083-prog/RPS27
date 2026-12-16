@@ -5094,57 +5094,12 @@ if (!statusSelect || !statusSelect.value) {
         keyReservasi,
         "",
         statusSelect.value,
-        []
+        photos
       );
   }
 
-  // Upload foto satu per satu secara otomatis.
-  function uploadFotoBerikutnya(index) {
-    if (index >= photos.length) {
-      simpanDataBast();
-      return;
-    }
-
-    const photo = photos[index];
-
-    save.textContent =
-      "UPLOAD FOTO SCAN " + photo.slot +
-      " (" + (index + 1) + "/" + photos.length + ")...";
-
-    google.script.run
-      .withSuccessHandler(function (res) {
-        if (!res || !res.success) {
-          gagalSimpan(
-            res && res.message
-              ? res.message
-              : "Upload foto SCAN " + photo.slot + " gagal."
-          );
-          return;
-        }
-
-        // Lanjut ke foto berikutnya setelah foto ini selesai.
-        uploadFotoBerikutnya(index + 1);
-      })
-      .withFailureHandler(function (err) {
-        gagalSimpan(
-          "Upload foto SCAN " + photo.slot + " gagal: " +
-          (err && err.message ? err.message : err)
-        );
-      })
-      .uploadBastCustomerScanPhotoChunks(
-        currentToken,
-        keyReservasi,
-        photo.slot,
-        photo.dataUrl,
-        photo.originalName
-      );
-  }
-
-  if (photos.length > 0) {
-    uploadFotoBerikutnya(0);
-  } else {
-    simpanDataBast();
-  }
+  // Foto dikirim bersama data BAST dalam satu proses SIMPAN.
+  simpanDataBast();
 };
 
         saveSection.appendChild(save);
