@@ -102,7 +102,7 @@
                   if (failureHandler) failureHandler(error);
                   else console.error(error);
                 }, function (error) {
-                  if (attempt < 30) {
+                  if (attempt < 60) {
                     setTimeout(function () { checkStatus(attempt + 1); }, 700);
                   } else if (failureHandler) {
                     failureHandler(error);
