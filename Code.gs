@@ -2439,17 +2439,23 @@ function finalizeBastPhotoUpload_(data) {
     var folder = getBastPhotoTempFolder_();
     var chunks = new Array(total);
 
-    // Browser mengirim setiap chunk secara berurutan dan menunggu respons POST.
-    // Cukup lakukan satu pembacaan folder; polling berulang + sleep memperlambat upload.
+    // Tunggu file potongan benar-benar terlihat di Drive sebelum digabungkan.
+    // POST no-cors dapat selesai di sisi browser sebelum file Drive langsung terbaca.
     var missing = [];
-    for (var i = 0; i < total; i++) {
-      var chunkName = uploadId + "_" + ("000" + i).slice(-3) + ".txt";
-      var chunkFiles = folder.getFilesByName(chunkName);
-      if (chunkFiles.hasNext()) chunks[i] = chunkFiles.next();
-      else missing.push(i + 1);
+    var maxChecks = 10;
+    for (var check = 0; check < maxChecks; check++) {
+      missing = [];
+      for (var i = 0; i < total; i++) {
+        var chunkName = uploadId + "_" + ("000" + i).slice(-3) + ".txt";
+        var chunkFiles = folder.getFilesByName(chunkName);
+        if (chunkFiles.hasNext()) chunks[i] = chunkFiles.next();
+        else missing.push(i + 1);
+      }
+      if (!missing.length) break;
+      if (check < maxChecks - 1) Utilities.sleep(400);
     }
     if (missing.length) {
-      throw new Error("Potongan foto belum lengkap (bagian " + missing.join(", ") + "). Silakan coba simpan foto kembali.");
+      throw new Error("Potongan foto belum lengkap setelah menunggu Drive (bagian " + missing.join(", ") + "). Silakan ulangi simpan foto Slot " + slot + ".");
     }
 
     var base64 = "";
