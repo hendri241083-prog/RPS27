@@ -4987,10 +4987,10 @@ function previewProfilePhoto(input) {
               const source=new Image();
               source.onload=function(){
                 // Kompresi foto sebelum upload agar payload lebih ringan.
-                const maxSide=1200,scale=Math.min(1,maxSide/Math.max(source.width,source.height));
+                const maxSide=1000,scale=Math.min(1,maxSide/Math.max(source.width,source.height));
                 const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
                 const ctx=canvas.getContext("2d");ctx.drawImage(source,0,0,canvas.width,canvas.height);
-                const dataUrl=canvas.toDataURL("image/jpeg",0.72);
+                const dataUrl=canvas.toDataURL("image/jpeg",0.65);
                 const old=pendingPhotos.findIndex(function(item){return item.slot===slot;});
                 const photo={slot:slot,dataUrl:dataUrl,originalName:file.name||("SCAN_FOTO_"+slot+".jpg")};
                 if(old>=0)pendingPhotos[old]=photo;else pendingPhotos.push(photo);
