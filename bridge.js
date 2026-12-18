@@ -233,21 +233,45 @@
             }
           };
 
+          // Android WebView kadang gagal pada pemuatan pertama endpoint
+          // Apps Script yang melakukan redirect ContentService. Coba ulang
+          // dengan URL cache-busting sebelum menyatakan koneksi gagal.
+          let retryCount = 0;
+          const maxRetries = 2;
+
+          function muatUlangScript() {
+            script.async = true;
+            script.src = retryCount === 0
+              ? url
+              : url + "&_rps_retry=" + retryCount;
+          }
+
           script.onerror = function () {
+            if (selesai) return;
+
+            if (retryCount < maxRetries) {
+              retryCount++;
+              setTimeout(function () {
+                if (!selesai) muatUlangScript();
+              }, 500 * retryCount);
+              return;
+            }
+
             gagal(new Error(
-              "Gagal terhubung ke Google Apps Script. " +
-              "Periksa URL deployment dan izin akses Web App."
+              "APK gagal memuat layanan Google Apps Script setelah " +
+              (maxRetries + 1) + " percobaan. Periksa koneksi internet " +
+              "atau akses Web App."
             ));
           };
 
           const timer = setTimeout(function () {
             gagal(new Error(
-              "Server tidak merespons. Silakan coba kembali."
+              "Server tidak merespons setelah " +
+              (maxRetries + 1) + " percobaan. Silakan coba kembali."
             ));
-          }, TIMEOUT);
+          }, TIMEOUT * (maxRetries + 1));
 
-          script.src = url;
-
+          muatUlangScript();
           document.head.appendChild(script);
         };
       }
