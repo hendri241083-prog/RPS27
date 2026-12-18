@@ -269,7 +269,7 @@
               if (selesai) return;
               clearTimeout(attemptTimer);
               attemptTimer = setTimeout(function () {
-                cobaLagi("Respons server tidak berisi callback yang valid.");
+                cobaLagi("Google Apps Script termuat tetapi tidak mengirim callback. Kemungkinan akses Web App masih meminta login Google atau deployment belum dapat diakses publik. Periksa Deploy > Manage deployments > Web app > Who has access: Anyone.");
               }, 5000);
             };
 
