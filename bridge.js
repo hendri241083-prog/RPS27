@@ -188,91 +188,109 @@
             return;
           }
 
-          const script = document.createElement("script");
-
           let selesai = false;
+          let retryCount = 0;
+          const maxRetries = 3;
+          const attemptTimeout = 12000;
+          let activeScript = null;
+          let attemptTimer = null;
+          let overallTimer = null;
 
           function bersihkan() {
             if (selesai) return;
-
             selesai = true;
-
-            clearTimeout(timer);
-
+            clearTimeout(attemptTimer);
+            clearTimeout(overallTimer);
+            if (activeScript) {
+              activeScript.onerror = null;
+              activeScript.onload = null;
+              if (activeScript.parentNode) activeScript.parentNode.removeChild(activeScript);
+              activeScript = null;
+            }
             try {
               delete window[callbackName];
             } catch (e) {
               window[callbackName] = undefined;
             }
-
-            if (script.parentNode) {
-              script.parentNode.removeChild(script);
-            }
           }
 
           function gagal(error) {
             bersihkan();
-
-            if (failureHandler) {
-              failureHandler(error);
-            } else {
-              console.error(error);
-            }
+            if (failureHandler) failureHandler(error);
+            else console.error(error);
           }
 
-          window[callbackName] = function (result) {
-            bersihkan();
-
-            const data = parseResponse(result);
-
-            // Semua respons dari server, termasuk success:false,
-            // adalah respons aplikasi dan harus diteruskan ke successHandler.
-            // failureHandler hanya untuk gangguan jaringan, script, atau timeout.
-            if (successHandler) {
-              successHandler(data);
-            }
-          };
-
-          // Android WebView kadang gagal pada pemuatan pertama endpoint
-          // Apps Script yang melakukan redirect ContentService. Coba ulang
-          // dengan URL cache-busting sebelum menyatakan koneksi gagal.
-          let retryCount = 0;
-          const maxRetries = 2;
-
-          function muatUlangScript() {
-            script.async = true;
-            script.src = retryCount === 0
-              ? url
-              : url + "&_rps_retry=" + retryCount;
-          }
-
-          script.onerror = function () {
+          function cobaLagi(alasan) {
             if (selesai) return;
+            clearTimeout(attemptTimer);
+            if (activeScript) {
+              activeScript.onerror = null;
+              activeScript.onload = null;
+              if (activeScript.parentNode) activeScript.parentNode.removeChild(activeScript);
+              activeScript = null;
+            }
 
-            if (retryCount < maxRetries) {
-              retryCount++;
-              setTimeout(function () {
-                if (!selesai) muatUlangScript();
-              }, 500 * retryCount);
+            if (retryCount >= maxRetries) {
+              gagal(new Error(
+                "APK tidak menerima jawaban login dari Google Apps Script setelah " +
+                (maxRetries + 1) + " percobaan. " + alasan
+              ));
               return;
             }
 
-            gagal(new Error(
-              "APK gagal memuat layanan Google Apps Script setelah " +
-              (maxRetries + 1) + " percobaan. Periksa koneksi internet " +
-              "atau akses Web App."
-            ));
+            retryCount++;
+            setTimeout(muatPercobaan, 700 * retryCount);
+          }
+
+          window[callbackName] = function (result) {
+            if (selesai) return;
+            const data = parseResponse(result);
+            bersihkan();
+            // Respons aplikasi (termasuk success:false) diteruskan ke handler.
+            if (successHandler) successHandler(data);
           };
 
-          const timer = setTimeout(function () {
-            gagal(new Error(
-              "Server tidak merespons setelah " +
-              (maxRetries + 1) + " percobaan. Silakan coba kembali."
-            ));
-          }, TIMEOUT * (maxRetries + 1));
+          function muatPercobaan() {
+            if (selesai) return;
 
-          muatUlangScript();
-          document.head.appendChild(script);
+            const script = document.createElement("script");
+            activeScript = script;
+            script.async = true;
+            script.charset = "UTF-8";
+            script.referrerPolicy = "no-referrer-when-downgrade";
+            script.src = retryCount === 0
+              ? url
+              : url + "&_rps_retry=" + retryCount + "&_rps_ts=" + Date.now();
+
+            // Jika WebView melaporkan script selesai dimuat tetapi callback
+            // JSONP tidak pernah dijalankan, jangan biarkan tombol LOGIN
+            // menggantung tanpa batas.
+            script.onload = function () {
+              if (selesai) return;
+              clearTimeout(attemptTimer);
+              attemptTimer = setTimeout(function () {
+                cobaLagi("Respons server tidak berisi callback yang valid.");
+              }, 5000);
+            };
+
+            script.onerror = function () {
+              cobaLagi("Koneksi APK ke endpoint Apps Script gagal dimuat.");
+            };
+
+            attemptTimer = setTimeout(function () {
+              cobaLagi("Server melewati batas waktu respons.");
+            }, attemptTimeout);
+
+            document.head.appendChild(script);
+          }
+
+          overallTimer = setTimeout(function () {
+            gagal(new Error(
+              "Waktu tunggu login habis. Periksa koneksi internet dan akses Web App."
+            ));
+          }, 55000);
+
+          muatPercobaan();
         };
       }
     });
