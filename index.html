@@ -925,7 +925,7 @@
       width:min(100%,480px);
       min-height:65px;
       display:grid;
-      grid-template-columns:repeat(4,1fr);
+      grid-template-columns:repeat(5,minmax(0,1fr));
       padding:7px 8px calc(7px + var(--safe-bottom));
       background:#fff;
       border-top:1px solid #E8EBEF;
@@ -971,7 +971,9 @@
     #dashboardPage.dashboard-subpage > #stockPanel,
     #dashboardPage.dashboard-subpage > #trackingPanel,
     #dashboardPage.dashboard-subpage > #reportPanel,
-    #dashboardPage.dashboard-subpage > #profilePanel {
+    #dashboardPage.dashboard-subpage > #newFeedPanel,
+    #dashboardPage.dashboard-subpage > #newFeedPanel,
+  #dashboardPage.dashboard-subpage > #profilePanel {
       display:block;
       width:100%;
       min-height:calc(100dvh - 70px - var(--safe-top));
@@ -1593,6 +1595,8 @@ html, body {
   #dashboardPage.dashboard-subpage > #stockPanel,
   #dashboardPage.dashboard-subpage > #trackingPanel,
   #dashboardPage.dashboard-subpage > #reportPanel,
+  #dashboardPage.dashboard-subpage > #newFeedPanel,
+    #dashboardPage.dashboard-subpage > #newFeedPanel,
   #dashboardPage.dashboard-subpage > #profilePanel {
     padding-left:26px;
     padding-right:26px;
@@ -1648,6 +1652,8 @@ html, body {
   #dashboardPage.dashboard-subpage > #stockPanel,
   #dashboardPage.dashboard-subpage > #trackingPanel,
   #dashboardPage.dashboard-subpage > #reportPanel,
+  #dashboardPage.dashboard-subpage > #newFeedPanel,
+    #dashboardPage.dashboard-subpage > #newFeedPanel,
   #dashboardPage.dashboard-subpage > #profilePanel {
     padding-left:34px;
     padding-right:34px;
@@ -2387,6 +2393,47 @@ body {
         flex-shrink:0;
       }
     }
+
+/* NEW FEED */
+.new-feed-compose{background:#F7FAFE;border:1px solid #E2EAF3;border-radius:14px;padding:14px;margin:16px 0 20px;display:flex;flex-direction:column;gap:8px}
+.new-feed-compose label{font-size:11px;font-weight:800;color:#294563;margin-top:3px}
+.new-feed-compose select,.new-feed-compose textarea{width:100%;box-sizing:border-box;border:1px solid #D8E2ED;border-radius:9px;padding:11px;font:inherit;font-size:13px;background:#fff;color:#18344D}
+.new-feed-compose textarea{resize:vertical;min-height:95px}
+.new-feed-compose button{background:#07549A;color:#fff;width:100%;margin-top:5px}
+.new-feed-list-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px;color:#18344D;font-size:12px}
+.new-feed-list-head button{padding:8px 10px;font-size:10px}
+.new-feed-item{background:#fff;border:1px solid #E3EAF2;border-radius:13px;padding:13px;margin-bottom:10px;box-shadow:0 3px 10px rgba(16,43,85,.04)}
+.new-feed-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#8290A0;font-size:9px;margin-bottom:9px}
+.new-feed-tag{background:#FFF4C2;color:#795D00;border-radius:20px;padding:5px 8px;font-weight:900}
+.new-feed-item>strong{font-size:12px;color:#18344D}
+.new-feed-ad{border:1px solid #F1C45B;background:linear-gradient(135deg,#FFFDF5,#FFF7DF)}
+.new-feed-ad .new-feed-tag{background:#FCE7A6;color:#754B00}
+.new-feed-item p{font-size:12px;line-height:1.65;color:#526477;white-space:normal;overflow-wrap:anywhere;margin:7px 0 0}
+
+
+/* KARTU IKLAN DUMMY NEW FEED - visual banner dan selingan antar posting */
+.new-feed-ad{overflow:hidden;border:1px solid #edcf79!important;background:#fffdf6!important;padding:0!important}
+.new-feed-ad-visual{min-height:145px;padding:17px 16px 15px;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;background:radial-gradient(circle at 82% 30%,rgba(255,255,255,.9) 0 12%,transparent 13%),linear-gradient(120deg,#102e4d,#17649a 62%,#e7b83d);color:#fff;position:relative}
+.new-feed-ad-mark{font-size:9px;letter-spacing:1.1px;font-weight:900;color:#ffe69a;background:rgba(0,0,0,.2);padding:5px 8px;border-radius:20px}
+.new-feed-ad-emoji{position:absolute;right:22px;top:34px;font-size:54px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.2))}
+.new-feed-ad-visual strong{font-size:16px;letter-spacing:.5px;max-width:72%;margin-top:8px;color:#fff}
+.new-feed-ad-visual small{font-size:10px;color:#e6f2ff;max-width:72%}
+.new-feed-ad>.new-feed-meta,.new-feed-ad>strong,.new-feed-ad>p,.new-feed-ad>.new-feed-photo{margin-left:13px;margin-right:13px}
+.new-feed-ad>.new-feed-meta{margin-top:12px}
+.new-feed-ad>strong{display:block;margin-top:8px}
+.new-feed-ad>p{margin-bottom:12px}
+.new-feed-ad-foot{font-size:8px;letter-spacing:.45px;font-weight:800;color:#8a650d;background:#fff3ce;border-top:1px solid #f0dfad;padding:8px 12px}
+
+
+/* KARTU ORDER AKTIF DI NEW FEED */
+.new-feed-order{border-left:4px solid #1d8a62!important;background:linear-gradient(135deg,#fff,#f4fbf7)!important}
+.new-feed-order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.new-feed-order-grid>div{background:#f0f5f8;border-radius:9px;padding:9px;min-width:0}
+.new-feed-order-grid small{display:block;color:#7a8997;font-size:8px;font-weight:800;margin-bottom:5px}
+.new-feed-order-grid b{display:block;color:#18344d;font-size:10px;overflow-wrap:anywhere}
+.new-feed-order-status{margin-top:10px;padding:8px 10px;border-radius:8px;background:#e2f5eb;color:#176b49;font-size:10px;font-weight:900}
+.new-feed-live{background:#dff3e8;color:#176b49}
+
 </style>
   <script src="./bridge.js"></script>
 
@@ -2434,6 +2481,47 @@ body {
       scroll-behavior: auto !important;
     }
   }
+  .new-feed-photo-preview img{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:10px}
+  .new-feed-photo{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;margin-top:10px;background:#f3f4f6}
+  .new-feed-demo{font-size:10px;font-weight:800;letter-spacing:.5px;color:#8a5a00;background:#fff2cc;border-radius:20px;padding:3px 8px;margin-left:6px}
+  /* =====================================================
+     FIX SCROLL PANEL PROFILE & NEW FEED - MOBILE
+     Panel menjadi area scroll mandiri; header dan bottom nav
+     tetap di tempat. Tidak mengubah fungsi form maupun data.
+     ===================================================== */
+  @media screen and (max-width:767px) {
+    #dashboardPage.dashboard-subpage > #profilePanel,
+    #dashboardPage.dashboard-subpage > #newFeedPanel {
+      display:block !important;
+      position:fixed !important;
+      top:0 !important;
+      left:0 !important;
+      right:0 !important;
+      width:100% !important;
+      height:calc(100dvh - 70px - var(--safe-bottom)) !important;
+      min-height:0 !important;
+      max-height:calc(100dvh - 70px - var(--safe-bottom)) !important;
+      margin:0 !important;
+      padding:calc(76px + var(--safe-top)) 15px calc(24px + var(--safe-bottom)) !important;
+      box-sizing:border-box !important;
+      overflow-x:hidden !important;
+      overflow-y:auto !important;
+      -webkit-overflow-scrolling:touch !important;
+      overscroll-behavior-y:contain !important;
+      touch-action:pan-y pinch-zoom !important;
+      scrollbar-width:thin;
+    }
+    #dashboardPage.dashboard-subpage > #profilePanel > *,
+    #dashboardPage.dashboard-subpage > #newFeedPanel > * {
+      max-width:100%;
+    }
+    #newFeedPanel .new-feed-compose,
+    #newFeedPanel .new-feed-list,
+    #profilePanel .profile-photo-wrap {
+      flex-shrink:0;
+    }
+  }
+
 </style>
 </head>
 
@@ -2472,7 +2560,16 @@ body {
       <div id="registerMessage" class="message"></div>
 
       <label>NRP</label>
-      <input id="regNrp" type="text" placeholder="Masukkan NRP">
+      <input id="regNrp" type="text" placeholder="Masukkan NRP" autocomplete="off">
+
+      <label>Area *</label>
+      <select id="regArea" required>
+        <option value="">-- Pilih Area --</option>
+        <option value="MTBU">MTBU</option>
+        <option value="BTSJ">BTSJ</option>
+        <option value="LHT">LHT</option>
+        <option value="BANKO">BANKO</option>
+      </select>
 
       <label>Nama Lengkap</label>
       <input id="regNama" type="text" placeholder="Masukkan nama lengkap">
@@ -2826,6 +2923,32 @@ body {
         <div id="reportingSupplyWhsResults"></div>
       </div>
 
+      <!-- NEW FEED -->
+      <div id="newFeedPanel" class="card hidden data-search-panel">
+        <h2>NEW FEED</h2>
+        <div class="sub">Pusat informasi, pengumuman, dan update aktivitas operasional RPS27.</div>
+        <div class="new-feed-compose">
+          <label for="newFeedCategory">Kategori informasi</label>
+          <select id="newFeedCategory">
+            <option value="UPDATE PEKERJAAN">Update Pekerjaan</option>
+            <option value="PENGUMUMAN">Pengumuman</option>
+            <option value="KENDALA">Kendala Operasional</option>
+            <option value="DOKUMENTASI">Dokumentasi Aktivitas</option>
+            <option value="APRESIASI">Apresiasi Tim</option>
+            <option value="IKLAN/PROMOSI">Iklan / Promosi</option>
+          </select>
+          <label for="newFeedMessage">Isi informasi</label>
+          <textarea id="newFeedMessage" rows="4" maxlength="1500" placeholder="Tuliskan informasi atau perkembangan pekerjaan..."></textarea>
+          <label for="newFeedPhoto">Upload foto (opsional, JPG/PNG/WEBP maks. 5 MB)</label>
+          <input id="newFeedPhoto" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewNewFeedPhoto(this)">
+          <div id="newFeedPhotoPreview" class="new-feed-photo-preview"></div>
+          <button type="button" id="newFeedSubmit" onclick="submitNewFeed()">POST UPDATE</button>
+          <div id="newFeedMessageStatus" class="sub" aria-live="polite"></div>
+        </div>
+        <div class="new-feed-list-head"><strong>UPDATE TERBARU</strong><button type="button" class="secondary" onclick="loadNewFeed()">↻ REFRESH</button></div>
+        <div id="newFeedList" class="new-feed-list"><div class="loading">Memuat informasi...</div></div>
+      </div>
+
       <!-- PROFIL -->
       <div id="profilePanel" class="card hidden profile-edit-card">
         <button class="back-btn" type="button" onclick="backToDashboard()">← KEMBALI KE DASHBOARD</button>
@@ -2883,11 +3006,20 @@ body {
           <div class="menu-item clickable" data-menu-search="arsip scan doc" data-rps-menu="ARSIP_SCAN_DOC" onclick="openCustomDataPanel('ARSIP_SCAN_DOC')">
             <div class="menu-icon">⌁</div><div class="menu-copy"><strong>Arsip Scan Doc</strong><small>Pencarian NOMOR RSV</small></div><span class="menu-arrow">›</span>
           </div>
+          <div class="menu-item clickable" data-menu-search="doc scan whs" data-rps-menu="DOC_SCAN_WHS" onclick="openCustomDataPanel('DOC_SCAN_WHS')">
+            <div class="menu-icon">▧</div><div class="menu-copy"><strong>Doc SCAN WHS</strong><small>Lima kolom DOCUMENT SCAN</small></div><span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item clickable" data-menu-search="bast for customer" data-rps-menu="BAST_FOR_CUSTOMER" onclick="openCustomDataPanel('BAST_FOR_CUSTOMER')">
+            <div class="menu-icon">♙</div><div class="menu-copy"><strong>BAST for Customer</strong><small>Data BAST berdasarkan Key Reservasi</small></div><span class="menu-arrow">›</span>
+          </div>
           <div class="menu-item clickable" data-menu-search="reporting supply whs" data-rps-menu="REPORTING_SUPPLY_WHS" onclick="openCustomDataPanel('REPORTING_SUPPLY_WHS')">
             <div class="menu-icon">▦</div><div class="menu-copy"><strong>Reporting Supply WHS</strong><small>Data Recotan WHS New</small></div><span class="menu-arrow">›</span>
           </div>
           <div class="menu-item clickable" data-menu-search="pesan inbox pesan masuk" data-rps-menu="PESAN" onclick="openMessageInbox()">
             <div class="menu-icon">✉</div><div class="menu-copy"><strong>Pesan <span id="messageInboxBadge" class="rps-menu-badge hidden">0</span></strong><small>Semua pesan masuk</small></div><span class="menu-arrow">›</span>
+          </div>
+          <div class="menu-item clickable" data-menu-search="proses cop tabel monitoring" data-rps-menu="PROSES_COP" onclick="openCopMonitoring()">
+            <div class="menu-icon">▤</div><div class="menu-copy"><strong>Proses COP</strong><small>Tabel Monitoring Proses</small></div><span class="menu-arrow">›</span>
           </div>
         </div>
       </div>
@@ -2939,6 +3071,7 @@ body {
         <button type="button" class="active" onclick="backToDashboard()"><span>⌂</span><small>Home</small></button>
         <button type="button" onclick="openRequestSupply()"><span>▤</span><small>Request</small></button>
         <button type="button" onclick="openTracking()"><span>🚚</span><small>Tracking</small></button>
+        <button type="button" onclick="openNewFeed()"><span>▤</span><small>New Feed</small></button>
         <button type="button" onclick="openProfile()"><span>♙</span><small>Profile</small></button>
       </nav>
     </section>
@@ -2981,7 +3114,38 @@ body {
 </div>
 
 <script>
-  let currentToken = sessionStorage.getItem("ut_token") || "";
+  let currentToken = localStorage.getItem("ut_token") || "";
+  let sessionExpiryTimer = null;
+
+  function clearLocalRpsSession() {
+    if (sessionExpiryTimer) {
+      clearTimeout(sessionExpiryTimer);
+      sessionExpiryTimer = null;
+    }
+    localStorage.removeItem("ut_token");
+    localStorage.removeItem("ut_token_expires");
+    currentToken = "";
+    currentUser = null;
+  }
+
+  function scheduleRpsAutoLogout(expiresAt) {
+    const expiry = Number(expiresAt) || 0;
+    if (sessionExpiryTimer) clearTimeout(sessionExpiryTimer);
+
+    if (!expiry || expiry <= Date.now()) {
+      clearLocalRpsSession();
+      showPage("loginPage");
+      showToast("Sesi login telah berakhir. Silakan login kembali.", "warning");
+      return;
+    }
+
+    localStorage.setItem("ut_token_expires", String(expiry));
+    sessionExpiryTimer = setTimeout(function () {
+      clearLocalRpsSession();
+      showPage("loginPage");
+      showToast("Sesi login 24 jam telah berakhir. Silakan login kembali.", "warning");
+    }, Math.min(expiry - Date.now(), 2147483000));
+  }
   let currentUser = null;
   let monitoringData = [];
   let monitoringSummary = {total:0,proses:0,status:0,ket:0};
@@ -3117,6 +3281,7 @@ body {
 
     const data={
       nrp:document.getElementById("regNrp").value.trim(),
+      area:document.getElementById("regArea").value,
       nama:document.getElementById("regNama").value.trim(),
       password:document.getElementById("regPassword").value,
       nomorHp:document.getElementById("regHp").value.trim(),
@@ -3124,8 +3289,8 @@ body {
       section:document.getElementById("regSection").value
     };
 
-    if(!data.nrp||!data.nama||!data.password||!data.nomorHp||!data.role){
-      showMessage("registerMessage","Semua kolom wajib diisi, termasuk pilihan Role.",false);
+    if(!data.nrp||!data.area||!data.nama||!data.password||!data.nomorHp||!data.role){
+      showMessage("registerMessage","Semua kolom wajib diisi, termasuk pilihan Area dan Role.",false);
       return;
     }
 
@@ -3155,7 +3320,7 @@ body {
         setBusy("registerButton",false,"DAFTARKAN AKUN");
 
         if(result&&result.success){
-          ["regNrp","regNama","regPassword","regHp","regRole","regSection"].forEach(function(id){
+          ["regNrp","regArea","regNama","regPassword","regHp","regRole","regSection"].forEach(function(id){
             document.getElementById(id).value="";
           });
 
@@ -3204,7 +3369,8 @@ body {
         currentToken=result.data.token;
         currentUser=result.data.user;
 
-        sessionStorage.setItem("ut_token",currentToken);
+        localStorage.setItem("ut_token",currentToken);
+        scheduleRpsAutoLogout(result.data.expiresAt);
         document.getElementById("loginPassword").value="";
 
         renderDashboard();
@@ -3919,6 +4085,99 @@ body {
       .saveCopMonitoringRow(currentToken,rowNumber,changes);
   }
 
+  /* NEW FEED - NAVIGASI, FOTO, MEMUAT, DAN MENYIMPAN UPDATE */
+  let newFeedPhotoDataUrl="";
+  function openNewFeed() {
+    if(!currentToken){showToast("Sesi login tidak ditemukan. Silakan login kembali.","error");return;}
+    openDataPanel("newFeedPanel");
+    loadNewFeed();
+  }
+  function previewNewFeedPhoto(input){
+    const preview=document.getElementById("newFeedPhotoPreview");
+    newFeedPhotoDataUrl="";
+    if(preview)preview.innerHTML="";
+    const file=input&&input.files&&input.files[0];
+    if(!file)return;
+    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){input.value="";showToast("Gunakan foto JPG, PNG, atau WEBP.","error");return;}
+    if(file.size>5*1024*1024){input.value="";showToast("Ukuran foto maksimal 5 MB.","error");return;}
+    const reader=new FileReader();
+    reader.onload=function(){
+      newFeedPhotoDataUrl=String(reader.result||"");
+      if(preview)preview.innerHTML='<img src="'+newFeedPhotoDataUrl+'" alt="Preview foto New Feed">';
+    };
+    reader.onerror=function(){input.value="";showToast("Foto gagal dibaca. Silakan pilih ulang.","error");};
+    reader.readAsDataURL(file);
+  }
+  function loadNewFeed() {
+    const list=document.getElementById("newFeedList");
+    if(!list)return;
+    if(!currentToken){list.innerHTML='<div class="sub">Silakan login kembali untuk melihat New Feed.</div>';return;}
+    list.innerHTML='<div class="loading">Memuat update dan order aktif...</div>';
+
+    function renderFeed(rows, orders){
+      const organic=rows.filter(function(item){return String(item.category||"").toUpperCase()!=='IKLAN/PROMOSI';});
+      const ads=rows.filter(function(item){return String(item.category||"").toUpperCase()==='IKLAN/PROMOSI';});
+      const orderItems=(Array.isArray(orders)?orders:[]).map(function(o){return {
+        isOrder:true, category:"ORDER RPS27", name:"UPDATE ORDER RPS27", noOrder:o.noOrder||"-",
+        unit:o.unit||"-", supplyTo:o.supplyTo||"-", reqDate:o.reqDate||"", status:o.status||"PROSES",
+        statusGroup:o.statusGroup||"PROSES", dateText:o.updatedAt||o.createdAt||""
+      };});
+      // Sisipkan order aktif ke alur feed agar update order dan postingan berjalan bersama.
+      const stream=organic.slice();
+      orderItems.forEach(function(item){stream.push(item);});
+      stream.sort(function(a,b){
+        const da=Date.parse(a.dateText||"")||0, db=Date.parse(b.dateText||"")||0;
+        return db-da;
+      });
+      function renderFeedItem(item){
+        if(item.isOrder){
+          const state=String(item.statusGroup||"").toUpperCase()==="MASUK"?"REQUEST MASUK":"DALAM PROSES";
+          return '<article class="new-feed-item new-feed-order"><div class="new-feed-meta"><span class="new-feed-tag">ORDER RPS27</span><span class="new-feed-demo new-feed-live">DATA ORDER</span><span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.noOrder)+'</strong><div class="new-feed-order-grid"><div><small>UNIT</small><b>'+escapeNotificationHtml(item.unit)+'</b></div><div><small>SUPPLY TO</small><b>'+escapeNotificationHtml(item.supplyTo)+'</b></div><div><small>TANGGAL</small><b>'+escapeNotificationHtml(item.reqDate||"-")+'</b></div></div><div class="new-feed-order-status">'+escapeNotificationHtml(state)+' · '+escapeNotificationHtml(item.status)+'</div></article>';
+        }
+        const isAd=String(item.category||"").toUpperCase()==='IKLAN/PROMOSI';
+        const photo=item.photoUrl?'<img class="new-feed-photo" src="'+escapeNotificationHtml(item.photoUrl)+'" alt="Foto New Feed" loading="lazy">':'';
+        const demo=item.isDemo?'<span class="new-feed-demo">'+(isAd?'IKLAN DUMMY':'SIMULASI')+'</span>':'';
+        if(isAd){
+          const msg=String(item.message||"");
+          let visual='⚙️',headline='SOLUSI SPAREPART & MATERIAL',sub='Informasi produk dan kebutuhan operasional';
+          if(/safety|helm|sarung|sepatu/i.test(msg)){visual='🦺';headline='SAFETY EQUIPMENT';sub='Perlengkapan keselamatan kerja';}
+          else if(/perawatan|layanan/i.test(msg)){visual='🛠️';headline='WORKSHOP SERVICE';sub='Layanan perawatan dan pengecekan';}
+          else if(/tools|workshop/i.test(msg)){visual='🔧';headline='TOOLS & WORKSHOP';sub='Perlengkapan pendukung pekerjaan';}
+          else if(/warehouse|packing|inventaris/i.test(msg)){visual='📦';headline='WAREHOUSE SUPPLIES';sub='Perlengkapan penyimpanan dan inventaris';}
+          return '<article class="new-feed-item new-feed-ad"><div class="new-feed-ad-visual"><span class="new-feed-ad-mark">PROMOTED · IKLAN DUMMY</span><span class="new-feed-ad-emoji">'+visual+'</span><strong>'+headline+'</strong><small>'+sub+'</small></div><div class="new-feed-meta"><span class="new-feed-tag">IKLAN / PROMOSI</span>'+demo+'<span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.name||"RPS Promo Center")+'</strong><p>'+escapeNotificationHtml(msg).replace(/\n/g,"<br>")+'</p>'+photo+'<div class="new-feed-ad-foot">CONTOH KONTEN PROMOSI · BUKAN PENAWARAN RESMI</div></article>';
+        }
+        return '<article class="new-feed-item"><div class="new-feed-meta"><span class="new-feed-tag">'+escapeNotificationHtml(item.category||"UPDATE")+'</span>'+demo+'<span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.name||"Pengguna RPS")+'</strong><p>'+escapeNotificationHtml(item.message||"").replace(/\n/g,"<br>")+'</p>'+photo+'</article>';
+      }
+      const mixed=[];let adIndex=0;
+      stream.forEach(function(item,index){mixed.push(renderFeedItem(item));if((index+1)%2===0&&adIndex<ads.length)mixed.push(renderFeedItem(ads[adIndex++]));});
+      while(adIndex<ads.length)mixed.push(renderFeedItem(ads[adIndex++]));
+      if(!mixed.length){list.innerHTML='<div class="sub">Belum ada update atau order aktif.</div>';return;}
+      list.innerHTML=mixed.join("");
+    }
+
+    google.script.run.withSuccessHandler(function(feedResult){
+      if(!feedResult||!feedResult.success){list.innerHTML='<div class="sub">'+escapeNotificationHtml(feedResult&&feedResult.message?feedResult.message:"Gagal memuat New Feed.")+'</div>';return;}
+      const rows=Array.isArray(feedResult.data)?feedResult.data:[];
+      google.script.run.withSuccessHandler(function(orderResult){
+        const orders=orderResult&&orderResult.success&&Array.isArray(orderResult.data)?orderResult.data:[];
+        renderFeed(rows,orders);
+        if(orderResult&&!orderResult.success){const note=document.createElement("div");note.className="sub";note.textContent="Order belum dapat dimuat: "+(orderResult.message||"periksa koneksi");list.appendChild(note);}
+      }).withFailureHandler(function(err){renderFeed(rows,[]);const note=document.createElement("div");note.className="sub";note.textContent="Order belum dapat dimuat: "+(err&&err.message?err.message:err);list.appendChild(note);}).getNewFeedActiveOrders(currentToken);
+    }).withFailureHandler(function(err){list.innerHTML='<div class="sub">Gagal memuat New Feed: '+escapeNotificationHtml(err&&err.message?err.message:err)+'</div>';}).getNewFeed(currentToken);
+  }
+  function submitNewFeed() {
+    const categoryEl=document.getElementById("newFeedCategory"),messageEl=document.getElementById("newFeedMessage"),photoEl=document.getElementById("newFeedPhoto"),button=document.getElementById("newFeedSubmit"),status=document.getElementById("newFeedMessageStatus");
+    if(!currentToken){if(status)status.textContent="Sesi login tidak ditemukan. Silakan login kembali.";return;}
+    const message=messageEl?messageEl.value.trim():"";
+    if(!message&&!newFeedPhotoDataUrl){if(status)status.textContent="Isi informasi atau pilih foto terlebih dahulu.";if(messageEl)messageEl.focus();return;}
+    if(button){button.disabled=true;button.textContent="MENGIRIM...";}if(status)status.textContent="Menyimpan update dan foto...";
+    google.script.run.withSuccessHandler(function(result){
+      if(button){button.disabled=false;button.textContent="POST UPDATE";}
+      if(result&&result.success){if(messageEl)messageEl.value="";if(photoEl)photoEl.value="";newFeedPhotoDataUrl="";const preview=document.getElementById("newFeedPhotoPreview");if(preview)preview.innerHTML="";if(status)status.textContent=result.message||"Update berhasil dipublikasikan.";loadNewFeed();}
+      else if(status)status.textContent=result&&result.message?result.message:"Update gagal disimpan.";
+    }).withFailureHandler(function(err){if(button){button.disabled=false;button.textContent="POST UPDATE";}if(status)status.textContent="Gagal menyimpan: "+(err&&err.message?err.message:err);}).createNewFeed(currentToken,{category:categoryEl?categoryEl.value:"UPDATE PEKERJAAN",message:message,photoDataUrl:newFeedPhotoDataUrl});
+  }
+
   /* NAVIGASI PANEL */
   function hideAllDashboardPanels() {
     closeRpsNotifications();
@@ -3926,7 +4185,7 @@ body {
       "mainMenuPanel","adminPanel","requestListPanel","requestSupplyPanel",
       "stockPanel","trackingPanel","reportPanel",
       "docBastPostingPanel","arsipScanDocPanel","docScanWhsPanel",
-      "bastForCustomerPanel","reportingSupplyWhsPanel","profilePanel",
+      "bastForCustomerPanel","reportingSupplyWhsPanel","newFeedPanel","profilePanel",
       "messageInboxPanel","copMonitoringPanel"
     ].forEach(function(id){
       const el=document.getElementById(id);
@@ -3962,7 +4221,8 @@ body {
     const navMap={
       requestSupplyPanel:1,
       trackingPanel:2,
-      profilePanel:3
+      newFeedPanel:3,
+      profilePanel:4
     };
 
     setActiveNav(navMap[panelId]===undefined?-1:navMap[panelId]);
@@ -4890,7 +5150,7 @@ function previewProfilePhoto(input) {
         pdc:get(v,"PDC Name"),date:get(v,"Date"),time:get(v,"Time"),status:get(v,"Status 2")
       };
       const isSaved=!!(savedValues.pdc||savedValues.date||savedValues.time||savedValues.status);
-      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data petugas dan waktu tetap terkunci. STATUS 2 dapat diperbarui sesuai kebutuhan.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
+      const formSection=section("FORM BAST CUSTOMER",isSaved?"Data petugas, waktu, dan status tetap terkunci. Hanya foto dokumentasi yang dapat diganti.":"Lengkapi informasi petugas dan status proses, lalu simpan seluruh data dan foto sekaligus.");
       const form=make("div","bast-edit-grid");
       function addReadonly(target,label,value){const wrap=make("div","bast-readonly-field");wrap.appendChild(make("span","",label));wrap.appendChild(make("strong","",value||"-"));target.appendChild(wrap);}
       const pdcName=currentUser&&currentUser.nama?String(currentUser.nama).trim():"";
@@ -4904,40 +5164,36 @@ function previewProfilePhoto(input) {
         addReadonly(form,"TIME","Otomatis saat simpan");
       }
 
-      // STATUS 2 tetap berupa pilihan pada data baru maupun data yang sudah tersimpan.
-      const statusWrap=make("label","bast-edit-field");
-      statusWrap.appendChild(make("span","","STATUS 2"));
-      const status2=document.createElement("select");
-      status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
-      status2.name="STATUS 2";
-      status2.dataset.field="STATUS 2";
-      const placeholder=document.createElement("option");
-      placeholder.value="";
-      placeholder.textContent="Pilih Status 2";
-      status2.appendChild(placeholder);
-      const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
-      statusOptions.forEach(function(option){
-        const opt=document.createElement("option");
-        opt.value=String(option);
-        opt.textContent=String(option);
-        status2.appendChild(opt);
-      });
-      const currentStatus2=get(v,"Status 2");
-      if(currentStatus2&&statusOptions.indexOf(currentStatus2)===-1){
-        const oldOpt=document.createElement("option");
-        oldOpt.value=currentStatus2;
-        oldOpt.textContent=currentStatus2;
-        status2.appendChild(oldOpt);
+      if(isSaved){
+        addReadonly(form,"STATUS 2",savedValues.status||"-");
+      }else{
+        const statusWrap=make("label","bast-edit-field");
+        statusWrap.appendChild(make("span","","STATUS 2"));
+        const status2=document.createElement("select");
+        status2.id="bast_"+rowNo+"_"+Date.now()+"_status2";
+        status2.name="STATUS 2";
+        status2.dataset.field="STATUS 2";
+        const placeholder=document.createElement("option");
+        placeholder.value="";
+        placeholder.textContent="Pilih Status 2";
+        status2.appendChild(placeholder);
+        const statusOptions=Array.isArray(data.status2Options)?data.status2Options:[];
+        statusOptions.forEach(function(option){
+          const opt=document.createElement("option");
+          opt.value=String(option);
+          opt.textContent=String(option);
+          status2.appendChild(opt);
+        });
+        status2.value="";
+        statusWrap.appendChild(status2);
+        form.appendChild(statusWrap);
       }
-      status2.value=currentStatus2||"";
-      statusWrap.appendChild(status2);
-      form.appendChild(statusWrap);
 
       addReadonly(form,"STATUS 1",get(v,"Status 1")||"-");
       formSection.appendChild(form);
-      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ DATA PETUGAS DAN WAKTU TETAP TERKUNCI — STATUS 2 DAPAT DIPERBARUI."));
+      if(isSaved)formSection.appendChild(make("div","bast-saved-note","✓ DATA BAST TETAP TERKUNCI — HANYA FOTO DOKUMENTASI YANG DAPAT DIGANTI."));
 
-      const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi yang sudah tersimpan.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
+      const scanSection=section("DOKUMENTASI PENGIRIMAN",isSaved?"Foto dokumentasi dapat diganti. Data BAST lainnya tidak akan diubah.":"Pilih atau ambil foto. Foto hanya disimpan saat tombol SIMPAN di bagian bawah ditekan.");
       const pendingPhotos=[];
       let scanCount=0;
       headers.forEach(function(h,i){
@@ -4967,7 +5223,7 @@ function previewProfilePhoto(input) {
           wrap.appendChild(make("strong","bast-muted","Belum ada foto"));
         }
 
-        if(!isSaved){
+        {
           const cameraPicker=document.createElement("input");cameraPicker.type="file";cameraPicker.accept="image/*";cameraPicker.setAttribute("capture","environment");cameraPicker.style.display="none";
           const galleryPicker=document.createElement("input");galleryPicker.type="file";galleryPicker.accept="image/*";galleryPicker.style.display="none";
           const choose=make("button","bast-scan-action",valid?"GANTI FOTO / AMBIL FOTO":"AMBIL FOTO");choose.type="button";
@@ -5013,14 +5269,14 @@ function previewProfilePhoto(input) {
   const saveSection=section(
     "PENYIMPANAN DATA",
     isSaved
-      ? "Anda dapat memperbarui STATUS 2 dan mengganti foto BAST. Data lainnya tetap terkunci."
+      ? "Hanya foto yang dipilih ulang akan diperbarui. Data BAST lainnya tetap."
       : "Data petugas, status, dan foto pilihan akan disimpan dalam satu proses."
   );
 
   const save=make(
     "button",
     "bast-save-btn",
-    isSaved ? "EDIT UPDATE" : "SIMPAN"
+    isSaved ? "SIMPAN FOTO" : "SIMPAN"
   );
   save.type="button";
         
@@ -5031,12 +5287,11 @@ save.onclick = function () {
   }
 
   const statusSelect = form.querySelector('select[data-field="STATUS 2"]');
-
-if (!statusSelect || !statusSelect.value) {
-  showToast("Pilih STATUS 2 terlebih dahulu.");
-  if (statusSelect) statusSelect.focus();
-  return;
-}
+  if (!isSaved && (!statusSelect || !statusSelect.value)) {
+    showToast("Pilih STATUS 2 terlebih dahulu.");
+    if (statusSelect) statusSelect.focus();
+    return;
+  }
 
   const keyReservasi = String(get(v, "Key Reservasi") || "").trim();
 
@@ -5054,12 +5309,19 @@ if (!statusSelect || !statusSelect.value) {
 
   function gagalSimpan(message) {
     save.disabled = false;
-    save.textContent = "SIMPAN";
+    save.textContent = isSaved ? "SIMPAN FOTO" : "SIMPAN";
     showToast(message);
   }
 
   // Simpan data BAST setelah seluruh foto berhasil diunggah.
   function simpanDataBast() {
+    if (isSaved) {
+      save.disabled = false;
+      save.textContent = "EDIT FOTO";
+      showToast("Foto berhasil diperbarui. Data BAST lainnya tidak diubah.");
+      searchCustomMenu("BAST_FOR_CUSTOMER");
+      return;
+    }
     save.textContent = "MENYIMPAN DATA BAST...";
 
     google.script.run
@@ -5085,12 +5347,61 @@ if (!statusSelect || !statusSelect.value) {
         keyReservasi,
         "",
         statusSelect.value,
-        photos
+        []
       );
   }
 
-  // Foto dikirim bersama data BAST dalam satu proses SIMPAN.
-  simpanDataBast();
+  // Upload foto satu per satu secara otomatis.
+  function uploadFotoBerikutnya(index) {
+    if (index >= photos.length) {
+      simpanDataBast();
+      return;
+    }
+
+    const photo = photos[index];
+
+    save.textContent =
+      "UPLOAD FOTO SCAN " + photo.slot +
+      " (" + (index + 1) + "/" + photos.length + ")...";
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.success) {
+          gagalSimpan(
+            res && res.message
+              ? res.message
+              : "Upload foto SCAN " + photo.slot + " gagal."
+          );
+          return;
+        }
+
+        // Lanjut ke foto berikutnya setelah foto ini selesai.
+        uploadFotoBerikutnya(index + 1);
+      })
+      .withFailureHandler(function (err) {
+        gagalSimpan(
+          "Upload foto SCAN " + photo.slot + " gagal: " +
+          (err && err.message ? err.message : err)
+        );
+      })
+      .uploadBastCustomerScanPhotoChunks(
+        currentToken,
+        keyReservasi,
+        photo.slot,
+        photo.dataUrl,
+        photo.originalName
+      );
+  }
+
+  if (photos.length > 0) {
+    uploadFotoBerikutnya(0);
+  } else if (isSaved) {
+    save.disabled = false;
+    save.textContent = "EDIT FOTO";
+    showToast("Pilih foto yang ingin diganti terlebih dahulu.");
+  } else {
+    simpanDataBast();
+  }
 };
 
         saveSection.appendChild(save);
@@ -5485,7 +5796,7 @@ if (!statusSelect || !statusSelect.value) {
             }
             stopRpsNotificationPolling();
 
-            sessionStorage.removeItem("ut_token");
+            clearLocalRpsSession();
 
             currentToken="";
             currentUser=null;
@@ -5521,19 +5832,28 @@ if (!statusSelect || !statusSelect.value) {
       return;
     }
 
+    const savedExpiry = Number(localStorage.getItem("ut_token_expires") || 0);
+    if (savedExpiry && savedExpiry <= Date.now()) {
+      clearLocalRpsSession();
+      showPage("loginPage");
+      showToast("Sesi login 24 jam telah berakhir. Silakan login kembali.", "warning");
+      return;
+    }
+
     google.script.run
       .withSuccessHandler(function(result){
         if(result&&result.success){
           currentUser=result.data;
+          scheduleRpsAutoLogout(result.data.expiresAt);
           renderDashboard();
         } else {
-          sessionStorage.removeItem("ut_token");
-          currentToken="";
+          clearLocalRpsSession();
           showPage("loginPage");
         }
       })
       .withFailureHandler(function(){
         showPage("loginPage");
+        showToast("Tidak dapat memeriksa sesi. Periksa koneksi internet lalu muat ulang aplikasi.", "error");
       })
       .getMyProfile(currentToken);
   }
