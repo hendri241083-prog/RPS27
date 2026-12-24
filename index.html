@@ -2460,74 +2460,6 @@ body {
     display:none !important;
   }
 
-
-
-/* =========================================================
-   NEW FEED RPS27 - DESAIN SOSIAL MEDIA GAYA FACEBOOK
-   Hanya mempengaruhi area #newFeedPanel.
-   ========================================================= */
-#newFeedPanel.fb-feed-page{background:#f0f2f5!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:14px 12px 28px!important;color:#1c1e21}
-#newFeedPanel .fb-feed-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}
-#newFeedPanel .fb-feed-heading h2{font-size:23px;font-weight:900;letter-spacing:-.5px;color:#07549a;margin:0 0 3px}
-#newFeedPanel .fb-feed-heading .sub{font-size:11px;color:#68788a;margin:0}
-#newFeedPanel .fb-refresh-btn{width:38px;height:38px;min-width:38px;border:0;border-radius:50%;background:#e4eaf2;color:#07549a;font-size:22px;padding:0}
-#newFeedPanel .fb-stories{display:flex;gap:12px;overflow-x:auto;padding:3px 1px 13px;margin-bottom:2px;scrollbar-width:none}
-#newFeedPanel .fb-stories::-webkit-scrollbar{display:none}
-#newFeedPanel .fb-story{flex:0 0 66px;text-align:center;min-width:0}
-#newFeedPanel .fb-story-ring{width:58px;height:58px;border-radius:50%;padding:3px;display:grid;place-items:center;margin:0 auto 5px;background:linear-gradient(135deg,#0866ff,#7b2ff7)}
-#newFeedPanel .fb-story-ring b{width:100%;height:100%;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;background:#eaf2ff;color:#07549a;font-size:17px}
-#newFeedPanel .fb-story-blue{background:linear-gradient(135deg,#1877f2,#68b5ff)}
-#newFeedPanel .fb-story-blue b{background:#e8f3ff}
-#newFeedPanel .fb-story-gold{background:linear-gradient(135deg,#e5a500,#ffe18a)}
-#newFeedPanel .fb-story-gold b{background:#fff7df}
-#newFeedPanel .fb-story-green{background:linear-gradient(135deg,#14966b,#8bd7ae)}
-#newFeedPanel .fb-story-green b{background:#e5f8ee}
-#newFeedPanel .fb-story small{font-size:9px;font-weight:700;color:#465568;white-space:nowrap}
-#newFeedPanel .fb-composer{display:block;background:#fff;border:1px solid #e1e5eb;border-radius:12px;padding:13px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-#newFeedPanel .fb-composer-top{display:flex;align-items:flex-start;gap:10px}
-#newFeedPanel .fb-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:inline-grid;place-items:center;background:#dceaff;color:#07549a;font-weight:900;font-size:13px;border:1px solid #c9ddf7}
-#newFeedPanel .fb-avatar-me{background:#07549a;color:#fff;border-color:#07549a}
-#newFeedPanel .fb-composer textarea{min-height:48px;height:48px;resize:vertical;border:0!important;background:#f0f2f5!important;border-radius:22px!important;padding:14px 16px!important;font-size:13px!important;line-height:1.4;color:#1c1e21;outline:none;flex:1}
-#newFeedPanel .fb-composer-tools{display:flex;align-items:center;gap:7px;border-top:1px solid #edf0f3;margin-top:11px;padding-top:10px}
-#newFeedPanel .fb-photo-pick{display:flex;align-items:center;gap:5px;color:#238b57;font-size:11px;font-weight:800;margin:0;padding:9px 10px;border-radius:8px;background:#effaf3;white-space:nowrap}
-#newFeedPanel .fb-photo-pick span{font-size:16px}
-#newFeedPanel .fb-composer-tools select{min-width:0;flex:1;border:1px solid #e1e5eb;border-radius:8px;padding:9px 6px;font-size:10px;background:#fff;color:#526477}
-#newFeedPanel .fb-composer-tools button{width:auto;min-width:78px;margin:0;padding:10px 12px;border-radius:8px;background:#0866ff;color:#fff;font-size:10px;font-weight:900}
-#newFeedPanel .fb-compose-status{font-size:10px;color:#667789;margin-top:7px;min-height:0}
-#newFeedPanel .fb-feed-list-heading{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 9px;color:#1c1e21}
-#newFeedPanel .fb-feed-list-heading strong{font-size:14px}
-#newFeedPanel .fb-feed-list-heading span{font-size:9px;color:#758293}
-#newFeedPanel .fb-post-list{display:flex;flex-direction:column;gap:11px}
-#newFeedPanel .new-feed-item{background:#fff!important;border:1px solid #e1e5eb!important;border-radius:12px!important;padding:13px!important;margin:0!important;box-shadow:0 1px 2px rgba(0,0,0,.07)!important;overflow:hidden}
-#newFeedPanel .fb-post-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
-#newFeedPanel .fb-post-identity{min-width:0;flex:1}
-#newFeedPanel .fb-post-identity strong{display:block;color:#1c1e21;font-size:12px;font-weight:800;line-height:1.3}
-#newFeedPanel .fb-post-identity small{display:block;color:#7a8695;font-size:9px;margin-top:3px}
-#newFeedPanel .fb-post-category{font-size:8px;font-weight:800;color:#07549a;background:#eaf2ff;padding:5px 7px;border-radius:12px;white-space:nowrap}
-#newFeedPanel .fb-post-text{font-size:12px!important;line-height:1.6!important;color:#252a31!important;margin:7px 0 10px!important;overflow-wrap:anywhere}
-#newFeedPanel .new-feed-photo{width:calc(100% + 26px);max-width:none;margin:10px -13px 0!important;max-height:420px;object-fit:contain;border-radius:0!important;background:#f5f6f7}
-#newFeedPanel .fb-post-stats{display:flex;justify-content:space-between;align-items:center;color:#788493;font-size:9px;padding:9px 1px 7px;border-bottom:1px solid #edf0f3}
-#newFeedPanel .fb-post-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:6px}
-#newFeedPanel .fb-post-actions button{background:transparent!important;color:#647184!important;border:0!important;border-radius:7px!important;padding:9px 3px!important;margin:0!important;font-size:10px!important;font-weight:800!important;min-width:0}
-#newFeedPanel .fb-post-actions button:active,#newFeedPanel .fb-post-actions button.fb-liked{background:#edf4ff!important;color:#0866ff!important}
-#newFeedPanel .fb-comment-area{border-top:1px solid #edf0f3;margin-top:7px;padding-top:9px}
-#newFeedPanel .fb-comment-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
-#newFeedPanel .fb-comment-bubble{align-self:flex-start;background:#f0f2f5;border-radius:13px;padding:8px 11px;color:#303846;font-size:10px;max-width:100%;overflow-wrap:anywhere}
-#newFeedPanel .fb-comment-entry{display:flex;gap:6px}
-#newFeedPanel .fb-comment-entry input{min-width:0;flex:1;border:0!important;border-radius:18px!important;background:#f0f2f5!important;padding:9px 12px!important;font-size:10px!important}
-#newFeedPanel .fb-comment-entry button{width:auto!important;margin:0!important;padding:8px 12px!important;border-radius:18px!important;background:#0866ff!important;color:#fff!important;font-size:10px!important}
-#newFeedPanel .new-feed-ad{border-color:#e6d49a!important;background:#fffdf7!important}
-#newFeedPanel .new-feed-ad-visual{margin:-13px -13px 11px;min-height:135px}
-#newFeedPanel .new-feed-ad>.new-feed-meta,#newFeedPanel .new-feed-ad>strong,#newFeedPanel .new-feed-ad>p,#newFeedPanel .new-feed-ad>.new-feed-photo{margin-left:0;margin-right:0}
-#newFeedPanel .new-feed-ad>.new-feed-meta{margin-top:0}
-#newFeedPanel .new-feed-order{border-left:4px solid #1d8a62!important}
-#newFeedPanel .new-feed-order .fb-post-text{margin-bottom:4px!important}
-#newFeedPanel .new-feed-order-grid{gap:6px}
-#newFeedPanel .new-feed-order-grid>div{padding:8px 6px}
-#newFeedPanel .new-feed-order-grid b{font-size:9px}
-#newFeedPanel .new-feed-order-status{font-size:10px}
-@media(max-width:380px){#newFeedPanel .fb-composer-tools{gap:5px}#newFeedPanel .fb-photo-pick{padding:8px 7px;font-size:10px}#newFeedPanel .fb-composer-tools select{font-size:9px}#newFeedPanel .fb-composer-tools button{min-width:66px;padding:9px 7px}}
-
 </style>
   <script src="./bridge.js"></script>
 
@@ -3017,44 +2949,30 @@ body {
         <div id="reportingSupplyWhsResults"></div>
       </div>
 
-      <!-- NEW FEED - TAMPILAN SOSIAL MEDIA GAYA FACEBOOK -->
-      <div id="newFeedPanel" class="card hidden data-search-panel fb-feed-page">
-        <div class="fb-feed-heading">
-          <div><h2>New Feed</h2><div class="sub">Kabar terbaru dan aktivitas komunitas RPS27.</div></div>
-          <button type="button" class="fb-refresh-btn" onclick="loadNewFeed()" aria-label="Refresh feed">↻</button>
-        </div>
-
-        <div class="fb-stories" aria-label="Sorotan informasi">
-          <div class="fb-story"><span class="fb-story-ring"><b>UT</b></span><small>RPS27</small></div>
-          <div class="fb-story"><span class="fb-story-ring fb-story-blue"><b>📢</b></span><small>Pengumuman</small></div>
-          <div class="fb-story"><span class="fb-story-ring fb-story-gold"><b>📦</b></span><small>Supply</small></div>
-          <div class="fb-story"><span class="fb-story-ring fb-story-green"><b>🚚</b></span><small>Operasional</small></div>
-        </div>
-
-        <div class="new-feed-compose fb-composer">
-          <div class="fb-composer-top">
-            <span class="fb-avatar fb-avatar-me">UT</span>
-            <textarea id="newFeedMessage" rows="2" maxlength="1500" placeholder="Apa yang ingin Anda bagikan?" aria-label="Isi postingan"></textarea>
-          </div>
+      <!-- NEW FEED -->
+      <div id="newFeedPanel" class="card hidden data-search-panel">
+        <h2>NEW FEED</h2>
+        <div class="sub">Pusat informasi, pengumuman, dan update aktivitas operasional RPS27.</div>
+        <div class="new-feed-compose">
+          <label for="newFeedCategory">Kategori informasi</label>
+          <select id="newFeedCategory">
+            <option value="UPDATE PEKERJAAN">Update Pekerjaan</option>
+            <option value="PENGUMUMAN">Pengumuman</option>
+            <option value="KENDALA">Kendala Operasional</option>
+            <option value="DOKUMENTASI">Dokumentasi Aktivitas</option>
+            <option value="APRESIASI">Apresiasi Tim</option>
+            <option value="IKLAN/PROMOSI">Iklan / Promosi</option>
+          </select>
+          <label for="newFeedMessage">Isi informasi</label>
+          <textarea id="newFeedMessage" rows="4" maxlength="1500" placeholder="Tuliskan informasi atau perkembangan pekerjaan..."></textarea>
+          <label for="newFeedPhoto">Upload foto (opsional, JPG/PNG/WEBP maks. 5 MB)</label>
+          <input id="newFeedPhoto" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewNewFeedPhoto(this)">
           <div id="newFeedPhotoPreview" class="new-feed-photo-preview"></div>
-          <div class="fb-composer-tools">
-            <label class="fb-photo-pick" for="newFeedPhoto"><span>📷</span> Foto</label>
-            <input id="newFeedPhoto" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewNewFeedPhoto(this)" hidden>
-            <select id="newFeedCategory" aria-label="Kategori postingan">
-              <option value="UPDATE PEKERJAAN">Update Pekerjaan</option>
-              <option value="PENGUMUMAN">Pengumuman</option>
-              <option value="KENDALA">Kendala Operasional</option>
-              <option value="DOKUMENTASI">Dokumentasi Aktivitas</option>
-              <option value="APRESIASI">Apresiasi Tim</option>
-              <option value="IKLAN/PROMOSI">Iklan / Promosi</option>
-            </select>
-            <button type="button" id="newFeedSubmit" onclick="submitNewFeed()">POSTING</button>
-          </div>
-          <div id="newFeedMessageStatus" class="fb-compose-status" aria-live="polite"></div>
+          <button type="button" id="newFeedSubmit" onclick="submitNewFeed()">POST UPDATE</button>
+          <div id="newFeedMessageStatus" class="sub" aria-live="polite"></div>
         </div>
-
-        <div class="fb-feed-list-heading"><strong>Postingan terbaru</strong><span>RPS27 Community</span></div>
-        <div id="newFeedList" class="new-feed-list fb-post-list"><div class="loading">Memuat informasi...</div></div>
+        <div class="new-feed-list-head"><strong>UPDATE TERBARU</strong><button type="button" class="secondary" onclick="loadNewFeed()">↻ REFRESH</button></div>
+        <div id="newFeedList" class="new-feed-list"><div class="loading">Memuat informasi...</div></div>
       </div>
 
       <!-- PROFIL -->
@@ -4224,59 +4142,90 @@ body {
   }
   function previewNewFeedPhoto(input){
     const preview=document.getElementById("newFeedPhotoPreview");
+    const status=document.getElementById("newFeedMessageStatus");
     newFeedPhotoDataUrl="";
     if(preview)preview.innerHTML="";
     const file=input&&input.files&&input.files[0];
     if(!file)return;
-    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){input.value="";showToast("Gunakan foto JPG, PNG, atau WEBP.","error");return;}
-    if(file.size>5*1024*1024){input.value="";showToast("Ukuran foto maksimal 5 MB.","error");return;}
+
+    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){
+      input.value="";
+      showToast("Gunakan foto JPG, PNG, atau WEBP.","error");
+      return;
+    }
+    if(file.size>5*1024*1024){
+      input.value="";
+      showToast("Ukuran foto asli maksimal 5 MB.","error");
+      return;
+    }
+
+    if(status)status.textContent="Mengoptimalkan foto agar upload lebih cepat...";
     const reader=new FileReader();
+
     reader.onload=function(){
-      newFeedPhotoDataUrl=String(reader.result||"");
-      if(preview)preview.innerHTML='<img src="'+newFeedPhotoDataUrl+'" alt="Preview foto New Feed">';
+      const img=new Image();
+      img.onload=function(){
+        try{
+          const maxSide=1280;
+          const scale=Math.min(1,maxSide/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
+          const width=Math.max(1,Math.round((img.naturalWidth||img.width)*scale));
+          const height=Math.max(1,Math.round((img.naturalHeight||img.height)*scale));
+          const canvas=document.createElement("canvas");
+          canvas.width=width;
+          canvas.height=height;
+          const ctx=canvas.getContext("2d",{alpha:false});
+          if(!ctx)throw new Error("Browser tidak mendukung kompresi foto.");
+          ctx.fillStyle="#ffffff";
+          ctx.fillRect(0,0,width,height);
+          ctx.drawImage(img,0,0,width,height);
+
+          canvas.toBlob(function(blob){
+            if(!blob){
+              input.value="";
+              if(status)status.textContent="Foto gagal dioptimalkan. Silakan pilih foto lain.";
+              showToast("Foto gagal diproses.","error");
+              return;
+            }
+            const compressedReader=new FileReader();
+            compressedReader.onload=function(){
+              newFeedPhotoDataUrl=String(compressedReader.result||"");
+              if(preview){
+                preview.innerHTML="";
+                const image=document.createElement("img");
+                image.src=newFeedPhotoDataUrl;
+                image.alt="Preview foto New Feed";
+                image.loading="lazy";
+                preview.appendChild(image);
+              }
+              const kb=Math.max(1,Math.round(blob.size/1024));
+              if(status)status.textContent="Foto siap diunggah ("+kb+" KB).";
+            };
+            compressedReader.onerror=function(){
+              input.value="";
+              if(status)status.textContent="Foto gagal dibaca setelah dikompres.";
+              showToast("Foto gagal dibaca. Silakan pilih ulang.","error");
+            };
+            compressedReader.readAsDataURL(blob);
+          },"image/jpeg",0.72);
+        }catch(err){
+          input.value="";
+          if(status)status.textContent="Gagal mengoptimalkan foto: "+(err&&err.message?err.message:err);
+          showToast("Gagal mengoptimalkan foto.","error");
+        }
+      };
+      img.onerror=function(){
+        input.value="";
+        if(status)status.textContent="File foto tidak dapat dibuka.";
+        showToast("Foto tidak dapat dibuka. Silakan pilih ulang.","error");
+      };
+      img.src=String(reader.result||"");
     };
-    reader.onerror=function(){input.value="";showToast("Foto gagal dibaca. Silakan pilih ulang.","error");};
+    reader.onerror=function(){
+      input.value="";
+      if(status)status.textContent="Foto gagal dibaca. Silakan pilih ulang.";
+      showToast("Foto gagal dibaca. Silakan pilih ulang.","error");
+    };
     reader.readAsDataURL(file);
-  }
-  function newFeedAvatarText(name){
-    const words=String(name||"Pengguna RPS").trim().split(/\s+/).filter(Boolean);
-    return words.slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join("")||"UT";
-  }
-  function newFeedSocialActions(){
-    return '<div class="fb-post-stats"><span class="fb-like-count">0 suka</span><span class="fb-comment-count">0 komentar</span></div>'+
-      '<div class="fb-post-actions"><button type="button" onclick="toggleNewFeedLike(this)">👍 Suka</button><button type="button" onclick="toggleNewFeedComment(this)">💬 Komentar</button><button type="button" onclick="shareNewFeedPost(this)">↗ Bagikan</button></div>'+
-      '<div class="fb-comment-area" hidden><div class="fb-comment-list"></div><div class="fb-comment-entry"><input type="text" maxlength="300" placeholder="Tulis komentar..." aria-label="Tulis komentar"><button type="button" onclick="addNewFeedComment(this)">Kirim</button></div></div>';
-  }
-  function toggleNewFeedLike(button){
-    const card=button&&button.closest('.new-feed-item');if(!card)return;
-    const liked=button.classList.toggle('fb-liked');
-    button.textContent=liked?'👍 Disukai':'👍 Suka';
-    const count=card.querySelector('.fb-like-count');
-    if(count)count.textContent=(liked?1:0)+' suka';
-  }
-  function toggleNewFeedComment(button){
-    const card=button&&button.closest('.new-feed-item');if(!card)return;
-    const area=card.querySelector('.fb-comment-area');if(!area)return;
-    area.hidden=!area.hidden;
-    if(!area.hidden){const input=area.querySelector('input');if(input)input.focus();}
-  }
-  function addNewFeedComment(button){
-    const area=button&&button.closest('.fb-comment-area');if(!area)return;
-    const input=area.querySelector('input');const list=area.querySelector('.fb-comment-list');
-    const value=input?input.value.trim():"";if(!value||!list)return;
-    const bubble=document.createElement('div');bubble.className='fb-comment-bubble';bubble.textContent=value;list.appendChild(bubble);
-    if(input)input.value="";
-    const card=area.closest('.new-feed-item');const count=card&&card.querySelector('.fb-comment-count');
-    if(count)count.textContent=list.children.length+' komentar';
-  }
-  function shareNewFeedPost(button){
-    const card=button&&button.closest('.new-feed-item');if(!card)return;
-    const text=(card.innerText||'Update RPS27').trim().slice(0,700);
-    if(navigator.share){navigator.share({title:'New Feed RPS27',text:text,url:window.location.href}).catch(function(){});return;}
-    const area=document.createElement('textarea');area.value=text+'\n'+window.location.href;document.body.appendChild(area);area.select();
-    try{document.execCommand('copy');showToast('Konten postingan disalin untuk dibagikan.','success');}
-    catch(e){showToast('Tidak dapat menyalin postingan pada perangkat ini.','error');}
-    document.body.removeChild(area);
   }
   function loadNewFeed() {
     const list=document.getElementById("newFeedList");
@@ -4292,27 +4241,21 @@ body {
         unit:o.unit||"-", supplyTo:o.supplyTo||"-", reqDate:o.reqDate||"", status:o.status||"PROSES",
         statusGroup:o.statusGroup||"PROSES", dateText:o.updatedAt||o.createdAt||""
       };});
+      // Sisipkan order aktif ke alur feed agar update order dan postingan berjalan bersama.
       const stream=organic.slice();
       orderItems.forEach(function(item){stream.push(item);});
       stream.sort(function(a,b){
         const da=Date.parse(a.dateText||"")||0, db=Date.parse(b.dateText||"")||0;
         return db-da;
       });
-      function postHead(name,category,date,demo){
-        return '<div class="fb-post-head"><span class="fb-avatar">'+escapeNotificationHtml(newFeedAvatarText(name))+'</span><div class="fb-post-identity"><strong>'+escapeNotificationHtml(name||"Pengguna RPS")+'</strong><small>'+escapeNotificationHtml(date||"Baru saja")+(demo?' · SIMULASI':'')+'</small></div><span class="fb-post-category">'+escapeNotificationHtml(category||"UPDATE")+'</span></div>';
-      }
       function renderFeedItem(item){
-        const name=item.name||"Pengguna RPS";
         if(item.isOrder){
           const state=String(item.statusGroup||"").toUpperCase()==="MASUK"?"REQUEST MASUK":"DALAM PROSES";
-          return '<article class="new-feed-item new-feed-order">'+postHead('Update Order RPS27','ORDER RPS27',item.dateText,false)+
-            '<p class="fb-post-text">Order <strong>'+escapeNotificationHtml(item.noOrder)+'</strong> mendapatkan pembaruan proses.</p>'+
-            '<div class="new-feed-order-grid"><div><small>UNIT</small><b>'+escapeNotificationHtml(item.unit)+'</b></div><div><small>SUPPLY TO</small><b>'+escapeNotificationHtml(item.supplyTo)+'</b></div><div><small>TANGGAL</small><b>'+escapeNotificationHtml(item.reqDate||"-")+'</b></div></div>'+
-            '<div class="new-feed-order-status">'+escapeNotificationHtml(state)+' · '+escapeNotificationHtml(item.status)+'</div>'+newFeedSocialActions()+'</article>';
+          return '<article class="new-feed-item new-feed-order"><div class="new-feed-meta"><span class="new-feed-tag">ORDER RPS27</span><span class="new-feed-demo new-feed-live">DATA ORDER</span><span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.noOrder)+'</strong><div class="new-feed-order-grid"><div><small>UNIT</small><b>'+escapeNotificationHtml(item.unit)+'</b></div><div><small>SUPPLY TO</small><b>'+escapeNotificationHtml(item.supplyTo)+'</b></div><div><small>TANGGAL</small><b>'+escapeNotificationHtml(item.reqDate||"-")+'</b></div></div><div class="new-feed-order-status">'+escapeNotificationHtml(state)+' · '+escapeNotificationHtml(item.status)+'</div></article>';
         }
         const isAd=String(item.category||"").toUpperCase()==='IKLAN/PROMOSI';
         const photo=item.photoUrl?'<img class="new-feed-photo" src="'+escapeNotificationHtml(item.photoUrl)+'" alt="Foto New Feed" loading="lazy">':'';
-        const demo=!!item.isDemo;
+        const demo=item.isDemo?'<span class="new-feed-demo">'+(isAd?'IKLAN DUMMY':'SIMULASI')+'</span>':'';
         if(isAd){
           const msg=String(item.message||"");
           let visual='⚙️',headline='SOLUSI SPAREPART & MATERIAL',sub='Informasi produk dan kebutuhan operasional';
@@ -4320,9 +4263,9 @@ body {
           else if(/perawatan|layanan/i.test(msg)){visual='🛠️';headline='WORKSHOP SERVICE';sub='Layanan perawatan dan pengecekan';}
           else if(/tools|workshop/i.test(msg)){visual='🔧';headline='TOOLS & WORKSHOP';sub='Perlengkapan pendukung pekerjaan';}
           else if(/warehouse|packing|inventaris/i.test(msg)){visual='📦';headline='WAREHOUSE SUPPLIES';sub='Perlengkapan penyimpanan dan inventaris';}
-          return '<article class="new-feed-item new-feed-ad"><div class="new-feed-ad-visual"><span class="new-feed-ad-mark">PROMOTED · IKLAN DUMMY</span><span class="new-feed-ad-emoji">'+visual+'</span><strong>'+headline+'</strong><small>'+sub+'</small></div>'+postHead(name,'IKLAN / PROMOSI',item.dateText,demo)+'<p class="fb-post-text">'+escapeNotificationHtml(msg).replace(/\n/g,"<br>")+'</p>'+photo+'<div class="new-feed-ad-foot">CONTOH KONTEN PROMOSI · BUKAN PENAWARAN RESMI</div>'+newFeedSocialActions()+'</article>';
+          return '<article class="new-feed-item new-feed-ad"><div class="new-feed-ad-visual"><span class="new-feed-ad-mark">PROMOTED · IKLAN DUMMY</span><span class="new-feed-ad-emoji">'+visual+'</span><strong>'+headline+'</strong><small>'+sub+'</small></div><div class="new-feed-meta"><span class="new-feed-tag">IKLAN / PROMOSI</span>'+demo+'<span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.name||"RPS Promo Center")+'</strong><p>'+escapeNotificationHtml(msg).replace(/\n/g,"<br>")+'</p>'+photo+'<div class="new-feed-ad-foot">CONTOH KONTEN PROMOSI · BUKAN PENAWARAN RESMI</div></article>';
         }
-        return '<article class="new-feed-item">'+postHead(name,item.category||"UPDATE",item.dateText,demo)+'<p class="fb-post-text">'+escapeNotificationHtml(item.message||"").replace(/\n/g,"<br>")+'</p>'+photo+newFeedSocialActions()+'</article>';
+        return '<article class="new-feed-item"><div class="new-feed-meta"><span class="new-feed-tag">'+escapeNotificationHtml(item.category||"UPDATE")+'</span>'+demo+'<span>'+escapeNotificationHtml(item.dateText||"")+'</span></div><strong>'+escapeNotificationHtml(item.name||"Pengguna RPS")+'</strong><p>'+escapeNotificationHtml(item.message||"").replace(/\n/g,"<br>")+'</p>'+photo+'</article>';
       }
       const mixed=[];let adIndex=0;
       stream.forEach(function(item,index){mixed.push(renderFeedItem(item));if((index+1)%2===0&&adIndex<ads.length)mixed.push(renderFeedItem(ads[adIndex++]));});
